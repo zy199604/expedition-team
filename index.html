@@ -291,6 +291,49 @@ function locate(p){
   return "外部";
 }
 function cen(id){ var b=boxOf(id); return [(b.x0+b.x1)/2,(b.y0+b.y1)/2,(b.z0+b.z1)/2]; }
+
+/* 逆变换：现实 -> 锚定 */
+function invT(T){
+  var R=T.R;
+  var Rt=[[R[0][0],R[1][0],R[2][0]],[R[0][1],R[1][1],R[2][1]],[R[0][2],R[1][2],R[2][2]]];
+  var t=ap(Rt,[-T.t[0],-T.t[1],-T.t[2]]);
+  return {R:Rt,t:t};
+}
+
+/* 把一个房间的盒子拆成网格采样，算出它落在哪些区域、各占多少 */
+function coverage(id, dir){
+  var b=boxOf(id); if(!b) return [];
+  var T=transformOf(combo);
+  var M = (dir==="a2r") ? T : invT(T);
+  var N=4, cnt={}, total=0;
+  for(var i=0;i<N;i++){
+    var x=b.x0+(b.x1-b.x0)*(i+0.5)/N;
+    for(var j=0;j<N;j++){
+      var y=b.y0+(b.y1-b.y0)*(j+0.5)/N;
+      for(var k=0;k<2;k++){
+        var z=(k===0)?(b.z0+1.2):(b.z1-1.2);
+        var q=addv(ap(M.R,[x,y,z]),M.t);
+        var r=locate(q);
+        cnt[r]=(cnt[r]||0)+1; total++;
+      }
+    }
+  }
+  var arr=[];
+  for(var key in cnt) if(cnt.hasOwnProperty(key)) arr.push([key,cnt[key]/total]);
+  arr.sort(function(a,b2){ return b2[1]-a[1]; });
+  return arr;
+}
+/* 覆盖率 -> 显示文本 */
+function covText(cov){
+  if(!cov.length) return "—";
+  var parts=[], rest=0;
+  cov.forEach(function(it,i){
+    if(i<2 && it[1]>=0.12) parts.push(it[0]+" "+Math.round(it[1]*100)+"%");
+    else rest+=it[1];
+  });
+  if(rest>0.12) parts.push("其他 "+Math.round(rest*100)+"%");
+  return parts.join(" · ");
+}
 function mapAll(no){
   var T=transformOf(no), out={};
   ROOMS.concat(["走廊"]).forEach(function(id){ out[id]=locate(addv(ap(T.R,cen(id)),T.t)); });
@@ -524,11 +567,23 @@ function renderTable(){
   var box=document.getElementById("tList"); box.innerHTML="";
   var mp=mapAll(combo), ids=ROOMS.concat(["走廊"]);
   ids.forEach(function(id){
-    var k,v,anch,real;
-    if(dir==="r2a"){ k=id; v=null; ids.forEach(function(aid){ if(mp[aid]===id) v=aid; }); anch=v; real=id; }
-    else { k=id; v=mp[id]; anch=id; real=v; }
+    var k,v,anch,real,cov,full;
+    if(dir==="r2a"){
+      k=id; cov=coverage(id,"r2a");
+      full=(cov.length===1 && cov[0][1]>0.98);
+      v=full?cov[0][0]:covText(cov);
+      var dom=cov.length?cov[0][0]:null;          // 高亮用“占比最大的那个区域”
+      anch=(dom==="外部")?null:dom; real=id;
+    } else {
+      k=id; cov=coverage(id,"a2r");
+      full=(cov.length===1 && cov[0][1]>0.98);
+      v=full?cov[0][0]:covText(cov);
+      var dom2=cov.length?cov[0][0]:null;
+      anch=id; real=(dom2==="外部")?null:dom2;
+    }
     var d=document.createElement("div");
-    d.className="row"+(v==="外部"?" out":"");
+    var allOut=(cov.length===1 && cov[0][0]==="外部");
+    d.className="row"+(allOut?" out":"");
     d.innerHTML="<span class='k'>"+(dir==="r2a"?"现实 ":"锚定 ")+k+"</span>"+
                 "<span class='ar'>→</span><span class='v'>"+(v||"—")+"</span>";
     d.dataset.dir=dir; d.dataset.from=k; d.dataset.real=real; d.dataset.anch=anch;

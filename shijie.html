@@ -179,7 +179,7 @@ function stampAt(which){
 }
 function drawStamp(which){
   var st=stampAt(which);
-  var col=(which==="A")?"#7ee787":"#ec7878";
+  var col=(which==="A")?"#e0b25c":"#6fa8e0";
   var p=planPt(which,st.x,st.y);
   /* 方向线 + 抓手 */
   var hx=p[0]+Math.cos(st.dir)*28, hy=p[1]+Math.sin(st.dir)*28;
@@ -189,7 +189,9 @@ function drawStamp(which){
   ctx.fillStyle="#0b0d10"; ctx.fill(); ctx.strokeStyle=col; ctx.lineWidth=1.8; ctx.stroke();
   ctx.fillStyle=col; ctx.font="700 8px sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
   ctx.fillText("↻",hx,hy+0.5);
-  /* 本体：细环 + 中心点 + 方向缺口 */
+  /* 本体：白色光晕 + 细环 + 中心点 + 方向缺口 */
+  ctx.beginPath(); ctx.arc(p[0],p[1],11.5,0,7);
+  ctx.fillStyle="rgba(255,255,255,.16)"; ctx.fill();
   ctx.beginPath(); ctx.arc(p[0],p[1],9,0,7);
   ctx.strokeStyle=col; ctx.lineWidth=2.2; ctx.stroke();
   ctx.beginPath(); ctx.arc(p[0],p[1],2.4,0,7); ctx.fillStyle=col; ctx.fill();
@@ -255,6 +257,23 @@ function drawMerged(TF){
     ctx.setLineDash([2,3]); ctx.strokeStyle="#ec7878aa"; ctx.lineWidth=1;
     ctx.beginPath(); ctx.moveTo(pA[0],pA[1]); ctx.lineTo(pB[0],pB[1]); ctx.stroke(); ctx.setLineDash([]);
   }
+  /* 说明：世界是怎么重合的 */
+  var tx=14, ty=14, tw2=Math.min(vw*0.92, 360);
+  ctx.textAlign="left"; ctx.textBaseline="alphabetic";
+  ctx.font="700 13px -apple-system,'PingFang SC',sans-serif";
+  ctx.fillStyle="#cfd8e3";
+  ctx.fillText("世界是怎么重合的", tx, ty+14);
+  ctx.font="11px -apple-system,'PingFang SC',sans-serif";
+  ctx.fillStyle="#9aa6b4";
+  var lines=[
+    "① 锚定世界 = 现实世界整体「绕竖直轴转 180°」",
+    "② 同时错开 3 m（= 2 × 内圈半径 1.5 m）",
+    "③ 并且抬高一层（锚定 N 层落在现实 N+1 层）",
+    "④ 于是这一层的两套同心圆被错开：金圈整体偏出",
+    "⑤ 结果：金圈的外圈门，正好落在蓝圈的内圈门上"
+  ];
+  for(var i=0;i<lines.length;i++) ctx.fillText(lines[i], tx, ty+38+i*17);
+
   ctx.font="600 10px -apple-system,'PingFang SC',sans-serif";
   ctx.fillStyle="#cfd8e3"; ctx.textAlign="center"; ctx.textBaseline="alphabetic";
   ctx.fillText("重叠后", c.x, c.y-c.r*1.30);
@@ -363,7 +382,8 @@ function draw(freeze){
     ctx.strokeStyle="rgba(38,48,59,.8)"; ctx.lineWidth=1; ctx.setLineDash([4,6]); ctx.stroke(); ctx.setLineDash([]);
   }
 
-  /* 两个印记是什么（说明卡） */
+  /* 两个印记是什么（说明卡，只在编辑页显示） */
+  if(tab==="edit"){
   var bx=10, by=8, bw=Math.min(vw*0.50, 286), bh=66;
   ctx.beginPath();
   ctx.moveTo(bx,by); ctx.lineTo(bx+bw,by); ctx.lineTo(bx+bw,by+bh); ctx.lineTo(bx,by+bh); ctx.closePath();
@@ -377,8 +397,9 @@ function draw(freeze){
     ctx.fillStyle="#8b95a3"; ctx.font="9px -apple-system,'PingFang SC',sans-serif";
     ctx.fillText(note,cx+17,cy+10);
   }
-  chip(bx+10,by+14,"#e0b25c","锚定印记","锚定世界里打下的那一下 → 固定住那个世界");
-  chip(bx+10,by+42,"#6fa8e0","回归印记","现实世界里打下的那一下 → 与锚定印记对位");
+  chip(bx+10,by+14,"#e0b25c","锚定印记（金）","打在锚定世界这一层的地面上");
+  chip(bx+10,by+42,"#6fa8e0","回归印记（蓝）","打在现实世界这一层的地面上");
+  }
 
   diag(TF);
 }

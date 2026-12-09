@@ -257,23 +257,6 @@ function drawMerged(TF){
     ctx.setLineDash([2,3]); ctx.strokeStyle="#ec7878aa"; ctx.lineWidth=1;
     ctx.beginPath(); ctx.moveTo(pA[0],pA[1]); ctx.lineTo(pB[0],pB[1]); ctx.stroke(); ctx.setLineDash([]);
   }
-  /* 说明：世界是怎么重合的 */
-  var tx=14, ty=14, tw2=Math.min(vw*0.92, 360);
-  ctx.textAlign="left"; ctx.textBaseline="alphabetic";
-  ctx.font="700 13px -apple-system,'PingFang SC',sans-serif";
-  ctx.fillStyle="#cfd8e3";
-  ctx.fillText("世界是怎么重合的", tx, ty+14);
-  ctx.font="11px -apple-system,'PingFang SC',sans-serif";
-  ctx.fillStyle="#9aa6b4";
-  var lines=[
-    "① 锚定世界 = 现实世界整体「绕竖直轴转 180°」",
-    "② 同时错开 3 m（= 2 × 内圈半径 1.5 m）",
-    "③ 并且抬高一层（锚定 N 层落在现实 N+1 层）",
-    "④ 于是这一层的两套同心圆被错开：金圈整体偏出",
-    "⑤ 结果：金圈的外圈门，正好落在蓝圈的内圈门上"
-  ];
-  for(var i=0;i<lines.length;i++) ctx.fillText(lines[i], tx, ty+38+i*17);
-
   ctx.font="600 10px -apple-system,'PingFang SC',sans-serif";
   ctx.fillStyle="#cfd8e3"; ctx.textAlign="center"; ctx.textBaseline="alphabetic";
   ctx.fillText("重叠后", c.x, c.y-c.r*1.30);

@@ -41,17 +41,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #bar .nrow select{height:34px;font-size:14px}
 #diag{flex:1 1 100%;font-size:10.5px;line-height:1.55;color:var(--dim);padding-top:2px}
 #diag b{color:var(--tx)} .ok{color:var(--green)} .bad{color:#ec7878}
-#pop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:50}
-#pop.hide{display:none}
-#pop .box{background:#131a23;border:1px solid #2a3745;border-radius:14px;padding:16px 16px 12px;width:min(78vw,300px)}
-#pop h3{margin:0 0 10px;font-size:14px;color:#dfe6ee}
-#pop .r{display:flex;align-items:center;gap:8px;margin:8px 0}
-#pop .r label{width:38px;font-size:12px;color:#8b95a3}
-#pop .r input{flex:1;height:38px;font-size:16px;background:#0b1017;color:#dfe6ee;
-  border:1px solid #2a3745;border-radius:8px;padding:0 8px;font-family:inherit}
-#pop .acts{display:flex;gap:10px;margin-top:12px}
-#pop .acts button{flex:1;height:40px;border-radius:9px;border:1px solid #2a3745;background:#182130;color:#dfe6ee;font-size:14px;font-family:inherit}
-#pop #pok{background:#2a2415;border-color:#e8c35c;color:#ffd76a;font-weight:600}
+
 </style>
 </head>
 <body>
@@ -60,14 +50,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   <p>蓝色＝现实世界　金色＝锚定世界｜在「编辑印记」里拖动两个印记，松手后自动拼接</p>
 </header>
 <div id="stage"><canvas id="cv"></canvas></div>
-<div id="pop" class="hide">
-  <div class="box">
-    <h3 id="popTitle">数值输入</h3>
-    <div class="r"><label>x</label><input type="number" id="px" inputmode="decimal" step="0.1"></div>
-    <div class="r"><label>y</label><input type="number" id="py" inputmode="decimal" step="0.1"></div>
-    <div class="r"><label>角度</label><input type="number" id="pd" inputmode="decimal" step="15"></div>
-    <div class="acts"><button id="pcancel">取消</button><button id="pok">确定</button></div>
-  </div>
+
 </div>
 <div id="tabs">
   <button data-tab="iso" class="on">整塔</button>
@@ -444,20 +427,6 @@ function diag(TF){
 }
 
 /* ---------- 交互 ---------- */
-/* ---- 长按弹出数值输入 ---- */
-var LP=null, LPwho=null;
-function openPop(who){
-  LPwho=who;
-  var st=stampAt(who);
-  document.getElementById("popTitle").textContent=(who==="A"?"锚定印记":"回归印记")+" · 数值输入";
-  document.getElementById("px").value=st.x.toFixed(2);
-  document.getElementById("py").value=st.y.toFixed(2);
-  document.getElementById("pd").value=Math.round(((st.dir*180/Math.PI)%360+360)%360);
-  document.getElementById("pop").classList.remove("hide");
-  setTimeout(function(){ try{ document.getElementById("px").select(); }catch(e){} },50);
-}
-function closePop(){ document.getElementById("pop").classList.add("hide"); LPwho=null; }
-
 function near(which,mx,my){
   var st=stampAt(which), p=planPt(which,st.x,st.y);
   var hx=p[0]+Math.cos(st.dir)*30, hy=p[1]+Math.sin(st.dir)*30;
@@ -475,9 +444,6 @@ cv.addEventListener("pointerdown",function(e){
   if(dR<L.planR*1.2){ h=near("R",mx,my); if(h) who="R"; }
   if(!who && dA<L.planR*1.2){ h=near("A",mx,my); if(h) who="A"; }
   if(who){
-    LPwho=who;
-    clearTimeout(LP);
-    LP=setTimeout(function(){ if(DRAG && DRAG.mode){ DRAG=null; openPop(who); } }, 550);
     var st=stampAt(who), w=planInv(who,mx,my);
     DRAG={who:who, mode:h.mode, mx0:mx, my0:my, moved:false,
           offx:st.x-w[0], offy:st.y-w[1]};    /* 抓住哪一点，就保持哪一点 */
@@ -493,7 +459,6 @@ cv.addEventListener("pointermove",function(e){
   if(!DRAG.moved){
     var dd=Math.hypot(mx-DRAG.mx0,my-DRAG.my0);
     if(dd < 3){ e.preventDefault(); return; }
-    if(dd > 6){ clearTimeout(LP); }        /* 动了就不再算长按 */
     DRAG.moved=true;
   }
   if(DRAG.world){
@@ -516,7 +481,6 @@ cv.addEventListener("pointermove",function(e){
   e.preventDefault();
 },{passive:false});
 function release(){
-  clearTimeout(LP);
   if(DRAG && DRAG.mode && DRAG.moved){ draw(false); }   /* 真的拖过才重新拼接 */
   DRAG=null; syncInputs();
 }
@@ -574,20 +538,6 @@ function applyInput(who){
     e.addEventListener("change",function(){ applyInput(pre==="a"?"A":"B"); });
     e.addEventListener("blur",function(){ applyInput(pre==="a"?"A":"B"); });
   });
-});
-
-document.getElementById("pcancel").addEventListener("click",closePop);
-document.getElementById("pok").addEventListener("click",function(){
-  if(!LPwho) return closePop();
-  var x=parseFloat(document.getElementById("px").value);
-  var y=parseFloat(document.getElementById("py").value);
-  var d=parseFloat(document.getElementById("pd").value);
-  if(isNaN(x)) x=0; if(isNaN(y)) y=0; if(isNaN(d)) d=0;
-  var r=Math.hypot(x,y), maxr=R_OUT-0.2;
-  if(r>maxr){ x*=maxr/r; y*=maxr/r; }
-  var st=stampAt(LPwho);
-  st.x=x; st.y=y; st.dir=d*Math.PI/180;
-  closePop(); draw(false); syncInputs();
 });
 
 function fill(sel,v){var s=document.getElementById(sel);

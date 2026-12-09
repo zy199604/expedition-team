@@ -28,13 +28,30 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #bar .tag{font-size:11px;padding:4px 7px;font-weight:700;padding:2px 6px;border-radius:6px}
 #bar .tag.a{color:#e0b25c;background:rgba(224,178,92,.14)}
 #bar .tag.b{color:#6fa8e0;background:rgba(111,168,224,.14)}
-#bar .nrow select{width:56px}
+#bar .nrow{flex-wrap:wrap}
+#bar .nrow select{width:52px;height:32px;font-size:13px}
+#bar .stepper{display:flex;align-items:center;gap:2px}
+#bar .stepper button{width:26px;height:32px;padding:0;border-radius:6px;font-size:15px;line-height:1;
+  background:#182130;color:var(--tx);border:1px solid var(--line)}
+#bar .stepper button:active{background:#243244}
+#bar .stepper input{width:56px;height:32px;font-size:16px}
 #bar .nrow label{display:flex;align-items:center;gap:3px;color:var(--dim);font-size:10px}
 #bar .nrow input{width:64px;height:34px;background:#0b1017;color:var(--tx);border:1px solid var(--line);
   border-radius:6px;font-size:16px;padding:0 5px;font-family:inherit;text-align:right}
 #bar .nrow select{height:34px;font-size:14px}
 #diag{flex:1 1 100%;font-size:10.5px;line-height:1.55;color:var(--dim);padding-top:2px}
 #diag b{color:var(--tx)} .ok{color:var(--green)} .bad{color:#ec7878}
+#pop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:50}
+#pop.hide{display:none}
+#pop .box{background:#131a23;border:1px solid #2a3745;border-radius:14px;padding:16px 16px 12px;width:min(78vw,300px)}
+#pop h3{margin:0 0 10px;font-size:14px;color:#dfe6ee}
+#pop .r{display:flex;align-items:center;gap:8px;margin:8px 0}
+#pop .r label{width:38px;font-size:12px;color:#8b95a3}
+#pop .r input{flex:1;height:38px;font-size:16px;background:#0b1017;color:#dfe6ee;
+  border:1px solid #2a3745;border-radius:8px;padding:0 8px;font-family:inherit}
+#pop .acts{display:flex;gap:10px;margin-top:12px}
+#pop .acts button{flex:1;height:40px;border-radius:9px;border:1px solid #2a3745;background:#182130;color:#dfe6ee;font-size:14px;font-family:inherit}
+#pop #pok{background:#2a2415;border-color:#e8c35c;color:#ffd76a;font-weight:600}
 </style>
 </head>
 <body>
@@ -43,6 +60,15 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   <p>蓝色＝现实世界　金色＝锚定世界｜在「编辑印记」里拖动两个印记，松手后自动拼接</p>
 </header>
 <div id="stage"><canvas id="cv"></canvas></div>
+<div id="pop" class="hide">
+  <div class="box">
+    <h3 id="popTitle">数值输入</h3>
+    <div class="r"><label>x</label><input type="number" id="px" inputmode="decimal" step="0.1"></div>
+    <div class="r"><label>y</label><input type="number" id="py" inputmode="decimal" step="0.1"></div>
+    <div class="r"><label>角度</label><input type="number" id="pd" inputmode="decimal" step="15"></div>
+    <div class="acts"><button id="pcancel">取消</button><button id="pok">确定</button></div>
+  </div>
+</div>
 <div id="tabs">
   <button data-tab="iso" class="on">整塔</button>
   <button data-tab="merged">重叠平面</button>
@@ -51,15 +77,15 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <div id="bar">
   <div class="nrow"><span class="tag a">锚定</span>
     <select id="fa"></select>
-    <label>x<input type="number" id="ax" inputmode="decimal" onfocus="this.select()" step="0.1" min="-5.3" max="5.3"></label>
-    <label>y<input type="number" id="ay" inputmode="decimal" onfocus="this.select()" step="0.1" min="-5.3" max="5.3"></label>
-    <label>°<input type="number" id="ad" inputmode="decimal" onfocus="this.select()" step="15" min="0" max="359"></label>
+    <span class="stepper"><button data-w="A" data-k="x" data-d="-1">−</button><input type="number" id="ax" inputmode="decimal" onfocus="this.select()" step="0.1"><button data-w="A" data-k="x" data-d="1">＋</button></span>
+    <span class="stepper"><button data-w="A" data-k="y" data-d="-1">−</button><input type="number" id="ay" inputmode="decimal" onfocus="this.select()" step="0.1"><button data-w="A" data-k="y" data-d="1">＋</button></span>
+    <span class="stepper"><button data-w="A" data-k="deg" data-d="-1">−</button><input type="number" id="ad" inputmode="decimal" onfocus="this.select()" step="15"><button data-w="A" data-k="deg" data-d="1">＋</button></span>
   </div>
   <div class="nrow"><span class="tag b">回归</span>
     <select id="fr"></select>
-    <label>x<input type="number" id="bx" inputmode="decimal" onfocus="this.select()" step="0.1" min="-5.3" max="5.3"></label>
-    <label>y<input type="number" id="by" inputmode="decimal" onfocus="this.select()" step="0.1" min="-5.3" max="5.3"></label>
-    <label>°<input type="number" id="bd" inputmode="decimal" onfocus="this.select()" step="15" min="0" max="359"></label>
+    <span class="stepper"><button data-w="B" data-k="x" data-d="-1">−</button><input type="number" id="bx" inputmode="decimal" onfocus="this.select()" step="0.1"><button data-w="B" data-k="x" data-d="1">＋</button></span>
+    <span class="stepper"><button data-w="B" data-k="y" data-d="-1">−</button><input type="number" id="by" inputmode="decimal" onfocus="this.select()" step="0.1"><button data-w="B" data-k="y" data-d="1">＋</button></span>
+    <span class="stepper"><button data-w="B" data-k="deg" data-d="-1">−</button><input type="number" id="bd" inputmode="decimal" onfocus="this.select()" step="15"><button data-w="B" data-k="deg" data-d="1">＋</button></span>
   </div>
   <span id="diag"></span>
 </div>
@@ -418,6 +444,20 @@ function diag(TF){
 }
 
 /* ---------- 交互 ---------- */
+/* ---- 长按弹出数值输入 ---- */
+var LP=null, LPwho=null;
+function openPop(who){
+  LPwho=who;
+  var st=stampAt(who);
+  document.getElementById("popTitle").textContent=(who==="A"?"锚定印记":"回归印记")+" · 数值输入";
+  document.getElementById("px").value=st.x.toFixed(2);
+  document.getElementById("py").value=st.y.toFixed(2);
+  document.getElementById("pd").value=Math.round(((st.dir*180/Math.PI)%360+360)%360);
+  document.getElementById("pop").classList.remove("hide");
+  setTimeout(function(){ try{ document.getElementById("px").select(); }catch(e){} },50);
+}
+function closePop(){ document.getElementById("pop").classList.add("hide"); LPwho=null; }
+
 function near(which,mx,my){
   var st=stampAt(which), p=planPt(which,st.x,st.y);
   var hx=p[0]+Math.cos(st.dir)*30, hy=p[1]+Math.sin(st.dir)*30;
@@ -435,6 +475,9 @@ cv.addEventListener("pointerdown",function(e){
   if(dR<L.planR*1.2){ h=near("R",mx,my); if(h) who="R"; }
   if(!who && dA<L.planR*1.2){ h=near("A",mx,my); if(h) who="A"; }
   if(who){
+    LPwho=who;
+    clearTimeout(LP);
+    LP=setTimeout(function(){ if(DRAG && DRAG.mode){ DRAG=null; openPop(who); } }, 550);
     var st=stampAt(who), w=planInv(who,mx,my);
     DRAG={who:who, mode:h.mode, mx0:mx, my0:my, moved:false,
           offx:st.x-w[0], offy:st.y-w[1]};    /* 抓住哪一点，就保持哪一点 */
@@ -448,7 +491,9 @@ cv.addEventListener("pointermove",function(e){
   var r=cv.getBoundingClientRect(), mx=e.clientX-r.left, my=e.clientY-r.top;
   /* 阈值：没超过 3px 不动，避免“一点就飘” */
   if(!DRAG.moved){
-    if(Math.hypot(mx-DRAG.mx0,my-DRAG.my0) < 3){ e.preventDefault(); return; }
+    var dd=Math.hypot(mx-DRAG.mx0,my-DRAG.my0);
+    if(dd < 3){ e.preventDefault(); return; }
+    if(dd > 6){ clearTimeout(LP); }        /* 动了就不再算长按 */
     DRAG.moved=true;
   }
   if(DRAG.world){
@@ -471,6 +516,7 @@ cv.addEventListener("pointermove",function(e){
   e.preventDefault();
 },{passive:false});
 function release(){
+  clearTimeout(LP);
   if(DRAG && DRAG.mode && DRAG.moved){ draw(false); }   /* 真的拖过才重新拼接 */
   DRAG=null; syncInputs();
 }
@@ -485,6 +531,20 @@ Array.prototype.forEach.call(document.querySelectorAll("#tabs button"),function(
     layout(); draw(false);
   });
 });
+/* ---- 步进按钮 ---- */
+Array.prototype.forEach.call(document.querySelectorAll("#bar .stepper button"),function(b){
+  b.addEventListener("click",function(){
+    var who=this.dataset.w, k=this.dataset.k, d=+this.dataset.d;
+    var st=stampAt(who);
+    if(k==="x") st.x+=0.1*d;
+    else if(k==="y") st.y+=0.1*d;
+    else st.dir+=15*Math.PI/180*d;
+    var r=Math.hypot(st.x,st.y), maxr=R_OUT-0.2;
+    if(r>maxr){ st.x*=maxr/r; st.y*=maxr/r; }
+    draw(false); syncInputs();
+  });
+});
+
 /* ---- 坐标输入 ---- */
 function syncInputs(){
   function set(id,v){ var e=document.getElementById(id); if(e && document.activeElement!==e) e.value=v; }
@@ -514,6 +574,20 @@ function applyInput(who){
     e.addEventListener("change",function(){ applyInput(pre==="a"?"A":"B"); });
     e.addEventListener("blur",function(){ applyInput(pre==="a"?"A":"B"); });
   });
+});
+
+document.getElementById("pcancel").addEventListener("click",closePop);
+document.getElementById("pok").addEventListener("click",function(){
+  if(!LPwho) return closePop();
+  var x=parseFloat(document.getElementById("px").value);
+  var y=parseFloat(document.getElementById("py").value);
+  var d=parseFloat(document.getElementById("pd").value);
+  if(isNaN(x)) x=0; if(isNaN(y)) y=0; if(isNaN(d)) d=0;
+  var r=Math.hypot(x,y), maxr=R_OUT-0.2;
+  if(r>maxr){ x*=maxr/r; y*=maxr/r; }
+  var st=stampAt(LPwho);
+  st.x=x; st.y=y; st.dir=d*Math.PI/180;
+  closePop(); draw(false); syncInputs();
 });
 
 function fill(sel,v){var s=document.getElementById(sel);

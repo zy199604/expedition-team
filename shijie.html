@@ -24,6 +24,14 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   background:var(--panel);border-top:1px solid var(--line);font-size:11px;flex-wrap:wrap}
 #bar button,#bar select{background:#0e1319;color:var(--tx);border:1px solid var(--line);
   border-radius:7px;font-size:11px;padding:3px 7px;font-family:inherit}
+#bar .nrow{flex:1 1 100%;display:flex;align-items:center;gap:6px}
+#bar .tag{font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px}
+#bar .tag.a{color:#e0b25c;background:rgba(224,178,92,.14)}
+#bar .tag.b{color:#6fa8e0;background:rgba(111,168,224,.14)}
+#bar .nrow select{width:56px}
+#bar .nrow label{display:flex;align-items:center;gap:3px;color:var(--dim);font-size:10px}
+#bar .nrow input{width:60px;background:#0b1017;color:var(--tx);border:1px solid var(--line);
+  border-radius:6px;font-size:12px;padding:3px 4px;font-family:inherit;text-align:right}
 #diag{flex:1 1 100%;font-size:10.5px;line-height:1.55;color:var(--dim);padding-top:2px}
 #diag b{color:var(--tx)} .ok{color:var(--green)} .bad{color:#ec7878}
 </style>
@@ -40,8 +48,18 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   <button data-tab="edit">编辑印记</button>
 </div>
 <div id="bar">
-  <label>锚定所在层 <select id="fa"></select></label>
-  <label>回归所在层 <select id="fr"></select></label>
+  <div class="nrow"><span class="tag a">锚定</span>
+    <select id="fa"></select>
+    <label>x<input type="number" id="ax" step="0.1" min="-5.3" max="5.3"></label>
+    <label>y<input type="number" id="ay" step="0.1" min="-5.3" max="5.3"></label>
+    <label>°<input type="number" id="ad" step="15" min="0" max="359"></label>
+  </div>
+  <div class="nrow"><span class="tag b">回归</span>
+    <select id="fr"></select>
+    <label>x<input type="number" id="bx" step="0.1" min="-5.3" max="5.3"></label>
+    <label>y<input type="number" id="by" step="0.1" min="-5.3" max="5.3"></label>
+    <label>°<input type="number" id="bd" step="15" min="0" max="359"></label>
+  </div>
   <span id="diag"></span>
 </div>
 <script>
@@ -453,7 +471,7 @@ cv.addEventListener("pointermove",function(e){
 },{passive:false});
 function release(){
   if(DRAG && DRAG.mode && DRAG.moved){ draw(false); }   /* 真的拖过才重新拼接 */
-  DRAG=null;
+  DRAG=null; syncInputs();
 }
 cv.addEventListener("pointerup",release);
 cv.addEventListener("pointercancel",release);
@@ -466,6 +484,37 @@ Array.prototype.forEach.call(document.querySelectorAll("#tabs button"),function(
     layout(); draw(false);
   });
 });
+/* ---- 坐标输入 ---- */
+function syncInputs(){
+  function set(id,v){ var e=document.getElementById(id); if(e && document.activeElement!==e) e.value=v; }
+  set("ax", S.A.x.toFixed(2));
+  set("ay", S.A.y.toFixed(2));
+  set("ad", Math.round(((S.A.dir*180/Math.PI)%360+360)%360));
+  set("bx", S.B.x.toFixed(2));
+  set("by", S.B.y.toFixed(2));
+  set("bd", Math.round(((S.B.dir*180/Math.PI)%360+360)%360));
+}
+function applyInput(who){
+  var pre=(who==="A")?"a":"b";
+  var x=parseFloat(document.getElementById(pre+"x").value);
+  var y=parseFloat(document.getElementById(pre+"y").value);
+  var d=parseFloat(document.getElementById(pre+"d").value);
+  if(isNaN(x)) x=0; if(isNaN(y)) y=0; if(isNaN(d)) d=0;
+  var r=Math.hypot(x,y), maxr=R_OUT-0.2;
+  if(r>maxr){ x*=maxr/r; y*=maxr/r; }
+  var st=stampAt(who);
+  st.x=x; st.y=y; st.dir=d*Math.PI/180;
+  draw(false); syncInputs();
+}
+["a","b"].forEach(function(pre){
+  ["x","y","d"].forEach(function(k){
+    var e=document.getElementById(pre+k);
+    if(!e) return;
+    e.addEventListener("change",function(){ applyInput(pre==="a"?"A":"B"); });
+    e.addEventListener("blur",function(){ applyInput(pre==="a"?"A":"B"); });
+  });
+});
+
 function fill(sel,v){var s=document.getElementById(sel);
   for(var i=1;i<=9;i++) s.appendChild(new Option(i+"F",i,false,i===v));}
 fill("fa",1); fill("fr",1);
@@ -474,6 +523,7 @@ document.getElementById("fr").addEventListener("change",function(){S.fr=+this.va
 
 window.addEventListener("resize",resize);
 window.addEventListener("orientationchange",function(){setTimeout(resize,250);});
+syncInputs();
 resize();
 </script>
 </body>

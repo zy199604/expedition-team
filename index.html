@@ -125,7 +125,7 @@
     <canvas id="cv"></canvas>
     <div id="legend">
       <div><i style="background:#7fd4ff"></i>现实 <i style="background:#cfd5dd"></i>锚定</div>
-      <div style="color:#6b7480">拖动画面转视角</div>
+      <div style="color:#6b7480">拖动转视角 · 双指缩放</div>
     </div>
     <button id="reset">复位</button>
   </div>
@@ -237,7 +237,7 @@ function transformOf(no){
 
 /* ================= 3D ================= */
 var cv=document.getElementById("cv"), ctx=cv.getContext("2d");
-var vw=0,vh=0,dpr=1, yaw=1.047, pitch=0.45;
+var vw=0,vh=0,dpr=1, yaw=1.047, pitch=0.45, zoom=1;
 var camT=[W/2,D/2,H*1.5], camD=46, camF=460;
 
 function projD(p){
@@ -247,7 +247,7 @@ function projD(p){
   var cp=Math.cos(pitch), sp=Math.sin(pitch);
   var y2=y1*cp-z*sp, z2=y1*sp+z*cp;
   var d=Math.max(0.4,y2+camD);
-  return {x:vw/2+camF*x1/d, y:vh*0.58-camF*z2/d, d:y2+camD};
+  return {x:vw/2+camF*zoom*x1/d, y:vh*0.58-camF*zoom*z2/d, d:y2+camD};
 }
 function proj(p){ return projD(p); }
 
@@ -632,51 +632,97 @@ document.getElementById("axA").addEventListener("click",function(){
   showAxA=!showAxA; this.classList.toggle("on",showAxA); draw();
 });
 document.getElementById("reset").addEventListener("click",function(){
-  yaw=1.047; pitch=0.45; hlR=null; hlA=null; quick=null; pinned=null;
+  yaw=1.047; pitch=0.45; zoom=1; hlR=null; hlA=null; quick=null; pinned=null;
   Array.prototype.forEach.call(document.querySelectorAll("#acts button[data-q]"),function(x){ x.classList.remove("on"); });
   Array.prototype.forEach.call(document.querySelectorAll("#tList .row"),function(x){ x.classList.remove("on"); });
   draw();
 });
 
-/* ================= 拖动 ================= */
+/* ================= 拖动 / 缩放 ================= */
 var drag=null, dragging=false;
-function onDown(x,y){ drag={x:x,y:y,yaw:yaw,pitch:pitch}; dragging=true; }
-function onMove(x,y){
+var pts={}, pinch=null;
+function ptCount(){ var n=0; for(var k in pts) if(pts.hasOwnProperty(k)) n++; return n; }
+function ptDist(){
+  var keys=[]; for(var k in pts) if(pts.hasOwnProperty(k)) keys.push(pts[k]);
+  if(keys.length<2) return 0;
+  var a=keys[0], b=keys[1];
+  return Math.hypot(a.x-b.x, a.y-b.y);
+}
+function zoomBy(f){
+  zoom=Math.max(0.55, Math.min(3.4, zoom*f));
+  draw();
+}
+function onDown(x,y,id){
+  if(id!==undefined) pts[id]={x:x,y:y};
+  if(ptCount()>=2){ pinch={d:ptDist(), z:zoom}; drag=null; return; }
+  drag={x:x,y:y,yaw:yaw,pitch:pitch}; dragging=true;
+}
+function onMove(x,y,id){
+  if(id!==undefined && pts[id]){ pts[id].x=x; pts[id].y=y; }
+  if(pinch){
+    var d=ptDist();
+    if(d>8 && pinch.d>8){ zoom=Math.max(0.55,Math.min(3.4, pinch.z*d/pinch.d)); draw(); }
+    return;
+  }
   if(!drag) return;
   var dx=x-drag.x, dy=y-drag.y;
   yaw=drag.yaw+dx*0.013;
   pitch=Math.max(0.05,Math.min(1.45,drag.pitch+dy*0.009));
   draw();
 }
-function onUp(){ drag=null; if(dragging){ dragging=false; draw(); } }
+function onUp(id){
+  if(id!==undefined) delete pts[id];
+  if(ptCount()<2) pinch=null;
+  var remain=null;
+  for(var k in pts) if(pts.hasOwnProperty(k)) remain=pts[k];
+  /* 双指抬起一根后，剩下那根可以继续转 */
+  drag = (remain && !pinch) ? {x:remain.x, y:remain.y, yaw:yaw, pitch:pitch} : null;
+  if(dragging){ dragging=false; draw(); }
+}
 if(window.PointerEvent){
   cv.addEventListener("pointerdown",function(e){
-    onDown(e.clientX,e.clientY);
+    onDown(e.clientX,e.clientY,e.pointerId);
     try{ if(cv.setPointerCapture) cv.setPointerCapture(e.pointerId); }catch(err){}
     e.preventDefault();
   },{passive:false});
   cv.addEventListener("pointermove",function(e){
-    if(!drag) return;
-    onMove(e.clientX,e.clientY);
+    if(!drag && !pinch){ return; }
+    onMove(e.clientX,e.clientY,e.pointerId);
     if(e.cancelable) e.preventDefault();
   },{passive:false});
-  cv.addEventListener("pointerup",onUp);
-  cv.addEventListener("pointercancel",onUp);
+  cv.addEventListener("pointerup",function(e){ onUp(e.pointerId); });
+  cv.addEventListener("pointercancel",function(e){ onUp(e.pointerId); });
 } else {
   cv.addEventListener("touchstart",function(e){
-    if(e.touches&&e.touches.length) onDown(e.touches[0].clientX,e.touches[0].clientY);
+    pts={};
+    for(var i=0;i<e.touches.length;i++){ var t=e.touches[i]; pts["t"+t.identifier]={x:t.clientX,y:t.clientY}; }
+    if(e.touches.length>=2){ pinch={d:ptDist(), z:zoom}; drag=null; }
+    else if(e.touches.length){ onDown(e.touches[0].clientX,e.touches[0].clientY,"t"+e.touches[0].identifier); }
     e.preventDefault();
   },{passive:false});
   cv.addEventListener("touchmove",function(e){
-    if(e.touches&&e.touches.length) onMove(e.touches[0].clientX,e.touches[0].clientY);
+    for(var i=0;i<e.touches.length;i++){ var t=e.touches[i]; if(pts["t"+t.identifier]){ pts["t"+t.identifier]={x:t.clientX,y:t.clientY}; } }
+    if(pinch){
+      var d=ptDist();
+      if(d>8 && pinch.d>8){ zoom=Math.max(0.55,Math.min(3.4, pinch.z*d/pinch.d)); draw(); }
+    } else if(e.touches.length){
+      onMove(e.touches[0].clientX,e.touches[0].clientY);
+    }
     e.preventDefault();
   },{passive:false});
-  cv.addEventListener("touchend",onUp);
-  cv.addEventListener("touchcancel",onUp);
+  cv.addEventListener("touchend",function(e){
+    if(e.touches.length===0){ pts={}; pinch=null; onUp(); }
+  });
+  cv.addEventListener("touchcancel",function(){ pts={}; pinch=null; onUp(); });
   cv.addEventListener("mousedown",function(e){ onDown(e.clientX,e.clientY); });
   cv.addEventListener("mousemove",function(e){ onMove(e.clientX,e.clientY); });
-  cv.addEventListener("mouseup",onUp);
+  cv.addEventListener("mouseup",function(){ onUp(); });
 }
+/* 桌面滚轮缩放 */
+cv.addEventListener("wheel",function(e){
+  zoomBy(Math.exp(-e.deltaY*0.0015));
+  if(e.cancelable) e.preventDefault();
+},{passive:false});
 
 /* ================= 说明 ================= */
 var help=document.getElementById("help");

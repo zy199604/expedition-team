@@ -1,100 +1,550 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>案件一上 · 两个世界的拼接</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080b10">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>案件一上 · 两个世界的拼接（3D 空间工具）</title>
 <style>
-:root{--bg:#0b0d10;--panel:#0f141b;--line:#26303b;--tx:#dfe6ee;--dim:#8b95a3;
-      --blue:#6fa8e0;--gold:#e0b25c;--green:#7ee787;--red:#ec7878;--accent:#ffd76a}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);
-  font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;overscroll-behavior:none}
-body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
-header{flex:none;padding:6px 12px 2px}
-header h1{margin:0;font-size:14px}
-header p{margin:2px 0 0;font-size:9.5px;color:var(--dim)}
-#stage{flex:1;position:relative;min-height:0}
-canvas{display:block;width:100%;height:100%;touch-action:none}
-#tabs{flex:none;display:flex;gap:6px;padding:6px 12px 0;background:var(--panel)}
-#tabs button{flex:1;padding:10px 8px;font-size:13px;border-radius:8px 8px 0 0;border:1px solid var(--line);
-  border-bottom:none;background:#0e1319;color:var(--dim);font-size:12px;font-family:inherit}
-#tabs button.on{background:#182130;color:var(--accent);font-weight:600}
-#bar{flex:none;display:flex;gap:8px;align-items:center;padding:6px 12px 8px;
-  background:var(--panel);border-top:1px solid var(--line);font-size:11px;flex-wrap:wrap}
-#bar button,#bar select{background:#0e1319;color:var(--tx);border:1px solid var(--line);
-  border-radius:7px;font-size:11px;padding:3px 7px;font-family:inherit}
-#bar .nrow{flex:1 1 100%;display:flex;align-items:center;gap:6px}
-#bar .tag{font-size:11px;padding:4px 7px;font-weight:700;padding:2px 6px;border-radius:6px}
-#bar .tag.a{color:#e0b25c;background:rgba(224,178,92,.14)}
-#bar .tag.b{color:#6fa8e0;background:rgba(111,168,224,.14)}
-#bar .nrow{flex-wrap:wrap}
-#bar .nrow select{width:52px;height:32px;font-size:13px}
-#bar .stepper{display:flex;align-items:center;gap:2px}
-#bar .stepper button{width:26px;height:32px;padding:0;border-radius:6px;font-size:15px;line-height:1;
-  background:#182130;color:var(--tx);border:1px solid var(--line)}
-#bar .stepper button:active{background:#243244}
-#bar .stepper input{width:56px;height:32px;font-size:16px}
-#bar .nrow label{display:flex;align-items:center;gap:3px;color:var(--dim);font-size:10px}
-#bar .nrow input{width:64px;height:34px;background:#0b1017;color:var(--tx);border:1px solid var(--line);
-  border-radius:6px;font-size:16px;padding:0 5px;font-family:inherit;text-align:right}
-#bar .nrow select{height:34px;font-size:14px}
-#diag{flex:1 1 100%;font-size:10.5px;line-height:1.55;color:var(--dim);padding-top:2px}
-#diag b{color:var(--tx)} .ok{color:var(--green)} .bad{color:#ec7878}
+  :root{
+    --bg:#080b10;
+    --bg2:#0d121a;
+    --panel:#121822;
+    --panel2:#18202d;
+    --line:#253042;
+    --line2:#334259;
+    --tx:#edf2f8;
+    --dim:#8a99ad;
+    --muted:#5f6e82;
+    --blue:#5ec8ff;
+    --blue-bg:rgba(94,200,255,0.14);
+    --gold:#e8b95b;
+    --gold-bg:rgba(232,185,91,0.15);
+    --green:#4ade80;
+    --red:#f87171;
+    --accent:#ffd76a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--tx)}
+  body{
+    font:14px/1.45 -apple-system,BlinkMacSystemFont,"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;
+  }
+  button,input,select{font-family:inherit;color:inherit}
+  button{cursor:pointer;transition:background .14s,border-color .14s,color .14s,transform .08s}
+  button:active{transform:scale(0.96)}
 
+  #app{
+    display:flex;flex-direction:column;
+    height:100vh;height:100dvh;width:100%;overflow:hidden;
+    padding-top:env(safe-area-inset-top);
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+
+  /* Header */
+  header{
+    flex:none;display:flex;align-items:center;gap:8px;
+    padding:8px 12px;background:var(--bg2);border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex;align-items:center;gap:8px;min-width:0}
+  .brand-dot{
+    width:9px;height:9px;border-radius:50%;
+    background:linear-gradient(135deg,var(--blue),var(--gold));
+    box-shadow:0 0 8px rgba(94,200,255,0.45);flex:none;
+  }
+  header h1{margin:0;font-size:14.5px;font-weight:700;white-space:nowrap}
+  header .sub{font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:none}
+  .hdr-right{margin-left:auto;display:flex;align-items:center;gap:6px}
+  .hdr-btn{
+    height:32px;padding:0 10px;border-radius:9px;border:1px solid var(--line);
+    background:var(--panel);color:var(--dim);font-size:12px;font-weight:600;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  .icon-btn{width:32px;padding:0;font-size:14px}
+
+  /* Main Container */
+  #main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  #stageWrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:6px 8px 4px;gap:5px}
+  #stage{
+    position:relative;flex:1 1 auto;min-height:220px;
+    border-radius:14px;background:radial-gradient(circle at 50% 45%,#111826 0%,#080b10 82%);
+    border:1px solid var(--line);overflow:hidden;
+  }
+  canvas{
+    display:block;width:100%;height:100%;touch-action:none;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+    cursor:grab;
+  }
+  canvas:active{cursor:grabbing}
+
+  /* Stage Overlays — compact & collision-free on 360px+ phones */
+  .hud-top{
+    position:absolute;left:8px;right:8px;top:8px;
+    display:flex;align-items:flex-start;justify-content:space-between;gap:6px;
+    pointer-events:none;
+  }
+  .hud-pill{
+    font-size:10.5px;color:var(--dim);
+    background:rgba(10,14,20,0.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    border:1px solid var(--line);border-radius:8px;padding:4px 8px;line-height:1.45;
+    white-space:nowrap;
+  }
+  .hud-pill .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px;vertical-align:-0.5px}
+  .hud-pill .hint{font-size:9.5px;color:var(--muted);display:none}
+
+  .hud-tr{pointer-events:auto;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+  .pill-group{
+    display:flex;gap:2px;background:rgba(10,14,20,0.84);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    border:1px solid var(--line);border-radius:8px;padding:2px;
+  }
+  .pill-group button{
+    border:none;background:transparent;color:var(--dim);font-size:11px;
+    padding:4px 7px;border-radius:6px;font-weight:600;min-height:26px;
+  }
+  .pill-group button.on{background:var(--gold-bg);color:var(--accent)}
+
+  /* Mobile Single-World Switcher inside Edit Tab */
+  #editSwitchWrap{
+    position:absolute;left:50%;bottom:10px;transform:translateX(-50%);
+    display:none;gap:4px;padding:3px;border-radius:11px;
+    background:rgba(13,18,26,0.92);backdrop-filter:blur(8px);
+    border:1px solid var(--line2);box-shadow:0 6px 20px rgba(0,0,0,0.45);
+    pointer-events:auto;
+  }
+  #editSwitchWrap.show{display:flex}
+  #editSwitchWrap button{
+    height:34px;padding:0 14px;border-radius:8px;border:none;
+    background:transparent;color:var(--dim);font-size:12.5px;font-weight:700;white-space:nowrap;
+  }
+  #editSwitchWrap button.on-r{background:var(--blue-bg);color:var(--blue)}
+  #editSwitchWrap button.on-a{background:var(--gold-bg);color:var(--gold)}
+
+  .hud-bl{
+    position:absolute;left:8px;right:8px;bottom:8px;
+    display:flex;align-items:flex-end;justify-content:space-between;gap:8px;
+    pointer-events:none;
+  }
+  #probeCard{
+    pointer-events:auto;display:none;flex-direction:column;gap:2px;
+    background:rgba(13,18,26,0.92);backdrop-filter:blur(8px);
+    border:1px solid var(--blue);border-radius:10px;padding:6px 10px;
+    font-size:11.5px;max-width:100%;box-shadow:0 6px 20px rgba(0,0,0,0.45);
+  }
+  #probeCard.show{display:flex}
+  #probeCard .pr-r{color:var(--blue);font-weight:600}
+  #probeCard .pr-a{color:var(--gold);font-weight:600}
+
+  .opac-box{
+    display:none;pointer-events:auto;margin-left:auto;align-items:center;gap:6px;
+    background:rgba(10,14,20,0.84);backdrop-filter:blur(8px);
+    border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-size:10.5px;color:var(--dim);
+  }
+  .opac-box input[type=range]{width:64px;height:4px;accent-color:var(--gold);cursor:pointer}
+
+  /* Compact Diagnostics Bar */
+  #diagBar{
+    flex:none;display:flex;align-items:center;gap:5px;flex-wrap:wrap;
+    padding:2px 4px;font-size:11px;color:var(--dim);
+  }
+  #diagBar .stat{
+    background:var(--panel);border:1px solid var(--line);border-radius:7px;
+    padding:2px 7px;display:inline-flex;align-items:center;gap:3px;
+  }
+  #diagBar .stat b{color:var(--tx);font-weight:700}
+  #diagBar .stat.ok{border-color:rgba(74,222,128,0.45);background:rgba(74,222,128,0.08)}
+  #diagBar .stat.ok b{color:var(--green)}
+  #diagBar .stat.bad b{color:var(--red)}
+
+  /* Mobile Thumb-Zone Bottom Dock */
+  #mobileDock{
+    flex:none;display:flex;flex-direction:column;gap:6px;
+    padding:6px 8px 8px;background:var(--bg2);border-top:1px solid var(--line);
+  }
+  .tab-row{display:flex;gap:6px}
+  .tab-row button{
+    flex:1;height:40px;border-radius:10px;border:1px solid var(--line);
+    background:var(--panel);color:var(--dim);font-size:13px;font-weight:700;
+  }
+  .tab-row button.on{
+    background:var(--panel2);border-color:var(--accent);color:var(--accent);
+    box-shadow:0 0 0 1px rgba(255,215,106,0.18) inset;
+  }
+  .dock-acts{display:flex;gap:6px}
+  .dock-acts button{
+    flex:1;height:38px;border-radius:10px;border:1px solid var(--line);
+    background:var(--panel);color:var(--tx);font-size:12.5px;font-weight:600;
+  }
+  .dock-acts button.primary{background:var(--blue-bg);border-color:rgba(94,200,255,0.45);color:var(--blue)}
+
+  /* Desktop Sidebar (hidden on mobile; contents reused via sheets on mobile) */
+  #sideWrap{display:none}
+
+  /* Bottom Sheets (Mobile) */
+  #sheetBd{
+    position:fixed;inset:0;background:rgba(0,0,0,.62);opacity:0;pointer-events:none;
+    transition:opacity .18s;z-index:25;backdrop-filter:blur(2px);
+  }
+  #sheetBd.show{opacity:1;pointer-events:auto}
+  .sheet{
+    position:fixed;left:0;right:0;bottom:0;z-index:30;
+    background:var(--bg2);border-top:1px solid var(--line2);border-radius:18px 18px 0 0;
+    transform:translateY(112%);transition:transform .22s cubic-bezier(.2,.8,.2,1);
+    max-height:82vh;display:flex;flex-direction:column;
+    padding:8px 14px calc(14px + env(safe-area-inset-bottom));
+    box-shadow:0 -12px 32px rgba(0,0,0,0.55);
+  }
+  .sheet.show{transform:translateY(0)}
+  .sheet .grab{width:36px;height:4px;border-radius:2px;background:var(--line2);margin:0 auto 8px;flex:none}
+  .sheet .hd{display:flex;align-items:center;gap:8px;padding:0 2px 10px;flex:none}
+  .sheet .hd h2{font-size:14.5px;margin:0;font-weight:700}
+  .sheet .hd .x{
+    margin-left:auto;width:32px;height:32px;border-radius:9px;
+    border:1px solid var(--line);background:var(--panel);color:var(--dim);font-size:16px;
+  }
+  .sheet .body{overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:10px}
+
+  /* Shared Coordinate Cards & Steppers */
+  .ctrl-card{
+    background:var(--panel);border:1px solid var(--line);border-radius:11px;
+    padding:9px 10px;display:flex;flex-direction:column;gap:7px;
+  }
+  .ctrl-head{display:flex;align-items:center;gap:8px}
+  .tag{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:6px;white-space:nowrap}
+  .tag.a{color:var(--gold);background:var(--gold-bg);border:1px solid rgba(232,185,91,0.3)}
+  .tag.b{color:var(--blue);background:var(--blue-bg);border:1px solid rgba(94,200,255,0.3)}
+  .ctrl-head select{
+    height:34px;padding:0 8px;border-radius:8px;border:1px solid var(--line2);
+    background:var(--bg);color:var(--tx);font-size:16px;font-weight:600;
+  }
+  .ctrl-head .coord-hint{margin-left:auto;font-size:10.5px;color:var(--muted)}
+
+  .steppers{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .step-wrap{display:flex;flex-direction:column;gap:3px}
+  .step-wrap label{font-size:10.5px;color:var(--muted);padding-left:2px}
+  .stepper{display:flex;align-items:center;gap:2px}
+  .stepper button{
+    width:30px;height:36px;padding:0;border-radius:7px;font-size:16px;line-height:1;
+    background:var(--panel2);color:var(--tx);border:1px solid var(--line);flex:none;
+    user-select:none;-webkit-user-select:none;
+  }
+  .stepper input{
+    flex:1;min-width:0;width:100%;height:36px;background:var(--bg);color:var(--tx);
+    border:1px solid var(--line);border-radius:7px;font-size:16px;padding:0 2px;
+    text-align:center;outline:none;
+  }
+  .stepper input:focus{border-color:var(--blue)}
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+  input[type=number]{-moz-appearance:textfield}
+
+  .toggles{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  .toggles button{
+    height:38px;border-radius:9px;border:1px solid var(--line);
+    background:var(--panel);color:var(--dim);font-size:12px;font-weight:600;
+    padding:0 6px;white-space:nowrap;
+  }
+  .toggles button.on{background:var(--gold-bg);border-color:var(--gold);color:var(--accent)}
+  .toggles button.blue-on{background:var(--blue-bg);border-color:var(--blue);color:var(--blue)}
+
+  .slider-row{
+    display:flex;align-items:center;gap:12px;padding:10px 12px;
+    border-radius:10px;background:var(--panel);border:1px solid var(--line);
+    font-size:13px;color:var(--dim);
+  }
+  .slider-row input[type=range]{flex:1;height:6px;accent-color:var(--gold)}
+  .slider-row b{color:var(--tx);width:38px;text-align:right;font-size:12.5px}
+
+  /* Help Modal */
+  #help{
+    position:fixed;inset:0;background:rgba(6,9,14,0.86);backdrop-filter:blur(6px);
+    display:none;align-items:center;justify-content:center;z-index:50;padding:16px;
+  }
+  #help.show{display:flex}
+  .help-box{
+    width:100%;max-width:440px;max-height:84vh;overflow-y:auto;
+    background:var(--bg2);border:1px solid var(--line2);border-radius:16px;
+    padding:18px 18px 16px;box-shadow:0 20px 50px rgba(0,0,0,0.65);
+  }
+  .help-box h2{font-size:16px;margin:0 0 10px;color:var(--accent)}
+  .help-box p{font-size:13px;color:#c9d3e0;line-height:1.68;margin:0 0 9px}
+  .help-box .k{color:var(--accent);font-weight:600}
+  .help-box .note{
+    font-size:11.5px;color:var(--muted);padding:8px 10px;border-radius:8px;
+    background:var(--panel);border:1px solid var(--line);margin-top:8px;
+  }
+  .help-box button{
+    width:100%;height:42px;border-radius:10px;border:1px solid var(--line2);
+    background:var(--panel2);color:var(--tx);font-size:14px;font-weight:600;margin-top:12px;
+  }
+
+  /* Desktop Two-Column Layout (>= 960px) */
+  @media (min-width:960px){
+    header{padding:10px 18px}
+    header .sub{display:inline}
+    .hud-pill .hint{display:block}
+    .opac-box{display:flex}
+    #main{flex-direction:row}
+    #stageWrap{padding:12px 12px 12px 16px}
+    #mobileDock{display:none}
+    #sideWrap{
+      width:370px;flex:none;display:flex;flex-direction:column;
+      background:var(--bg2);border-left:1px solid var(--line);
+      overflow-y:auto;padding:12px 14px;gap:10px;
+    }
+    .ctrl-head select{height:28px;font-size:12.5px}
+    .stepper button{width:26px;height:30px;font-size:15px}
+    .stepper input{height:30px;font-size:13px}
+    .toggles{grid-template-columns:repeat(5,1fr);gap:5px}
+    .toggles button{height:30px;font-size:11px;padding:0 4px}
+    .tab-row button{height:36px;font-size:12.5px}
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1>案件一上 · 两个世界的拼接</h1>
-  <p>蓝色＝现实世界　金色＝锚定世界｜在「编辑印记」里拖动两个印记，松手后自动拼接</p>
-</header>
-<div id="stage"><canvas id="cv"></canvas></div>
+<div id="app">
+  <header>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <h1>案件一上 · 两个世界的拼接</h1>
+      <span class="sub">九层圆塔 3D 空间构造与印记变换工具 · 仅演示几何，不含答案</span>
+    </div>
+    <div class="hdr-right">
+      <button class="hdr-btn" id="resetStamps" title="恢复两个印记完全重合">复位重合</button>
+      <button class="hdr-btn icon-btn" id="helpBtn" title="使用说明">?</button>
+    </div>
+  </header>
 
-</div>
-<div id="tabs">
-  <button data-tab="iso" class="on">整塔</button>
-  <button data-tab="merged">重叠平面</button>
-  <button data-tab="edit">编辑印记</button>
-</div>
-<div id="bar">
-  <div class="nrow"><span class="tag a">锚定</span>
-    <select id="fa"></select>
-    <span class="stepper"><button data-w="A" data-k="x" data-d="-1">−</button><input type="number" id="ax" inputmode="decimal" onfocus="this.select()" step="0.1"><button data-w="A" data-k="x" data-d="1">＋</button></span>
-    <span class="stepper"><button data-w="A" data-k="y" data-d="-1">−</button><input type="number" id="ay" inputmode="decimal" onfocus="this.select()" step="0.1"><button data-w="A" data-k="y" data-d="1">＋</button></span>
-    <span class="stepper"><button data-w="A" data-k="deg" data-d="-1">−</button><input type="number" id="ad" inputmode="decimal" onfocus="this.select()" step="15"><button data-w="A" data-k="deg" data-d="1">＋</button></span>
+  <div id="main">
+    <div id="stageWrap">
+      <div id="stage">
+        <canvas id="cv"></canvas>
+
+        <div class="hud-top">
+          <div class="hud-pill">
+            <div>
+              <span style="color:var(--blue)"><i class="dot" style="background:var(--blue)"></i>现实</span>
+              &nbsp;
+              <span style="color:var(--gold)"><i class="dot" style="background:var(--gold)"></i>锚定</span>
+            </div>
+            <div class="hint" id="stageHint">拖动旋转 · 双指/滚轮缩放 · 双击复位 · 6F 地面层</div>
+          </div>
+
+          <div class="hud-tr" id="isoHudTr">
+            <div class="pill-group" id="viewPills">
+              <button data-v="iso" class="on">3D</button>
+              <button data-v="side">侧</button>
+              <button data-v="top">俯</button>
+              <button id="resetCam" title="复位视角">↺</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile Single-World Switcher (shown in Edit tab on narrow screens) -->
+        <div id="editSwitchWrap">
+          <button id="edBtnR" class="on-r">现实世界 1F</button>
+          <button id="edBtnA">锚定世界 1F</button>
+        </div>
+
+        <div class="hud-bl">
+          <div id="probeCard">
+            <div class="pr-r" id="probeReal"></div>
+            <div class="pr-a" id="probeAnch"></div>
+          </div>
+          <div class="opac-box" id="opacWrap" title="调节锚定塔透明度">
+            <span>锚定透明度</span>
+            <input type="range" id="opacSliderDesk" min="20" max="100" value="85">
+          </div>
+        </div>
+      </div>
+
+      <div id="diagBar"></div>
+    </div>
+
+    <!-- Mobile Thumb-Zone Bottom Dock -->
+    <div id="mobileDock">
+      <div class="tab-row" id="tabsMob">
+        <button data-tab="iso" class="on">整塔 3D</button>
+        <button data-tab="merged">重叠平面</button>
+        <button data-tab="edit">编辑印记</button>
+      </div>
+      <div class="dock-acts">
+        <button id="openParams" class="primary">参数微调 ▾</button>
+        <button id="openDisplay">显示设置 ▾</button>
+      </div>
+    </div>
+
+    <!-- Desktop Right Sidebar (reuses the same #ctrlMount & #dispMount nodes) -->
+    <aside id="sideWrap">
+      <div class="tab-row" id="tabsDesk">
+        <button data-tab="iso" class="on">整塔 3D</button>
+        <button data-tab="merged">重叠平面</button>
+        <button data-tab="edit">编辑印记</button>
+      </div>
+      <div id="deskParamsSlot"></div>
+      <div id="deskDisplaySlot"></div>
+    </aside>
   </div>
-  <div class="nrow"><span class="tag b">回归</span>
-    <select id="fr"></select>
-    <span class="stepper"><button data-w="B" data-k="x" data-d="-1">−</button><input type="number" id="bx" inputmode="decimal" onfocus="this.select()" step="0.1"><button data-w="B" data-k="x" data-d="1">＋</button></span>
-    <span class="stepper"><button data-w="B" data-k="y" data-d="-1">−</button><input type="number" id="by" inputmode="decimal" onfocus="this.select()" step="0.1"><button data-w="B" data-k="y" data-d="1">＋</button></span>
-    <span class="stepper"><button data-w="B" data-k="deg" data-d="-1">−</button><input type="number" id="bd" inputmode="decimal" onfocus="this.select()" step="15"><button data-w="B" data-k="deg" data-d="1">＋</button></span>
-  </div>
-  <span id="diag"></span>
 </div>
+
+<!-- Mobile Bottom Sheets -->
+<div id="sheetBd"></div>
+
+<div class="sheet" id="shParams">
+  <div class="grab"></div>
+  <div class="hd"><h2>印记参数微调（支持长按 − / ＋ 连续调节）</h2><button class="x" data-close>×</button></div>
+  <div class="body" id="mobParamsSlot"></div>
+</div>
+
+<div class="sheet" id="shDisplay">
+  <div class="grab"></div>
+  <div class="hd"><h2>显示与吸附设置</h2><button class="x" data-close>×</button></div>
+  <div class="body" id="mobDisplaySlot"></div>
+</div>
+
+<!-- Reusable Control Nodes (mounted into Desktop Sidebar OR Mobile Sheets) -->
+<div style="display:none">
+  <div id="paramsGroup" style="display:flex;flex-direction:column;gap:8px">
+    <div class="ctrl-card">
+      <div class="ctrl-head">
+        <span class="tag a">锚定印记（金）</span>
+        <select id="fa" title="锚定印记所在楼层"></select>
+        <span class="coord-hint">塔心 (0, 0)</span>
+      </div>
+      <div class="steppers">
+        <div class="step-wrap">
+          <label>X 坐标 (m)</label>
+          <span class="stepper">
+            <button data-w="A" data-k="x" data-d="-1">−</button>
+            <input type="number" id="ax" inputmode="decimal" step="0.1">
+            <button data-w="A" data-k="x" data-d="1">＋</button>
+          </span>
+        </div>
+        <div class="step-wrap">
+          <label>Y 坐标 (m)</label>
+          <span class="stepper">
+            <button data-w="A" data-k="y" data-d="-1">−</button>
+            <input type="number" id="ay" inputmode="decimal" step="0.1">
+            <button data-w="A" data-k="y" data-d="1">＋</button>
+          </span>
+        </div>
+        <div class="step-wrap">
+          <label>朝向 (°)</label>
+          <span class="stepper">
+            <button data-w="A" data-k="deg" data-d="-1">−</button>
+            <input type="number" id="ad" inputmode="decimal" step="15">
+            <button data-w="A" data-k="deg" data-d="1">＋</button>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ctrl-card">
+      <div class="ctrl-head">
+        <span class="tag b">回归印记（蓝）</span>
+        <select id="fr" title="回归印记所在楼层"></select>
+        <span class="coord-hint">r ≤ 5.3 m</span>
+      </div>
+      <div class="steppers">
+        <div class="step-wrap">
+          <label>X 坐标 (m)</label>
+          <span class="stepper">
+            <button data-w="B" data-k="x" data-d="-1">−</button>
+            <input type="number" id="bx" inputmode="decimal" step="0.1">
+            <button data-w="B" data-k="x" data-d="1">＋</button>
+          </span>
+        </div>
+        <div class="step-wrap">
+          <label>Y 坐标 (m)</label>
+          <span class="stepper">
+            <button data-w="B" data-k="y" data-d="-1">−</button>
+            <input type="number" id="by" inputmode="decimal" step="0.1">
+            <button data-w="B" data-k="y" data-d="1">＋</button>
+          </span>
+        </div>
+        <div class="step-wrap">
+          <label>朝向 (°)</label>
+          <span class="stepper">
+            <button data-w="B" data-k="deg" data-d="-1">−</button>
+            <input type="number" id="bd" inputmode="decimal" step="15">
+            <button data-w="B" data-k="deg" data-d="1">＋</button>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="displayGroup" style="display:flex;flex-direction:column;gap:10px">
+    <div class="toggles" id="visToggles">
+      <button id="togReal" class="blue-on">现实塔</button>
+      <button id="togAnch" class="on">锚定塔</button>
+      <button id="togHelix" class="on">螺旋楼梯</button>
+      <button id="togMarks" class="on">门/印记</button>
+      <button id="togSnap" class="on">15°吸附</button>
+    </div>
+    <div class="slider-row" id="mobOpacRow">
+      <span>锚定塔透明度</span>
+      <input type="range" id="opacSliderMob" min="20" max="100" value="85">
+      <b id="opacVal">85%</b>
+    </div>
+  </div>
+</div>
+
+<!-- Help Modal -->
+<div id="help">
+  <div class="help-box">
+    <h2>使用说明</h2>
+    <p><span class="k">整塔 3D：</span>单指拖动旋转（带惯性），双指捏合缩放，<b>双击画面</b>复位视角。绿色高亮层为 6F 地面层。</p>
+    <p><span class="k">重叠平面：</span>单层俯视对比两世界圆环与门位。<b>点击或滑动任意一点</b>，实时查看该点在现实与锚定世界各自所处区域及半径。</p>
+    <p><span class="k">编辑印记：</span>手机端提供大图单世界模式（底部按钮一键切现实/锚定），大拇指拖动圆环改位置、拖动 <b>↻</b> 改朝向，松手自动重新拼接。</p>
+    <p><span class="k">参数微调：</span>点底部「参数微调」可精确选楼层与坐标，<b>长按 − / ＋ 按钮</b>可连续快速增减。</p>
+    <div class="note">坐标系原点在塔心（x 向右、y 向下，单位米）。本工具仅演示几何拼接，不含剧情与答案。</div>
+    <button id="helpClose">知道了</button>
+  </div>
+</div>
+
 <script>
-/* ================= 常量 ================= */
+(function(){
+"use strict";
+
+/* ================= 塔体物理常量（100% 遵循逻辑模型 I1） ================= */
 var R_IN=1.5, R_MID=4.5, R_OUT=5.5, FH=10.0, FLOORS=9;
 var HOLE=0.30, DOOR_W=0.16, DOOR_IN=0, DOOR_OUT=Math.PI;
+var Z_SCALE=0.235;
 
-/* 状态：A 在锚定世界，B 在现实世界；坐标为各自世界的塔坐标 */
 var S={
-  fa:1, fr:1,                          /* 初始：两个印记都在 1 层 */
-  A:{x:-1.5, y:0.0, dir:0.0},          /* 锚定印记 */
-  B:{x:-1.5, y:0.0, dir:0.0},          /* 回归印记：初始与锚定完全重合 */
-  yaw:0.62, pitch:0.40,
-  frozen:null                         /* 拖动时冻结的变换 */
+  tab:"iso",
+  editWorld:"R",   // Mobile single-world edit focus: "R" or "A"
+  fa:1, fr:1,
+  A:{x:-1.5, y:0.0, dir:0.0},
+  B:{x:-1.5, y:0.0, dir:0.0},
+  yaw:0.62, pitch:0.38, zoom:1.0,
+  velYaw:0, velPitch:0,
+  targetCam:null,
+  frozen:null,
+  showReal:true, showAnch:true, showHelix:true, showMarks:true,
+  snapDeg:true, anchAlpha:0.85,
+  probe:null
 };
 
-/* ================= 数学 ================= */
+/* ================= 刚体变换数学 ================= */
 function T3(A){return [[A[0][0],A[1][0],A[2][0]],[A[0][1],A[1][1],A[2][1]],[A[0][2],A[1][2],A[2][2]]];}
-function mul(A,B){var C=[[0,0,0],[0,0,0],[0,0,0]];
-  for(var i=0;i<3;i++)for(var j=0;j<3;j++){var s=0;for(var k=0;k<3;k++)s+=A[i][k]*B[k][j];C[i][j]=s;}return C;}
-function mv(A,p){return [A[0][0]*p[0]+A[0][1]*p[1]+A[0][2]*p[2],
-                         A[1][0]*p[0]+A[1][1]*p[1]+A[1][2]*p[2],
-                         A[2][0]*p[0]+A[2][1]*p[1]+A[2][2]*p[2]];}
-function frame(P,d){var c=Math.cos(d),s=Math.sin(d);
-  return {R:[[c,-s,0],[s,c,0],[0,0,1]],P:P};}
+function mul(A,B){
+  var C=[[0,0,0],[0,0,0],[0,0,0]];
+  for(var i=0;i<3;i++) for(var j=0;j<3;j++){
+    var s=0; for(var k=0;k<3;k++) s+=A[i][k]*B[k][j];
+    C[i][j]=s;
+  }
+  return C;
+}
+function mv(A,p){
+  return [A[0][0]*p[0]+A[0][1]*p[1]+A[0][2]*p[2],
+          A[1][0]*p[0]+A[1][1]*p[1]+A[1][2]*p[2],
+          A[2][0]*p[0]+A[2][1]*p[1]+A[2][2]*p[2]];
+}
+function frame(P,d){var c=Math.cos(d),s=Math.sin(d);return {R:[[c,-s,0],[s,c,0],[0,0,1]],P:P};}
 function solve(){
   var A=frame([S.A.x,S.A.y,(S.fa-1)*FH],S.A.dir);
   var B=frame([S.B.x,S.B.y,(S.fr-1)*FH],S.B.dir);
@@ -105,411 +555,706 @@ function solve(){
   return {R:R,t:t};
 }
 function ap(TF,p){var q=mv(TF.R,p);return [q[0]+TF.t[0],q[1]+TF.t[1],q[2]+TF.t[2]];}
+function apInv(TF,p){
+  var Rt=T3(TF.R);
+  return mv(Rt,[p[0]-TF.t[0],p[1]-TF.t[1],p[2]-TF.t[2]]);
+}
+function zoneName(r){
+  if(r<=R_IN+0.02) return "内圈囚室";
+  if(r<=R_MID+0.02) return "环形走廊";
+  if(r<=R_OUT+0.05) return "螺旋楼梯";
+  return "塔外";
+}
 
-/* ================= 画布 ================= */
+/* ================= 响应式挂载（桌面右侧栏 vs 手机底部抽屉） ================= */
+var paramsGroup=document.getElementById("paramsGroup");
+var displayGroup=document.getElementById("displayGroup");
+var isDeskMounted=null;
+function syncMount(){
+  var desk=window.innerWidth>=960;
+  if(desk===isDeskMounted) return;
+  isDeskMounted=desk;
+  if(desk){
+    closeSheets();
+    document.getElementById("deskParamsSlot").appendChild(paramsGroup);
+    document.getElementById("deskDisplaySlot").appendChild(displayGroup);
+    document.getElementById("mobOpacRow").style.display="none";
+  } else {
+    document.getElementById("mobParamsSlot").appendChild(paramsGroup);
+    document.getElementById("mobDisplaySlot").appendChild(displayGroup);
+    document.getElementById("mobOpacRow").style.display="flex";
+  }
+}
+
+/* ================= 画布与布局 ================= */
 var cv=document.getElementById("cv"), ctx=cv.getContext("2d");
-var vw=0,vh=0,dpr=1;
-var L={};                    /* 布局：3D 区 + 两个平面 */
-var DRAG=null;
+var vw=0, vh=0, dpr=1, L={}, DRAG=null, pts={}, pinch=null, rafId=0, lastTap=0;
+
+function layout(){
+  L.iso={w:vw, h:vh};
+  L.singleEdit=(vw<640);
+  if(L.singleEdit){
+    // Big thumb-friendly single floor plan on mobile
+    L.planR=Math.min(vw*0.38, vh*0.32);
+    L.R={x:vw*0.50, y:vh*0.47};
+    L.A={x:vw*0.50, y:vh*0.47};
+  } else {
+    L.planR=Math.min(vw*0.20, vh*0.33);
+    L.R={x:vw*0.26, y:vh*0.53};
+    L.A={x:vw*0.74, y:vh*0.53};
+  }
+  L.m={x:vw*0.50, y:vh*0.50, r:Math.min(vw*0.38, vh*0.37)};
+  document.getElementById("editSwitchWrap").classList.toggle("show", S.tab==="edit" && L.singleEdit);
+}
 
 function resize(){
+  syncMount();
   var r=document.getElementById("stage").getBoundingClientRect();
-  dpr=Math.min(window.devicePixelRatio||1,2);
-  vw=Math.max(240,r.width); vh=Math.max(240,r.height);
+  dpr=Math.min(window.devicePixelRatio||1,2.5);
+  vw=Math.max(220,r.width); vh=Math.max(180,r.height);
   cv.width=Math.round(vw*dpr); cv.height=Math.round(vh*dpr);
-  layout(); draw(true);
-}
-function layout(){
-  var tab=S.tab||"iso";
-  L.iso={w:vw,h:vh};
-  L.planY=vh*0.56;
-  L.planR=Math.min(vw*0.195, vh*0.26);
-  L.R={x:vw*0.245,y:L.planY};
-  L.A={x:vw*0.755,y:L.planY};
-  L.m={x:vw/2, y:vh*0.52, r:Math.min(vw*0.36, vh*0.34)};
-}
-function proj(x,y,z){
-  var s=Math.min(L.iso.w*0.62/(R_OUT*2.9),(L.iso.h-40)/(FLOORS*2.05));
-  var X=x*Math.cos(S.yaw)-y*Math.sin(S.yaw), Y=x*Math.sin(S.yaw)+y*Math.cos(S.yaw);
-  return [L.iso.w*0.30+X*s, L.iso.h*0.93-z*0.235*FH*s*0.55 + Y*Math.sin(S.pitch)*s*0.55, Y];
+  layout(); scheduleDraw(true);
 }
 
-/* ---------- 平面（某一世界） ---------- */
+/* ================= 3D 投影与双塔混合排序 ================= */
+var camCenter=[0,0,FLOORS*FH*Z_SCALE*0.48], camScale=12;
+function computeIsoCamera(TF){
+  var cx=TF.t[0]*0.5, cy=TF.t[1]*0.5;
+  var minZ=Math.min(0, TF.t[2]*Z_SCALE);
+  var maxZ=Math.max(FLOORS*FH*Z_SCALE, FLOORS*FH*Z_SCALE+TF.t[2]*Z_SCALE);
+  camCenter=[cx, cy, (minZ+maxZ)*0.5];
+  var spanX=R_OUT*2.3+Math.abs(TF.t[0])+2;
+  var spanZ=(maxZ-minZ)+3;
+  var sH=(vh*0.78)/Math.max(8, spanZ*Math.cos(S.pitch)+spanX*Math.sin(S.pitch));
+  var sW=(vw*0.74)/Math.max(8, spanX);
+  camScale=Math.min(sH, sW)*S.zoom;
+}
+function proj3(x,y,z){
+  var dx=x-camCenter[0], dy=y-camCenter[1], dz=z-camCenter[2];
+  var cy=Math.cos(S.yaw), sy=Math.sin(S.yaw);
+  var rx=dx*cy - dy*sy;
+  var ry=dx*sy + dy*cy;
+  var cp=Math.cos(S.pitch), sp=Math.sin(S.pitch);
+  var py=-dz*cp + ry*sp;
+  var depth=ry*cp + dz*sp;
+  return [vw*0.5 + rx*camScale, vh*0.52 + py*camScale, depth];
+}
+
+var SEG=28;
+function collectTowerFaces(list, col, ox, oy, rot, lift, alpha){
+  var step=Math.PI*2/SEG, cosR=Math.cos(rot), sinR=Math.sin(rot);
+  var lx=Math.cos(S.yaw+0.7), ly=Math.sin(S.yaw+0.7);
+  function xform(px,py,pz){ return [px*cosR-py*sinR+ox, px*sinR+py*cosR+oy, pz+lift]; }
+  for(var z=1;z<=FLOORS;z++){
+    var b=(z-1)*FH*Z_SCALE, t=b+FH*Z_SCALE*0.82, isGround=(z===6);
+    for(var i=0;i<SEG;i++){
+      var a0=i*step, a1=(i+1)*step, am=(a0+a1)/2;
+      var c0=Math.cos(a0), s0=Math.sin(a0), c1=Math.cos(a1), s1=Math.sin(a1);
+      var nx=Math.cos(am+rot), ny=Math.sin(am+rot);
+      var shadeOut=0.58+0.42*(0.5+0.5*(nx*lx+ny*ly));
+      var shadeIn =0.52+0.42*(0.5-0.5*(nx*lx+ny*ly));
+
+      var pOut=[xform(c0*R_OUT,s0*R_OUT,b), xform(c1*R_OUT,s1*R_OUT,b),
+                xform(c1*R_OUT,s1*R_OUT,t), xform(c0*R_OUT,s0*R_OUT,t)];
+      var qOut=pOut.map(function(p){ return proj3(p[0],p[1],p[2]); });
+      list.push({pts:qOut, d:(qOut[0][2]+qOut[1][2]+qOut[2][2]+qOut[3][2])*0.25,
+        c:isGround?[140,225,180]:col, a:(isGround?0.09:0.055)*alpha, e:(isGround?0.52:0.28)*alpha, s:shadeOut, lw:isGround?1.0:0.65});
+
+      var pIn=[xform(c0*R_IN,s0*R_IN,b), xform(c1*R_IN,s1*R_IN,b),
+               xform(c1*R_IN,s1*R_IN,t), xform(c0*R_IN,s0*R_IN,t)];
+      var qIn=pIn.map(function(p){ return proj3(p[0],p[1],p[2]); });
+      list.push({pts:qIn, d:(qIn[0][2]+qIn[1][2]+qIn[2][2]+qIn[3][2])*0.25,
+        c:col, a:0.09*alpha, e:0.38*alpha, s:shadeIn, lw:0.7});
+
+      var pFl=[xform(c0*R_IN,s0*R_IN,b), xform(c1*R_IN,s1*R_IN,b),
+               xform(c1*R_OUT,s1*R_OUT,b), xform(c0*R_OUT,s0*R_OUT,b)];
+      var qFl=pFl.map(function(p){ return proj3(p[0],p[1],p[2]); });
+      list.push({pts:qFl, d:(qFl[0][2]+qFl[1][2]+qFl[2][2]+qFl[3][2])*0.25,
+        c:isGround?[150,230,190]:col, a:(isGround?0.22:0.13)*alpha, e:(isGround?0.45:0.22)*alpha, s:0.95, lw:0.6});
+    }
+  }
+}
+
+function drawHelix3D(ox,oy,rot,lift,col,alpha){
+  var cosR=Math.cos(rot), sinR=Math.sin(rot);
+  ctx.beginPath();
+  for(var i=0;i<=220;i++){
+    var z=1+(FLOORS-1)*i/220, a=Math.PI+Math.PI*2*(z-1);
+    var x=Math.cos(a)*5.0, y=Math.sin(a)*5.0;
+    var q=proj3(x*cosR-y*sinR+ox, x*sinR+y*cosR+oy, (z-1)*FH*Z_SCALE+lift);
+    i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);
+  }
+  ctx.strokeStyle=col; ctx.globalAlpha=alpha; ctx.lineWidth=1.5; ctx.stroke(); ctx.globalAlpha=1;
+}
+
+function draw3DDoorAndStamps(TF){
+  var rot=Math.atan2(TF.R[1][0],TF.R[0][0]), cosR=Math.cos(rot), sinR=Math.sin(rot);
+  function doorDot(x,y,z,col,label){
+    var q=proj3(x,y,z);
+    ctx.beginPath(); ctx.arc(q[0],q[1],3.6,0,Math.PI*2);
+    ctx.fillStyle=col; ctx.fill(); ctx.strokeStyle="#080b10"; ctx.lineWidth=1.2; ctx.stroke();
+    if(label){
+      ctx.font="700 9.5px -apple-system,'PingFang SC',sans-serif";
+      ctx.textAlign="left"; ctx.textBaseline="middle";
+      ctx.lineWidth=3; ctx.strokeStyle="rgba(8,11,16,0.92)";
+      ctx.strokeText(label,q[0]+6,q[1]);
+      ctx.fillStyle=col; ctx.fillText(label,q[0]+6,q[1]);
+    }
+  }
+  if(S.showReal){
+    var zr=(S.fr-1)*FH*Z_SCALE+0.4;
+    doorDot(R_IN*Math.cos(DOOR_IN), R_IN*Math.sin(DOOR_IN), zr, "#5ec8ff", "现实内门");
+    var qB=proj3(S.B.x, S.B.y, (S.fr-1)*FH*Z_SCALE+0.15);
+    ctx.beginPath(); ctx.arc(qB[0],qB[1],5.5,0,Math.PI*2);
+    ctx.fillStyle="rgba(94,200,255,0.28)"; ctx.fill();
+    ctx.strokeStyle="#5ec8ff"; ctx.lineWidth=2; ctx.stroke();
+  }
+  if(S.showAnch){
+    var za=(S.fa-1)*FH*Z_SCALE+TF.t[2]*Z_SCALE+0.4;
+    var ax=R_MID*Math.cos(DOOR_OUT), ay=R_MID*Math.sin(DOOR_OUT);
+    doorDot(ax*cosR-ay*sinR+TF.t[0], ax*sinR+ay*cosR+TF.t[1], za, "#e8b95b", "锚定外门");
+    var sa=ap(TF,[S.A.x,S.A.y,(S.fa-1)*FH]);
+    var qA=proj3(sa[0], sa[1], sa[2]*Z_SCALE+0.15);
+    ctx.beginPath(); ctx.arc(qA[0],qA[1],4.5,0,Math.PI*2);
+    ctx.fillStyle="#e8b95b"; ctx.fill(); ctx.strokeStyle="#080b10"; ctx.lineWidth=1.4; ctx.stroke();
+  }
+}
+
+/* ================= 编辑印记：平面与大触控印章 ================= */
 function planPt(which,x,y){
   var c=(which==="A")?L.A:L.R, pr=L.planR/R_OUT;
   return [c.x+x*pr, c.y+y*pr];
 }
 function planInv(which,mx,my){
-  var c=(which==="A")?L.A:L.R, pr=L.planR/R_OUT;   /* 像素/米 */
-  return [(mx-c.x)/pr,(my-c.y)/pr];
+  var c=(which==="A")?L.A:L.R, pr=L.planR/R_OUT;
+  return [(mx-c.x)/pr, (my-c.y)/pr];
 }
-function drawPlan(which){
-  var c=(which==="A")?L.A:L.R, pr=L.planR, col=(which==="A")?"#e0b25c":"#6fa8e0";
-  /* 底盘 */
-  ctx.beginPath(); ctx.arc(c.x,c.y,pr*1.12,0,7);
-  ctx.fillStyle="rgba(12,16,22,.9)"; ctx.fill();
-  ctx.strokeStyle="#26303b"; ctx.lineWidth=1; ctx.stroke();
+function stampAt(which){ return (which==="A")?S.A:S.B; }
 
-  function ring(r,w,al,dash){
-    ctx.beginPath();
-    for(var i=0;i<=64;i++){var a=i/64*Math.PI*2;
-      var q=planPt(which,Math.cos(a)*r,Math.sin(a)*r);
-      i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);}
-    ctx.setLineDash(dash?[4,4]:[]);
+function drawPlan(which){
+  var c=(which==="A")?L.A:L.R, pr=L.planR, col=(which==="A")?"#e8b95b":"#5ec8ff";
+  ctx.beginPath(); ctx.arc(c.x,c.y,pr*1.12,0,Math.PI*2);
+  ctx.fillStyle="rgba(12,17,24,0.92)"; ctx.fill();
+  ctx.strokeStyle="#253042"; ctx.lineWidth=1.2; ctx.stroke();
+
+  ctx.strokeStyle="rgba(255,255,255,0.06)"; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(c.x-pr,c.y); ctx.lineTo(c.x+pr,c.y);
+  ctx.moveTo(c.x,c.y-pr); ctx.lineTo(c.x,c.y+pr); ctx.stroke();
+
+  function ring(r,w,al){
+    ctx.beginPath(); ctx.arc(c.x,c.y,r*(pr/R_OUT),0,Math.PI*2);
     ctx.strokeStyle=col+Math.round(al*255).toString(16).padStart(2,"0");
-    ctx.lineWidth=w; ctx.stroke(); ctx.setLineDash([]);
+    ctx.lineWidth=w; ctx.stroke();
   }
-  ring(R_OUT,1,0.28); ring(R_MID,1.8,0.75); ring(R_IN,2,0.95);
-  /* 踏步 */
+  ring(R_OUT,1.2,0.34); ring(R_MID,1.9,0.78); ring(R_IN,2.3,0.96);
+
   for(var k=0;k<24;k++){
     var a0=k/24*Math.PI*2;
     var q1=planPt(which,Math.cos(a0)*R_MID,Math.sin(a0)*R_MID);
     var q2=planPt(which,Math.cos(a0)*R_OUT,Math.sin(a0)*R_OUT);
     ctx.beginPath(); ctx.moveTo(q1[0],q1[1]); ctx.lineTo(q2[0],q2[1]);
-    ctx.strokeStyle=col+"22"; ctx.lineWidth=0.8; ctx.stroke();
+    ctx.strokeStyle=col+"28"; ctx.lineWidth=0.8; ctx.stroke();
   }
-  /* 门 */
+
   function door(r,ang,sw){
     var q1=planPt(which,Math.cos(ang-DOOR_W)*r,Math.sin(ang-DOOR_W)*r);
     var q2=planPt(which,Math.cos(ang+DOOR_W)*r,Math.sin(ang+DOOR_W)*r);
     ctx.beginPath(); ctx.moveTo(q1[0],q1[1]); ctx.lineTo(q2[0],q2[1]);
-    ctx.strokeStyle="#0b0d10"; ctx.lineWidth=4.5; ctx.stroke();
+    ctx.strokeStyle="#080b10"; ctx.lineWidth=5; ctx.stroke();
     ctx.beginPath();
-    for(var i=0;i<=10;i++){var a=ang-DOOR_W+2*DOOR_W*i/10+sw;
+    for(var i=0;i<=10;i++){
+      var a=ang-DOOR_W+2*DOOR_W*i/10+sw;
       var q=planPt(which,Math.cos(a)*r,Math.sin(a)*r);
-      i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);}
-    ctx.strokeStyle="#ffffffaa"; ctx.lineWidth=2; ctx.stroke();
+      i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);
+    }
+    ctx.strokeStyle="#ffffffcc"; ctx.lineWidth=2.3; ctx.stroke();
   }
   door(R_IN,DOOR_IN,0.30); door(R_MID,DOOR_OUT,-0.26);
-  /* 送饭口 */
+
   var hp=planPt(which,Math.cos(DOOR_IN)*R_IN,Math.sin(DOOR_IN)*R_IN);
-  var s=pr/R_OUT*HOLE*0.6;
+  var s=Math.max(3.5, pr/R_OUT*HOLE*0.75);
   ctx.fillStyle="#ffd76a"; ctx.fillRect(hp[0]-s,hp[1]-s*0.8,s*2,s*1.6);
-  /* 标题 */
+
+  var title=(which==="A")?("锚定世界 · "+S.fa+"F"):("现实世界 · "+S.fr+"F");
+  ctx.font="700 12.5px -apple-system,'PingFang SC',sans-serif";
   ctx.textAlign="center"; ctx.textBaseline="alphabetic";
-  ctx.font="600 11px -apple-system,'PingFang SC',sans-serif";
-  /* 标题：颜色圆点 + 名称 */
-  var title=(which==="A")?"锚定世界":"现实世界";
-  ctx.font="700 12px -apple-system,'PingFang SC',sans-serif";
-  var tw=ctx.measureText(title).width;
-  ctx.textAlign="left"; ctx.textBaseline="middle";
-  var tx=c.x-(tw+16)/2, ty=c.y-pr*1.26;
-  ctx.beginPath(); ctx.arc(tx+5,ty,5,0,7); ctx.fillStyle=col; ctx.fill();
-  ctx.fillStyle=col; ctx.fillText(title,tx+15,ty+0.5);
-  ctx.textAlign="center"; ctx.textBaseline="alphabetic";
-  ctx.font="600 10px sans-serif"; ctx.fillStyle="#8b95a3";
-  ctx.fillText(which==="A"?(S.fa+"F · 锚定印记"):(S.fr+"F · 回归印记"), c.x, c.y-pr*1.05);
+  ctx.fillStyle=col; ctx.fillText(title, c.x, c.y-pr*1.18);
 }
 
-/* ---------- 印章 ---------- */
-function stampAt(which){
-  return (which==="A")?S.A:S.B;
-}
 function drawStamp(which){
-  var st=stampAt(which);
-  var col=(which==="A")?"#e0b25c":"#6fa8e0";
+  var st=stampAt(which), col=(which==="A")?"#e8b95b":"#5ec8ff";
   var p=planPt(which,st.x,st.y);
-  /* 方向线 + 抓手 */
-  var hx=p[0]+Math.cos(st.dir)*28, hy=p[1]+Math.sin(st.dir)*28;
+  var arm=L.singleEdit?38:30;
+  var hx=p[0]+Math.cos(st.dir)*arm, hy=p[1]+Math.sin(st.dir)*arm;
+
   ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(p[0],p[1]); ctx.lineTo(hx,hy);
-  ctx.strokeStyle=col; ctx.lineWidth=1.2; ctx.stroke(); ctx.setLineDash([]);
-  ctx.beginPath(); ctx.arc(hx,hy,7,0,7);
-  ctx.fillStyle="#0b0d10"; ctx.fill(); ctx.strokeStyle=col; ctx.lineWidth=1.8; ctx.stroke();
-  ctx.fillStyle=col; ctx.font="700 8px sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
-  ctx.fillText("↻",hx,hy+0.5);
-  /* 本体：白色光晕 + 细环 + 中心点 + 方向缺口 */
-  ctx.beginPath(); ctx.arc(p[0],p[1],11.5,0,7);
-  ctx.fillStyle="rgba(255,255,255,.16)"; ctx.fill();
-  ctx.beginPath(); ctx.arc(p[0],p[1],9,0,7);
+  ctx.strokeStyle=col; ctx.lineWidth=1.6; ctx.stroke(); ctx.setLineDash([]);
+
+  // Thumb-friendly rotation handle
+  var hr=L.singleEdit?12:9;
+  ctx.beginPath(); ctx.arc(hx,hy,hr,0,Math.PI*2);
+  ctx.fillStyle="#0d121a"; ctx.fill();
   ctx.strokeStyle=col; ctx.lineWidth=2.2; ctx.stroke();
-  ctx.beginPath(); ctx.arc(p[0],p[1],2.4,0,7); ctx.fillStyle=col; ctx.fill();
+  ctx.fillStyle=col; ctx.font="700 "+(L.singleEdit?12:10)+"px sans-serif";
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.fillText("↻",hx,hy+0.5);
+
+  // Stamp body
+  var br=L.singleEdit?12:9.5;
+  ctx.beginPath(); ctx.arc(p[0],p[1],br+5,0,Math.PI*2);
+  ctx.fillStyle=(which==="A")?"rgba(232,185,91,0.20)":"rgba(94,200,255,0.20)"; ctx.fill();
+  ctx.beginPath(); ctx.arc(p[0],p[1],br,0,Math.PI*2);
+  ctx.strokeStyle=col; ctx.lineWidth=2.5; ctx.stroke();
+  ctx.beginPath(); ctx.arc(p[0],p[1],3,0,Math.PI*2); ctx.fillStyle=col; ctx.fill();
   ctx.beginPath();
-  ctx.moveTo(p[0]+Math.cos(st.dir-0.5)*9, p[1]+Math.sin(st.dir-0.5)*9);
-  ctx.lineTo(p[0]+Math.cos(st.dir)*(14), p[1]+Math.sin(st.dir)*(14));
-  ctx.lineTo(p[0]+Math.cos(st.dir+0.5)*9, p[1]+Math.sin(st.dir+0.5)*9);
+  ctx.moveTo(p[0]+Math.cos(st.dir-0.5)*br, p[1]+Math.sin(st.dir-0.5)*br);
+  ctx.lineTo(p[0]+Math.cos(st.dir)*(br+7), p[1]+Math.sin(st.dir)*(br+7));
+  ctx.lineTo(p[0]+Math.cos(st.dir+0.5)*br, p[1]+Math.sin(st.dir+0.5)*br);
   ctx.closePath(); ctx.fillStyle=col; ctx.fill();
 }
 
-/* ---------- 重叠后的平面 ---------- */
+/* ================= 重叠平面 ================= */
 function drawMerged(TF){
-  var c=L.m, pr=L.m.r/R_OUT;
-  ctx.beginPath(); ctx.arc(c.x,c.y,c.r*1.14,0,7);
-  ctx.fillStyle="rgba(12,16,22,.9)"; ctx.fill();
-  ctx.strokeStyle="#26303b"; ctx.lineWidth=1; ctx.stroke();
+  var c=L.m, pr=(L.m.r/R_OUT)*S.zoom, cx=c.x, cy=c.y;
+  ctx.save();
+  ctx.strokeStyle="rgba(255,255,255,0.045)"; ctx.lineWidth=1;
+  for(var g=-10;g<=10;g++){
+    ctx.beginPath(); ctx.moveTo(cx+g*pr,0); ctx.lineTo(cx+g*pr,vh); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,cy+g*pr); ctx.lineTo(vw,cy+g*pr); ctx.stroke();
+  }
+  ctx.strokeStyle="rgba(255,255,255,0.10)";
+  ctx.beginPath(); ctx.moveTo(cx,0); ctx.lineTo(cx,vh); ctx.moveTo(0,cy); ctx.lineTo(vw,cy); ctx.stroke();
+  ctx.restore();
 
-  function floor(ox,oy,rot,col,dash,alpha){
+  function drawFloorPlan(ox,oy,rot,col,dash,alpha){
     function P(x,y){
       var X=x*Math.cos(rot)-y*Math.sin(rot)+ox, Y=x*Math.sin(rot)+y*Math.cos(rot)+oy;
-      return [c.x+X*pr, c.y+Y*pr];
+      return [cx+X*pr, cy+Y*pr];
     }
-    function ring(r,w,al){
-      ctx.beginPath();
-      for(var i=0;i<=64;i++){var a=i/64*Math.PI*2;
-        var q=P(Math.cos(a)*r,Math.sin(a)*r);
-        i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);}
-      ctx.setLineDash(dash?[4,4]:[]);
-      ctx.globalAlpha=alpha;
+    function ring(r,w,al,fillAl){
+      var cen=P(0,0);
+      ctx.beginPath(); ctx.arc(cen[0],cen[1],r*pr,0,Math.PI*2);
+      if(fillAl){
+        ctx.fillStyle=col+Math.round(fillAl*alpha*255).toString(16).padStart(2,"0");
+        ctx.fill();
+      }
+      ctx.setLineDash(dash?[5,4]:[]); ctx.globalAlpha=alpha;
       ctx.strokeStyle=col+Math.round(al*255).toString(16).padStart(2,"0");
       ctx.lineWidth=w; ctx.stroke(); ctx.globalAlpha=1; ctx.setLineDash([]);
     }
-    ring(R_OUT,1,0.22); ring(R_MID,1.5,0.65); ring(R_IN,1.8,0.95);
+    ring(R_OUT,1.2,0.34,0.03); ring(R_MID,1.8,0.74,0.03); ring(R_IN,2.2,0.96,0.05);
     function door(r,ang,sw){
       var a0=ang-DOOR_W, a1=ang+DOOR_W;
       var q1=P(Math.cos(a0)*r,Math.sin(a0)*r), q2=P(Math.cos(a1)*r,Math.sin(a1)*r);
       ctx.beginPath(); ctx.moveTo(q1[0],q1[1]); ctx.lineTo(q2[0],q2[1]);
-      ctx.strokeStyle="#0b0d10"; ctx.lineWidth=4; ctx.globalAlpha=alpha; ctx.stroke(); ctx.globalAlpha=1;
+      ctx.strokeStyle="#080b10"; ctx.lineWidth=4.5; ctx.globalAlpha=alpha; ctx.stroke(); ctx.globalAlpha=1;
       ctx.beginPath();
-      for(var i=0;i<=10;i++){var a=a0+(a1-a0)*i/10+sw;
+      for(var i=0;i<=10;i++){
+        var a=a0+(a1-a0)*i/10+sw;
         var q=P(Math.cos(a)*r,Math.sin(a)*r);
-        i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);}
-      ctx.setLineDash(dash?[3,3]:[]);
-      ctx.strokeStyle="#ffffffaa"; ctx.globalAlpha=alpha; ctx.lineWidth=1.8; ctx.stroke();
-      ctx.globalAlpha=1; ctx.setLineDash([]);
+        i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);
+      }
+      ctx.setLineDash(dash?[3,3]:[]); ctx.strokeStyle="#ffffffcc"; ctx.globalAlpha=alpha;
+      ctx.lineWidth=2; ctx.stroke(); ctx.globalAlpha=1; ctx.setLineDash([]);
     }
     door(R_IN,DOOR_IN,0.30); door(R_MID,DOOR_OUT,-0.26);
-    return P;
   }
-  var rot=Math.atan2(TF.R[1][0],TF.R[0][0]);
-  floor(0,0,0,"#6fa8e0",false,1);
-  floor(TF.t[0],TF.t[1],rot,"#e0b25c",true,0.9);
 
-  /* 重合点：锚定外圈门落在现实内圈门上 */
+  var rot=Math.atan2(TF.R[1][0],TF.R[0][0]);
+  if(S.showReal) drawFloorPlan(0,0,0,"#5ec8ff",false,1);
+  if(S.showAnch) drawFloorPlan(TF.t[0],TF.t[1],rot,"#e8b95b",true,S.anchAlpha);
+
+  ctx.font="500 10px -apple-system,'PingFang SC',sans-serif";
+  ctx.fillStyle="rgba(94,200,255,0.68)"; ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.fillText("囚室", cx, cy);
+  ctx.fillText("走廊", cx, cy - 3.0*pr);
+  ctx.fillText("楼梯", cx, cy - 5.0*pr);
+
   var w=ap(TF,[R_MID*Math.cos(DOOR_OUT),R_MID*Math.sin(DOOR_OUT),0]);
   var pin=[R_IN*Math.cos(DOOR_IN),R_IN*Math.sin(DOOR_IN)];
-  var pA=[c.x+pin[0]*pr, c.y+pin[1]*pr];
-  var pB=[c.x+w[0]*pr, c.y+w[1]*pr];
+  var pA=[cx+pin[0]*pr, cy+pin[1]*pr], pB=[cx+w[0]*pr, cy+w[1]*pr];
   var good=Math.hypot(w[0]-pin[0],w[1]-pin[1])<0.06;
-  ctx.beginPath(); ctx.arc(pB[0],pB[1],5,0,7);
-  ctx.fillStyle=good?"#7ee787":"#ec7878"; ctx.fill();
+
   if(!good){
-    ctx.setLineDash([2,3]); ctx.strokeStyle="#ec7878aa"; ctx.lineWidth=1;
+    ctx.setLineDash([3,3]); ctx.strokeStyle="rgba(248,113,113,0.75)"; ctx.lineWidth=1.4;
     ctx.beginPath(); ctx.moveTo(pA[0],pA[1]); ctx.lineTo(pB[0],pB[1]); ctx.stroke(); ctx.setLineDash([]);
   }
-  ctx.font="600 10px -apple-system,'PingFang SC',sans-serif";
-  ctx.fillStyle="#cfd8e3"; ctx.textAlign="center"; ctx.textBaseline="alphabetic";
-  ctx.fillText("重叠后", c.x, c.y-c.r*1.30);
-  ctx.font="9px -apple-system,'PingFang SC',sans-serif"; ctx.fillStyle="#8b95a3";
-  ctx.fillText("门的位置", c.x, c.y-c.r*1.14);
-  /* 图例 */
-  var lx=c.x-c.r*0.92, ly=c.y+c.r*1.20;
-  ctx.textAlign="left"; ctx.textBaseline="middle";
-  ctx.beginPath(); ctx.arc(lx,ly,4.5,0,7); ctx.fillStyle="#6fa8e0"; ctx.fill();
-  ctx.fillStyle="#6fa8e0"; ctx.font="600 10px -apple-system,'PingFang SC',sans-serif";
-  ctx.fillText("现实世界",lx+9,ly);
-  ctx.beginPath(); ctx.arc(lx+c.r*0.52,ly,4.5,0,7); ctx.fillStyle="#e0b25c"; ctx.fill();
-  ctx.fillStyle="#e0b25c"; ctx.fillText("锚定世界",lx+c.r*0.52+9,ly);
-  ctx.textAlign="center"; ctx.textBaseline="alphabetic";
+  ctx.beginPath(); ctx.arc(pB[0],pB[1],5.5,0,Math.PI*2);
+  ctx.fillStyle=good?"#4ade80":"#f87171"; ctx.fill();
+  ctx.strokeStyle="#080b10"; ctx.lineWidth=1.5; ctx.stroke();
+
+  if(S.probe){
+    var px=cx+S.probe.wx*pr, py=cy+S.probe.wy*pr;
+    ctx.strokeStyle="#ffffff"; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(px-8,py); ctx.lineTo(px+8,py);
+    ctx.moveTo(px,py-8); ctx.lineTo(px,py+8); ctx.stroke();
+    ctx.beginPath(); ctx.arc(px,py,4.5,0,Math.PI*2);
+    ctx.fillStyle="#ffd76a"; ctx.fill();
+  }
 }
 
-/* ---------- 3D 拼接 ---------- */
-var SEG=30;
-function buildFaces(col){
-  var f=[],step=Math.PI*2/SEG;
-  for(var z=1;z<=FLOORS;z++){
-    var b=(z-1)*FH*0.235, t=b+FH*0.235*0.84;
-    for(var i=0;i<SEG;i++){
-      var a0=i*step,a1=(i+1)*step,am=(a0+a1)/2;
-      f.push({p:[[Math.cos(a0)*R_OUT,Math.sin(a0)*R_OUT,b],[Math.cos(a1)*R_OUT,Math.sin(a1)*R_OUT,b],
-                 [Math.cos(a1)*R_OUT,Math.sin(a1)*R_OUT,t],[Math.cos(a0)*R_OUT,Math.sin(a0)*R_OUT,t]],
-              c:col,a:0.055,e:0.34,s:0.55+0.45*Math.cos(am-S.yaw)});
-      f.push({p:[[Math.cos(a0)*R_IN,Math.sin(a0)*R_IN,b],[Math.cos(a1)*R_IN,Math.sin(a1)*R_IN,b],
-                 [Math.cos(a1)*R_IN,Math.sin(a1)*R_IN,t],[Math.cos(a0)*R_IN,Math.sin(a0)*R_IN,t]],
-              c:col,a:0.075,e:0.40,s:0.5+0.5*Math.cos(am-S.yaw+Math.PI)});
-      f.push({p:[[Math.cos(a0)*R_IN,Math.sin(a0)*R_IN,b],[Math.cos(a1)*R_IN,Math.sin(a1)*R_IN,b],
-                 [Math.cos(a1)*R_OUT,Math.sin(a1)*R_OUT,b],[Math.cos(a0)*R_OUT,Math.sin(a0)*R_OUT,b]],
-              c:col,a:0.17,e:0.26,s:0.95});
-    }
-  }
-  return f;
-}
-var F_B=buildFaces([111,168,224]), F_G=buildFaces([224,178,92]);
-function drawFaces(faces,ox,oy,rot,lift,alpha){
-  var lst=[];
-  for(var i=0;i<faces.length;i++){
-    var f=faces[i],pts=[],dep=0;
-    for(var k=0;k<f.p.length;k++){
-      var p=f.p[k];
-      var x=p[0]*Math.cos(rot)-p[1]*Math.sin(rot)+ox;
-      var y=p[0]*Math.sin(rot)+p[1]*Math.cos(rot)+oy;
-      var q=proj(x,y,p[2]+lift); pts.push(q); dep+=q[2];
-    }
-    lst.push({pts:pts,d:dep/pts.length,f:f});
-  }
-  lst.sort(function(a,b){return b.d-a.d;});
-  for(var j=0;j<lst.length;j++){
-    var o=lst[j],f0=o.f,sh=f0.s;
-    var rr=Math.round(f0.c[0]*sh),gg=Math.round(f0.c[1]*sh),bb=Math.round(f0.c[2]*sh);
-    ctx.beginPath(); ctx.moveTo(o.pts[0][0],o.pts[0][1]);
-    for(var k2=1;k2<o.pts.length;k2++) ctx.lineTo(o.pts[k2][0],o.pts[k2][1]);
-    ctx.closePath();
-    ctx.fillStyle="rgba("+rr+","+gg+","+bb+","+(f0.a*alpha).toFixed(3)+")"; ctx.fill();
-    ctx.strokeStyle="rgba("+rr+","+gg+","+bb+","+(f0.e*alpha).toFixed(3)+")";
-    ctx.lineWidth=0.7; ctx.stroke();
-  }
-}
-function drawHelix(ox,oy,rot,lift,col,alpha){
-  ctx.beginPath();
-  for(var i=0;i<=200;i++){
-    var z=1+(FLOORS-1)*i/200, a=Math.PI+Math.PI*2*(z-1);
-    var x=Math.cos(a)*5.0,y=Math.sin(a)*5.0;
-    var q=proj(x*Math.cos(rot)-y*Math.sin(rot)+ox, x*Math.sin(rot)+y*Math.cos(rot)+oy,(z-1)*FH*0.235+lift);
-    i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);
-  }
-  ctx.strokeStyle=col; ctx.globalAlpha=alpha; ctx.lineWidth=1.3; ctx.stroke(); ctx.globalAlpha=1;
+function updateProbeHud(TF){
+  var card=document.getElementById("probeCard");
+  if(S.tab!=="merged" || !S.probe){ card.classList.remove("show"); return; }
+  var rx=S.probe.wx, ry=S.probe.wy, rr=Math.hypot(rx,ry);
+  var rdeg=((Math.atan2(ry,rx)*180/Math.PI)%360+360)%360;
+  var qa=apInv(TF,[rx,ry,0]), ar=Math.hypot(qa[0],qa[1]);
+  var adeg=((Math.atan2(qa[1],qa[0])*180/Math.PI)%360+360)%360;
+  document.getElementById("probeReal").textContent="现实："+zoneName(rr)+"（r="+rr.toFixed(2)+"m, "+Math.round(rdeg)+"°）";
+  document.getElementById("probeAnch").textContent="锚定："+zoneName(ar)+"（r="+ar.toFixed(2)+"m, "+Math.round(adeg)+"°）";
+  card.classList.add("show");
 }
 
-/* ---------- 主绘制 ---------- */
+/* ================= 主绘制循环（含惯性与视角缓动） ================= */
+function scheduleDraw(freeze){
+  if(rafId) return;
+  rafId=requestAnimationFrame(function(){
+    rafId=0;
+    var needMore=false;
+    if(S.targetCam){
+      var dy=S.targetCam.yaw-S.yaw;
+      while(dy>Math.PI) dy-=Math.PI*2;
+      while(dy<-Math.PI) dy+=Math.PI*2;
+      S.yaw+=dy*0.18;
+      S.pitch+=(S.targetCam.pitch-S.pitch)*0.18;
+      S.zoom+=(S.targetCam.zoom-S.zoom)*0.18;
+      if(Math.abs(dy)>0.003 || Math.abs(S.targetCam.pitch-S.pitch)>0.003 || Math.abs(S.targetCam.zoom-S.zoom)>0.003){
+        needMore=true;
+      } else {
+        S.yaw=S.targetCam.yaw; S.pitch=S.targetCam.pitch; S.zoom=S.targetCam.zoom; S.targetCam=null;
+      }
+    } else if(!DRAG && S.tab==="iso" && (Math.abs(S.velYaw)>0.0005 || Math.abs(S.velPitch)>0.0005)){
+      S.yaw+=S.velYaw;
+      S.pitch=Math.max(0.05,Math.min(1.48,S.pitch+S.velPitch));
+      S.velYaw*=0.90; S.velPitch*=0.88;
+      needMore=true;
+    } else if(!DRAG){
+      S.velYaw=0; S.velPitch=0;
+    }
+    draw(freeze);
+    if(needMore) scheduleDraw(freeze);
+  });
+}
+
 function draw(freeze){
+  if(!cv.width) return;
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.clearRect(0,0,cv.width,cv.height);
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  var g=ctx.createLinearGradient(0,0,0,vh);
-  g.addColorStop(0,"#0d1117"); g.addColorStop(1,"#07090c");
-  ctx.fillStyle=g; ctx.fillRect(0,0,vw,vh);
 
-  var TF=(freeze&&S.frozen)?S.frozen:solve();
+  var TF=(freeze && S.frozen)?S.frozen:solve();
   if(!freeze) S.frozen=TF;
 
-  var tab0=S.tab||"iso";
-  if(tab0==="iso"){
-  var rot=Math.atan2(TF.R[1][0],TF.R[0][0]);
-  drawFaces(F_B,0,0,0,0,1);
-  drawHelix(0,0,0,0,"#6fa8e0",0.5);
-  drawFaces(F_G,TF.t[0],TF.t[1],rot,TF.t[2]*0.235,0.88);
-  drawHelix(TF.t[0],TF.t[1],rot,TF.t[2]*0.235,"#e0b25c",0.42);
-  ctx.font="600 10px sans-serif"; ctx.textAlign="right"; ctx.textBaseline="middle";
-  for(var z=1;z<=FLOORS;z++){
-    var q=proj(-R_OUT-1.0,0,(z-1)*FH*0.235+FH*0.235*0.4);
-    ctx.fillStyle=(z===6)?"#ffd76a":"#7f8b99"; ctx.fillText(z+"F",q[0],q[1]);
-  }
-  }
+  if(S.tab==="iso"){
+    computeIsoCamera(TF);
+    var rot=Math.atan2(TF.R[1][0],TF.R[0][0]);
+    var faces=[];
+    if(S.showReal) collectTowerFaces(faces,[94,200,255], 0, 0, 0, 0, 1.0);
+    if(S.showAnch) collectTowerFaces(faces,[232,185,91], TF.t[0], TF.t[1], rot, TF.t[2]*Z_SCALE, S.anchAlpha);
+    faces.sort(function(a,b){ return b.d - a.d; });
 
-  var tab=S.tab||"iso";
-  if(tab==="merged"){
+    for(var j=0;j<faces.length;j++){
+      var o=faces[j], sh=o.s;
+      var rr=Math.min(255,Math.round(o.c[0]*sh));
+      var gg=Math.min(255,Math.round(o.c[1]*sh));
+      var bb=Math.min(255,Math.round(o.c[2]*sh));
+      ctx.beginPath();
+      ctx.moveTo(o.pts[0][0],o.pts[0][1]); ctx.lineTo(o.pts[1][0],o.pts[1][1]);
+      ctx.lineTo(o.pts[2][0],o.pts[2][1]); ctx.lineTo(o.pts[3][0],o.pts[3][1]);
+      ctx.closePath();
+      ctx.fillStyle="rgba("+rr+","+gg+","+bb+","+o.a.toFixed(3)+")"; ctx.fill();
+      ctx.strokeStyle="rgba("+rr+","+gg+","+bb+","+o.e.toFixed(3)+")";
+      ctx.lineWidth=o.lw; ctx.stroke();
+    }
+    if(S.showHelix){
+      if(S.showReal) drawHelix3D(0,0,0,0,"#5ec8ff",0.58);
+      if(S.showAnch) drawHelix3D(TF.t[0],TF.t[1],rot,TF.t[2]*Z_SCALE,"#e8b95b",0.52*S.anchAlpha);
+    }
+    if(S.showMarks) draw3DDoorAndStamps(TF);
+
+    ctx.font="700 10.5px -apple-system,'PingFang SC',sans-serif";
+    ctx.textAlign="right"; ctx.textBaseline="middle";
+    for(var z=1;z<=FLOORS;z++){
+      var q=proj3(-R_OUT-1.1, 0, (z-1)*FH*Z_SCALE+FH*Z_SCALE*0.4);
+      var lbl=(z===6)?"6F 地面":(z+"F");
+      ctx.lineWidth=3; ctx.strokeStyle="rgba(8,11,16,0.9)";
+      ctx.strokeText(lbl,q[0],q[1]);
+      ctx.fillStyle=(z===6)?"#4ade80":"#8a99ad";
+      ctx.fillText(lbl,q[0],q[1]);
+    }
+  } else if(S.tab==="merged"){
     drawMerged(TF);
-  } else if(tab==="edit"){
-    drawPlan("R"); drawPlan("A");
-    drawStamp("R"); drawStamp("A");
-    /* 中缝 */
-    ctx.beginPath(); ctx.moveTo(vw/2, vh*0.10); ctx.lineTo(vw/2, vh*0.94);
-    ctx.strokeStyle="rgba(38,48,59,.8)"; ctx.lineWidth=1; ctx.setLineDash([4,6]); ctx.stroke(); ctx.setLineDash([]);
+  } else {
+    if(L.singleEdit){
+      drawPlan(S.editWorld);
+      drawStamp(S.editWorld);
+    } else {
+      drawPlan("R"); drawPlan("A");
+      drawStamp("R"); drawStamp("A");
+      ctx.strokeStyle="rgba(37,48,66,0.85)"; ctx.lineWidth=1; ctx.setLineDash([4,6]);
+      ctx.beginPath(); ctx.moveTo(vw*0.5, vh*0.10); ctx.lineTo(vw*0.5, vh*0.92);
+      ctx.stroke(); ctx.setLineDash([]);
+    }
   }
 
-  /* 两个印记是什么（说明卡，只在编辑页显示） */
-  if(tab==="edit"){
-  var bx=10, by=8, bw=Math.min(vw*0.50, 286), bh=66;
-  ctx.beginPath();
-  ctx.moveTo(bx,by); ctx.lineTo(bx+bw,by); ctx.lineTo(bx+bw,by+bh); ctx.lineTo(bx,by+bh); ctx.closePath();
-  ctx.fillStyle="rgba(12,16,22,.82)"; ctx.fill();
-  ctx.strokeStyle="#26303b"; ctx.lineWidth=1; ctx.stroke();
-  function chip(cx,cy,col,label,note){
-    ctx.fillStyle=col; ctx.fillRect(cx,cy-6,12,12);
-    ctx.fillStyle=col; ctx.font="700 10px -apple-system,'PingFang SC',sans-serif";
-    ctx.textAlign="left"; ctx.textBaseline="middle";
-    ctx.fillText(label,cx+17,cy-3);
-    ctx.fillStyle="#8b95a3"; ctx.font="9px -apple-system,'PingFang SC',sans-serif";
-    ctx.fillText(note,cx+17,cy+10);
-  }
-  chip(bx+10,by+14,"#e0b25c","锚定印记（金）","打在锚定世界这一层的地面上");
-  chip(bx+10,by+42,"#6fa8e0","回归印记（蓝）","打在现实世界这一层的地面上");
-  }
-
-  diag(TF);
+  updateDiag(TF);
+  updateProbeHud(TF);
 }
 
-/* ---------- 诊断 ---------- */
-function diag(TF){
+/* ================= 诊断条 ================= */
+function updateDiag(TF){
   var ang=((Math.atan2(TF.R[1][0],TF.R[0][0])*180/Math.PI)%360+360)%360;
   var shift=Math.hypot(TF.t[0],TF.t[1]);
-  var fl=TF.t[2]/FH;
-  document.getElementById("diag").innerHTML=
-    "旋转 <b>"+ang.toFixed(1)+"°</b>　"+
-    "错位 <b>"+shift.toFixed(2)+" m</b>　"+
-    "层差 <b>"+(fl>=0?"+":"")+fl.toFixed(2)+" 层</b>";
+  var fl=Math.round(TF.t[2]/FH);
+  var w=ap(TF,[R_MID*Math.cos(DOOR_OUT),R_MID*Math.sin(DOOR_OUT),0]);
+  var doorDist=Math.hypot(w[0]-R_IN*Math.cos(DOOR_IN), w[1]-R_IN*Math.sin(DOOR_IN));
+  var good=doorDist<0.06;
+  document.getElementById("diagBar").innerHTML=
+    "<span class='stat'>旋转 <b>"+ang.toFixed(1)+"°</b></span>"+
+    "<span class='stat'>错位 <b>"+shift.toFixed(2)+"m</b></span>"+
+    "<span class='stat'>层差 <b>"+(fl>=0?"+":"")+fl+"层</b></span>"+
+    "<span class='stat "+(good?"ok":"bad")+"'>门距 <b>"+doorDist.toFixed(2)+"m</b></span>";
+  document.getElementById("edBtnR").textContent="现实世界 "+S.fr+"F";
+  document.getElementById("edBtnA").textContent="锚定世界 "+S.fa+"F";
 }
 
-/* ---------- 交互 ---------- */
-function near(which,mx,my){
+/* ================= 手势交互（含惯性、双击复位、大触控拖拽） ================= */
+function ptCount(){ var n=0; for(var k in pts) if(pts.hasOwnProperty(k)) n++; return n; }
+function ptDist(){
+  var ks=[]; for(var k in pts) if(pts.hasOwnProperty(k)) ks.push(pts[k]);
+  if(ks.length<2) return 0;
+  return Math.hypot(ks[0].x-ks[1].x, ks[0].y-ks[1].y);
+}
+function nearStamp(which,mx,my){
   var st=stampAt(which), p=planPt(which,st.x,st.y);
-  var hx=p[0]+Math.cos(st.dir)*30, hy=p[1]+Math.sin(st.dir)*30;
-  var body=Math.max(20,0.40*L.planR/R_OUT);
-  if(Math.hypot(mx-hx,my-hy)<16 && Math.hypot(mx-p[0],my-p[1])>body*0.8) return {mode:"dir"};
+  var arm=L.singleEdit?38:30;
+  var hx=p[0]+Math.cos(st.dir)*arm, hy=p[1]+Math.sin(st.dir)*arm;
+  var body=L.singleEdit?30:Math.max(22, 0.42*L.planR/R_OUT);
+  var hRad=L.singleEdit?24:18;
+  if(Math.hypot(mx-hx,my-hy)<hRad && Math.hypot(mx-p[0],my-p[1])>body*0.65) return {mode:"dir"};
   if(Math.hypot(mx-p[0],my-p[1])<body) return {mode:"pos"};
   return null;
 }
+
 cv.addEventListener("pointerdown",function(e){
   var r=cv.getBoundingClientRect(), mx=e.clientX-r.left, my=e.clientY-r.top;
-  try{ cv.setPointerCapture(e.pointerId); }catch(err){}
-  if((S.tab||"iso")!=="edit"){ DRAG={world:true,x:mx,y:my,yaw:S.yaw,pitch:S.pitch,mx0:mx,my0:my,moved:false}; e.preventDefault(); return; }
-  var dR=Math.hypot(mx-L.R.x,my-L.R.y), dA=Math.hypot(mx-L.A.x,my-L.A.y);
-  var who=null,h=null;
-  if(dR<L.planR*1.2){ h=near("R",mx,my); if(h) who="R"; }
-  if(!who && dA<L.planR*1.2){ h=near("A",mx,my); if(h) who="A"; }
-  if(who){
-    var st=stampAt(who), w=planInv(who,mx,my);
-    DRAG={who:who, mode:h.mode, mx0:mx, my0:my, moved:false,
-          offx:st.x-w[0], offy:st.y-w[1]};    /* 抓住哪一点，就保持哪一点 */
+  S.targetCam=null; S.velYaw=0; S.velPitch=0;
+  pts[e.pointerId]={x:mx,y:my};
+  try{ if(cv.setPointerCapture) cv.setPointerCapture(e.pointerId); }catch(err){}
+
+  if(ptCount()>=2 && S.tab!=="edit"){
+    pinch={d:ptDist(), z:S.zoom}; DRAG=null; e.preventDefault(); return;
+  }
+  if(S.tab==="merged"){
+    var pr=(L.m.r/R_OUT)*S.zoom;
+    S.probe={wx:(mx-L.m.x)/pr, wy:(my-L.m.y)/pr};
+    DRAG={probe:true};
+    scheduleDraw(true);
     e.preventDefault(); return;
   }
-  DRAG={world:true, x:mx, y:my, yaw:S.yaw, pitch:S.pitch, mx0:mx, my0:my, moved:false};
+  if(S.tab==="edit"){
+    var who=null, h=null;
+    if(L.singleEdit){
+      h=nearStamp(S.editWorld,mx,my);
+      if(h) who=S.editWorld;
+    } else {
+      var dR=Math.hypot(mx-L.R.x,my-L.R.y), dA=Math.hypot(mx-L.A.x,my-L.A.y);
+      if(dR<L.planR*1.25){ h=nearStamp("R",mx,my); if(h) who="R"; }
+      if(!who && dA<L.planR*1.25){ h=nearStamp("A",mx,my); if(h) who="A"; }
+    }
+    if(who){
+      var st=stampAt(who), w=planInv(who,mx,my);
+      DRAG={who:who, mode:h.mode, mx0:mx, my0:my, moved:false, offx:st.x-w[0], offy:st.y-w[1]};
+      e.preventDefault(); return;
+    }
+    e.preventDefault(); return;
+  }
+  DRAG={world:true, x:mx, y:my, lx:mx, ly:my, yaw:S.yaw, pitch:S.pitch, mx0:mx, my0:my, moved:false};
   e.preventDefault();
 },{passive:false});
+
 cv.addEventListener("pointermove",function(e){
-  if(!DRAG) return;
   var r=cv.getBoundingClientRect(), mx=e.clientX-r.left, my=e.clientY-r.top;
-  /* 阈值：没超过 3px 不动，避免“一点就飘” */
+  if(pts[e.pointerId]){ pts[e.pointerId].x=mx; pts[e.pointerId].y=my; }
+  if(pinch){
+    var d=ptDist();
+    if(d>8 && pinch.d>8){ S.zoom=Math.max(0.55,Math.min(3.0,pinch.z*d/pinch.d)); scheduleDraw(true); }
+    e.preventDefault(); return;
+  }
+  if(!DRAG) return;
+  if(DRAG.probe){
+    var pr=(L.m.r/R_OUT)*S.zoom;
+    S.probe={wx:(mx-L.m.x)/pr, wy:(my-L.m.y)/pr};
+    scheduleDraw(true);
+    e.preventDefault(); return;
+  }
   if(!DRAG.moved){
-    var dd=Math.hypot(mx-DRAG.mx0,my-DRAG.my0);
-    if(dd < 3){ e.preventDefault(); return; }
+    if(Math.hypot(mx-DRAG.mx0,my-DRAG.my0)<3){ e.preventDefault(); return; }
     DRAG.moved=true;
   }
   if(DRAG.world){
-    S.yaw=DRAG.yaw+(mx-DRAG.x)*0.008;
-    S.pitch=Math.max(0.12,Math.min(1.1,DRAG.pitch+(my-DRAG.y)*0.005));
-    draw(true);
+    var sx=(mx-DRAG.lx)*0.009, sy=(my-DRAG.ly)*0.006;
+    S.velYaw=sx; S.velPitch=sy;
+    DRAG.lx=mx; DRAG.ly=my;
+    S.yaw+=sx;
+    S.pitch=Math.max(0.05,Math.min(1.48,S.pitch+sy));
+    Array.prototype.forEach.call(document.querySelectorAll("#viewPills button[data-v]"),function(x){ x.classList.remove("on"); });
+    scheduleDraw(true);
   } else if(DRAG.mode==="pos"){
     var w=planInv(DRAG.who,mx,my);
-    var nx=w[0]+DRAG.offx, ny=w[1]+DRAG.offy;      /* 保持抓取点不变 */
+    var nx=w[0]+DRAG.offx, ny=w[1]+DRAG.offy;
     var rr=Math.hypot(nx,ny), maxr=R_OUT-0.2;
     if(rr>maxr){ nx*=maxr/rr; ny*=maxr/rr; }
     stampAt(DRAG.who).x=nx; stampAt(DRAG.who).y=ny;
-    draw(true);
+    scheduleDraw(true);
   } else {
-    var st=stampAt(DRAG.who);
-    var c=planPt(DRAG.who,st.x,st.y);
-    st.dir=Math.atan2(my-c[1],mx-c[0]);
-    draw(true);
+    var st=stampAt(DRAG.who), c=planPt(DRAG.who,st.x,st.y);
+    var ang=Math.atan2(my-c[1],mx-c[0]);
+    if(S.snapDeg){
+      var step=15*Math.PI/180;
+      ang=Math.round(ang/step)*step;
+    }
+    st.dir=ang;
+    scheduleDraw(true);
   }
   e.preventDefault();
 },{passive:false});
-function release(){
-  if(DRAG && DRAG.mode && DRAG.moved){ draw(false); }   /* 真的拖过才重新拼接 */
+
+function release(e){
+  var wasIsoTap=(DRAG && DRAG.world && !DRAG.moved && !pinch && S.tab==="iso");
+  if(e && e.pointerId!==undefined) delete pts[e.pointerId];
+  if(ptCount()<2) pinch=null;
+  if(DRAG && DRAG.mode && DRAG.moved){ scheduleDraw(false); }
+  else if(DRAG && DRAG.world){ scheduleDraw(true); }
   DRAG=null; syncInputs();
+  if(wasIsoTap){
+    var now=Date.now();
+    if(now-lastTap<300){ lastTap=0; resetIsoCam(); }
+    else lastTap=now;
+  }
 }
 cv.addEventListener("pointerup",release);
 cv.addEventListener("pointercancel",release);
 
-Array.prototype.forEach.call(document.querySelectorAll("#tabs button"),function(b){
-  b.addEventListener("click",function(){
-    S.tab=this.dataset.tab;
-    Array.prototype.forEach.call(document.querySelectorAll("#tabs button"),function(x){x.classList.remove("on");});
-    this.classList.add("on");
-    layout(); draw(false);
-  });
-});
-/* ---- 步进按钮 ---- */
-Array.prototype.forEach.call(document.querySelectorAll("#bar .stepper button"),function(b){
-  b.addEventListener("click",function(){
-    var who=this.dataset.w, k=this.dataset.k, d=+this.dataset.d;
-    var st=stampAt(who);
-    if(k==="x") st.x+=0.1*d;
-    else if(k==="y") st.y+=0.1*d;
-    else st.dir+=15*Math.PI/180*d;
-    var r=Math.hypot(st.x,st.y), maxr=R_OUT-0.2;
-    if(r>maxr){ st.x*=maxr/r; st.y*=maxr/r; }
-    draw(false); syncInputs();
-  });
+cv.addEventListener("wheel",function(e){
+  if(S.tab==="edit") return;
+  S.targetCam=null; S.velYaw=0; S.velPitch=0;
+  S.zoom=Math.max(0.55,Math.min(3.0,S.zoom*Math.exp(-e.deltaY*0.0014)));
+  scheduleDraw(true);
+  if(e.cancelable) e.preventDefault();
+},{passive:false});
+
+/* ================= 抽屉与标签页 ================= */
+var bd=document.getElementById("sheetBd");
+function openSheet(id){ closeSheets(); document.getElementById(id).classList.add("show"); bd.classList.add("show"); }
+function closeSheets(){
+  Array.prototype.forEach.call(document.querySelectorAll(".sheet"),function(x){ x.classList.remove("show"); });
+  bd.classList.remove("show");
+}
+bd.addEventListener("click",closeSheets);
+Array.prototype.forEach.call(document.querySelectorAll("[data-close]"),function(b){ b.addEventListener("click",closeSheets); });
+document.getElementById("openParams").addEventListener("click",function(){ openSheet("shParams"); });
+document.getElementById("openDisplay").addEventListener("click",function(){ openSheet("shDisplay"); });
+
+var TAB_HINTS={
+  iso:"拖动旋转 · 双指/滚轮缩放 · 双击复位 · 6F 地面层",
+  merged:"点击或滑动画面探测两世界对应区域 · 双指/滚轮缩放",
+  edit:"拖动圆环改位置 · 拖动 ↻ 改朝向 · 松手后自动拼接"
+};
+function setTab(t){
+  S.tab=t;
+  Array.prototype.forEach.call(document.querySelectorAll(".tab-row button"),function(x){ x.classList.toggle("on",x.dataset.tab===t); });
+  document.getElementById("stageHint").textContent=TAB_HINTS[t]||"";
+  document.getElementById("isoHudTr").style.display=(t==="iso")?"flex":"none";
+  document.getElementById("opacWrap").style.display=(t==="edit")?"none":"flex";
+  if(t!=="merged") document.getElementById("probeCard").classList.remove("show");
+  layout(); scheduleDraw(false);
+}
+Array.prototype.forEach.call(document.querySelectorAll(".tab-row button"),function(b){
+  b.addEventListener("click",function(){ setTab(this.dataset.tab); });
 });
 
-/* ---- 坐标输入 ---- */
+/* Mobile Edit World Switcher */
+function setEditWorld(w){
+  S.editWorld=w;
+  document.getElementById("edBtnR").className=(w==="R")?"on-r":"";
+  document.getElementById("edBtnA").className=(w==="A")?"on-a":"";
+  scheduleDraw(true);
+}
+document.getElementById("edBtnR").addEventListener("click",function(){ setEditWorld("R"); });
+document.getElementById("edBtnA").addEventListener("click",function(){ setEditWorld("A"); });
+
+/* Camera Presets */
+var CAM_PRESETS={
+  iso: {yaw:0.62, pitch:0.38, zoom:1.0},
+  side:{yaw:0.0,  pitch:0.08, zoom:1.05},
+  top: {yaw:0.0,  pitch:1.48, zoom:1.15}
+};
+function resetIsoCam(){
+  S.velYaw=0; S.velPitch=0;
+  S.targetCam={yaw:0.62, pitch:0.38, zoom:1.0};
+  Array.prototype.forEach.call(document.querySelectorAll("#viewPills button[data-v]"),function(x){ x.classList.toggle("on",x.dataset.v==="iso"); });
+  scheduleDraw(true);
+}
+Array.prototype.forEach.call(document.querySelectorAll("#viewPills button[data-v]"),function(b){
+  b.addEventListener("click",function(){
+    var p=CAM_PRESETS[b.dataset.v];
+    if(p){ S.velYaw=0; S.velPitch=0; S.targetCam={yaw:p.yaw, pitch:p.pitch, zoom:p.zoom}; scheduleDraw(true); }
+    Array.prototype.forEach.call(document.querySelectorAll("#viewPills button[data-v]"),function(x){ x.classList.toggle("on",x===b); });
+  });
+});
+document.getElementById("resetCam").addEventListener("click",resetIsoCam);
+
+/* Opacity Sync */
+function setOpacity(val){
+  S.anchAlpha=Math.max(0.2,Math.min(1,val/100));
+  document.getElementById("opacSliderDesk").value=val;
+  document.getElementById("opacSliderMob").value=val;
+  document.getElementById("opacVal").textContent=Math.round(val)+"%";
+  scheduleDraw(true);
+}
+document.getElementById("opacSliderDesk").addEventListener("input",function(){ setOpacity(+this.value); });
+document.getElementById("opacSliderMob").addEventListener("input",function(){ setOpacity(+this.value); });
+
+/* Toggles */
+document.getElementById("togReal").addEventListener("click",function(){ S.showReal=!S.showReal; this.classList.toggle("blue-on",S.showReal); scheduleDraw(true); });
+document.getElementById("togAnch").addEventListener("click",function(){ S.showAnch=!S.showAnch; this.classList.toggle("on",S.showAnch); scheduleDraw(true); });
+document.getElementById("togHelix").addEventListener("click",function(){ S.showHelix=!S.showHelix; this.classList.toggle("on",S.showHelix); scheduleDraw(true); });
+document.getElementById("togMarks").addEventListener("click",function(){ S.showMarks=!S.showMarks; this.classList.toggle("on",S.showMarks); scheduleDraw(true); });
+document.getElementById("togSnap").addEventListener("click",function(){ S.snapDeg=!S.snapDeg; this.classList.toggle("on",S.snapDeg); });
+
+/* Reset Stamps */
+document.getElementById("resetStamps").addEventListener("click",function(){
+  S.fa=1; S.fr=1; S.A={x:-1.5,y:0.0,dir:0.0}; S.B={x:-1.5,y:0.0,dir:0.0}; S.probe=null;
+  document.getElementById("fa").value="1"; document.getElementById("fr").value="1";
+  syncInputs(); scheduleDraw(false);
+});
+
+/* Press-and-Hold Continuous Steppers */
+var holdTimer=0, holdInt=0;
+function stopHold(){ clearTimeout(holdTimer); clearInterval(holdInt); holdTimer=0; holdInt=0; }
+function doStep(who,k,d){
+  var st=stampAt(who);
+  if(k==="x") st.x+=0.1*d;
+  else if(k==="y") st.y+=0.1*d;
+  else st.dir+=15*Math.PI/180*d;
+  var r=Math.hypot(st.x,st.y), maxr=R_OUT-0.2;
+  if(r>maxr){ st.x*=maxr/r; st.y*=maxr/r; }
+  scheduleDraw(false); syncInputs();
+}
+Array.prototype.forEach.call(document.querySelectorAll(".stepper button"),function(b){
+  b.addEventListener("pointerdown",function(e){
+    e.preventDefault(); stopHold();
+    var who=this.dataset.w, k=this.dataset.k, d=+this.dataset.d;
+    doStep(who,k,d);
+    holdTimer=setTimeout(function(){ holdInt=setInterval(function(){ doStep(who,k,d); },85); },360);
+  });
+  b.addEventListener("pointerup",stopHold);
+  b.addEventListener("pointercancel",stopHold);
+  b.addEventListener("pointerleave",stopHold);
+});
+
+/* Inputs */
 function syncInputs(){
   function set(id,v){ var e=document.getElementById(id); if(e && document.activeElement!==e) e.value=v; }
   set("ax", S.A.x.toFixed(2));
@@ -529,27 +1274,39 @@ function applyInput(who){
   if(r>maxr){ x*=maxr/r; y*=maxr/r; }
   var st=stampAt(who);
   st.x=x; st.y=y; st.dir=d*Math.PI/180;
-  draw(false); syncInputs();
+  scheduleDraw(false); syncInputs();
 }
 ["a","b"].forEach(function(pre){
   ["x","y","d"].forEach(function(k){
     var e=document.getElementById(pre+k);
     if(!e) return;
+    e.addEventListener("focus",function(){ this.select(); });
     e.addEventListener("change",function(){ applyInput(pre==="a"?"A":"B"); });
     e.addEventListener("blur",function(){ applyInput(pre==="a"?"A":"B"); });
   });
 });
 
-function fill(sel,v){var s=document.getElementById(sel);
-  for(var i=1;i<=9;i++) s.appendChild(new Option(i+"F",i,false,i===v));}
-fill("fa",1); fill("fr",1);
-document.getElementById("fa").addEventListener("change",function(){S.fa=+this.value;draw(false);});
-document.getElementById("fr").addEventListener("change",function(){S.fr=+this.value;draw(false);});
+function fillFloor(sel,v){
+  var s=document.getElementById(sel);
+  for(var i=1;i<=FLOORS;i++) s.appendChild(new Option(i+"F",i,false,i===v));
+}
+fillFloor("fa",1); fillFloor("fr",1);
+document.getElementById("fa").addEventListener("change",function(){ S.fa=+this.value; scheduleDraw(false); });
+document.getElementById("fr").addEventListener("change",function(){ S.fr=+this.value; scheduleDraw(false); });
 
+/* Help */
+var help=document.getElementById("help");
+document.getElementById("helpBtn").addEventListener("click",function(){ help.classList.add("show"); });
+document.getElementById("helpClose").addEventListener("click",function(){ help.classList.remove("show"); });
+help.addEventListener("click",function(e){ if(e.target===help) help.classList.remove("show"); });
+
+/* Boot */
 window.addEventListener("resize",resize);
-window.addEventListener("orientationchange",function(){setTimeout(resize,250);});
-syncInputs();
-resize();
+window.addEventListener("orientationchange",function(){ setTimeout(resize,240); });
+if(window.visualViewport) window.visualViewport.addEventListener("resize",function(){ setTimeout(resize,120); });
+if(window.ResizeObserver) new ResizeObserver(resize).observe(document.getElementById("stage"));
+syncMount(); syncInputs(); resize();
+})();
 </script>
 </body>
 </html>

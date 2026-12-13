@@ -3,29 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#080b10">
+<meta name="theme-color" content="#050607">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>阿方索印章 · 设定与空间概念讲解</title>
+<title>阿方索印章 · 残卷</title>
 <style>
   :root{
-    --bg:#080b10;
-    --bg2:#0d121a;
-    --panel:#121822;
-    --panel2:#18202d;
-    --line:#253042;
-    --line2:#334259;
-    --ink:#edf2f8;
-    --dim:#94a3b8;
-    --muted:#64748b;
-    --real:#5ec8ff;
-    --real-bg:rgba(94,200,255,0.14);
-    --anch:#f5c25b;
-    --anch-bg:rgba(245,194,91,0.15);
-    --ok:#4ade80;
-    --ok-bg:rgba(74,222,128,0.14);
-    --danger:#f87171;
-    --danger-bg:rgba(248,113,113,0.15);
+    --bg:#050607;
+    --bg2:#0a0c0e;
+    --panel:#101315;
+    --panel2:#161a1d;
+    --line:#22282b;
+    --line2:#333c40;
+    --ink:#d9d4c8;
+    --dim:#878c8a;
+    --muted:#585e5c;
+    --real:#5a9d92;
+    --real-bg:rgba(90,157,146,0.14);
+    --anch:#c29c54;
+    --anch-bg:rgba(194,156,84,0.14);
+    --ok:#6da37d;
+    --ok-bg:rgba(109,163,125,0.13);
+    --danger:#b54444;
+    --danger-bg:rgba(181,68,68,0.16);
+    --serif:"Songti SC","Noto Serif SC","STSong","SimSun",Georgia,serif;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;background:var(--bg);color:var(--ink)}
@@ -50,11 +51,12 @@
   }
   .brand{display:flex;align-items:center;gap:8px;min-width:0}
   .brand-dot{
-    width:9px;height:9px;border-radius:3px;
-    background:linear-gradient(135deg,var(--real),var(--anch));
-    box-shadow:0 0 10px rgba(94,200,255,0.45);flex:none;
+    width:13px;height:13px;border-radius:50%;
+    border:1px solid #6e4f28;
+    background:radial-gradient(circle,#7a1c1c 0%,#260b0b 68%,#070809 100%);
+    box-shadow:0 0 8px rgba(138,34,34,0.55);flex:none;
   }
-  header h1{margin:0;font-size:14.5px;font-weight:700;white-space:nowrap}
+  header h1{margin:0;font-family:var(--serif);font-size:15.5px;font-weight:700;letter-spacing:0.12em;color:#dfd8c8;white-space:nowrap}
   header .sub{font-size:11px;color:var(--dim);display:none;white-space:nowrap}
   .hdr-right{margin-left:auto;display:flex;align-items:center;gap:6px}
   .pill-btn{
@@ -82,9 +84,18 @@
   #stageWrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:4px 8px}
   #stage{
     position:relative;flex:1 1 auto;min-height:190px;
-    border-radius:14px;background:radial-gradient(circle at 50% 42%,#121a2a 0%,#080b10 82%);
-    border:1px solid var(--line);overflow:hidden;
+    border-radius:6px;
+    background:radial-gradient(circle at 50% 46%,#111717 0%,#07090a 56%,#030405 100%);
+    border:1px solid var(--line);
+    box-shadow:inset 0 0 70px rgba(0,0,0,0.88);
+    overflow:hidden;
   }
+  #stage::before,#stage::after{
+    content:"";position:absolute;pointer-events:none;z-index:2;
+    width:14px;height:14px;border-color:rgba(194,156,84,0.32);border-style:solid;
+  }
+  #stage::before{left:7px;bottom:7px;border-width:0 0 1.5px 1.5px}
+  #stage::after{right:7px;bottom:7px;border-width:0 1.5px 1.5px 0}
   canvas{
     display:block;width:100%;height:100%;touch-action:none;
     -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
@@ -100,7 +111,7 @@
   }
   .legend{
     font-size:10.5px;color:var(--dim);
-    background:rgba(10,14,20,0.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    background:rgba(8,10,11,0.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
     border:1px solid var(--line);border-radius:8px;padding:4px 8px;
     display:inline-flex;align-items:center;gap:8px;white-space:nowrap;
   }
@@ -108,7 +119,7 @@
   .hud-tr{pointer-events:auto;display:flex;align-items:center;gap:5px}
   .mode-switch{
     display:inline-flex;gap:2px;padding:2px;border-radius:8px;
-    background:rgba(10,14,20,0.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    background:rgba(8,10,11,0.90);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
     border:1px solid var(--line2);
   }
   .mode-switch button{
@@ -119,7 +130,7 @@
   .mode-switch button.on-mrg{background:var(--anch-bg);color:var(--anch)}
   .cam-btn{
     pointer-events:auto;height:28px;padding:0 9px;border-radius:8px;
-    border:1px solid var(--line);background:rgba(10,14,20,0.84);
+    border:1px solid var(--line2);background:rgba(8,10,11,0.86);
     color:var(--dim);font-size:11px;font-weight:600;
   }
 
@@ -129,7 +140,7 @@
     display:flex;justify-content:center;
   }
   .banner-pill{
-    background:rgba(13,18,26,0.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    background:rgba(10,12,14,0.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
     border:1px solid var(--line2);border-radius:10px;padding:6px 12px;
     font-size:12px;font-weight:600;color:var(--ink);text-align:center;
     max-width:100%;box-shadow:0 6px 20px rgba(0,0,0,0.45);
@@ -154,9 +165,9 @@
     background:var(--anch-bg);color:var(--anch);border:1px solid rgba(245,194,91,0.35);
     white-space:nowrap;
   }
-  .lesson-title{font-size:14.5px;font-weight:700;color:var(--ink);margin:0}
+  .lesson-title{font-family:var(--serif);font-size:15.5px;font-weight:700;letter-spacing:0.03em;color:#e2dac9;margin:0}
   .lesson-text{
-    font-size:12.5px;color:#cbd5e1;line-height:1.58;margin:0;
+    font-size:12.5px;color:#b7b5ad;line-height:1.64;margin:0;
   }
   .lesson-text b{color:var(--anch);font-weight:600}
   .lesson-text .bl{color:var(--real);font-weight:600}
@@ -171,7 +182,7 @@
   #stampInfo .si-k{font-weight:700;white-space:nowrap;flex:none}
   #stampInfo .si-k.a{color:var(--anch)}
   #stampInfo .si-k.r{color:var(--real)}
-  #stampInfo .si-v{color:#cbd5e1}
+  #stampInfo .si-v{color:#dfd2be}
 
   /* Interactive Option Pills */
   #lessonCtrls{display:flex;flex-wrap:wrap;gap:6px}
@@ -187,7 +198,7 @@
   .dyn-box{
     background:linear-gradient(135deg,rgba(94,200,255,0.09),rgba(245,194,91,0.10));
     border:1px solid rgba(245,194,91,0.45);border-radius:10px;
-    padding:8px 10px;display:flex;flex-direction:column;gap:7px;font-size:11.5px;color:#cbd5e1;
+    padding:8px 10px;display:flex;flex-direction:column;gap:7px;font-size:11.5px;color:#b7b5ad;
   }
   .dyn-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .dyn-hd b{color:var(--anch);font-size:12px}
@@ -209,7 +220,7 @@
   .rule-grid{display:grid;grid-template-columns:1fr;gap:6px;width:100%}
   .rule-item{
     background:var(--panel);border:1px solid var(--line);border-radius:9px;
-    padding:7px 10px;font-size:11.5px;color:#cbd5e1;line-height:1.48;
+    padding:8px 10px;font-size:11.5px;color:#b7b5ad;line-height:1.52;
   }
   .rule-item b{color:var(--ink)}
   .rule-item .tag-g{color:var(--anch);font-weight:700}
@@ -220,10 +231,10 @@
   .do-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
   .do-card{
     background:var(--panel);border:1px solid var(--line);border-radius:9px;
-    padding:7px 9px;font-size:11.5px;line-height:1.48;color:#cbd5e1;
+    padding:7px 9px;font-size:11.5px;line-height:1.48;color:#b7b5ad;
   }
-  .do-card.ok{border-color:rgba(74,222,128,0.35);background:rgba(16,32,24,0.65)}
-  .do-card.no{border-color:rgba(248,113,113,0.35);background:rgba(36,16,20,0.65)}
+  .do-card.ok{border-color:rgba(74,222,128,0.35);background:rgba(14,22,19,0.75)}
+  .do-card.no{border-color:rgba(248,113,113,0.35);background:rgba(28,12,14,0.78)}
   .do-card h4{margin:0 0 4px;font-size:11.5px;font-weight:700}
   .do-card.ok h4{color:var(--ok)}
   .do-card.no h4{color:var(--danger)}
@@ -232,8 +243,8 @@
 
   /* High-emphasis Binding Alert Card (Lesson 5) */
   .bind-alert{
-    background:linear-gradient(135deg,rgba(48,16,20,0.9),rgba(32,22,12,0.9));
-    border:1.5px solid rgba(248,113,113,0.65);border-radius:10px;
+    background:linear-gradient(135deg,rgba(36,12,14,0.94),rgba(18,14,12,0.94));
+    border:1px solid rgba(181,68,68,0.65);border-left:3px solid #b54444;border-radius:10px;
     padding:8px 10px;font-size:11.5px;line-height:1.5;color:#fde2e2;
   }
   .bind-alert .ba-hd{
@@ -276,7 +287,8 @@
 
   /* Motto Footer Strip (Lesson 6) */
   .motto-box{
-    background:linear-gradient(135deg,rgba(94,200,255,0.12),rgba(245,194,91,0.14));
+    font-family:var(--serif);letter-spacing:0.04em;
+    background:linear-gradient(135deg,rgba(107,197,181,0.12),rgba(232,184,92,0.18));
     border:1px solid rgba(245,194,91,0.45);border-radius:9px;
     padding:7px 10px;font-size:11.5px;font-weight:700;color:var(--anch);
     text-align:center;line-height:1.5;
@@ -291,8 +303,8 @@
   .nav-row .btn-prev{width:88px;flex:none;color:var(--dim)}
   .nav-row .btn-replay{width:46px;flex:none;font-size:15px}
   .nav-row .btn-next{
-    flex:1;background:linear-gradient(135deg,rgba(94,200,255,0.22),rgba(245,194,91,0.22));
-    border-color:var(--anch);color:var(--anch);
+    flex:1;background:linear-gradient(135deg,rgba(66,48,24,0.52),rgba(122,42,42,0.25));
+    border-color:#695230;color:#dcc085;
   }
 
   /* Desktop Two-Column Layout (>= 900px) */
@@ -317,11 +329,11 @@
   <header>
     <div class="brand">
       <span class="brand-dot"></span>
-      <h1>阿方索印章 · 设定与空间讲解</h1>
-      <span class="sub">印章 → 锚定世界 → 如何重合 → 五步流程与绑定 → 冷却速查 · 零剧透</span>
+      <h1>阿方索印章 · 残卷</h1>
+      <span class="sub">遗物观测录 · 触碰前须知</span>
     </div>
     <div class="hdr-right">
-      <button class="pill-btn" id="autoPlayBtn">▶ 自动播放</button>
+      <button class="pill-btn" id="autoPlayBtn">▶ 静默翻阅</button>
     </div>
   </header>
 
@@ -340,13 +352,13 @@
         <canvas id="cv"></canvas>
         <div class="hud-top">
           <div class="legend">
-            <span><i style="background:#5ec8ff"></i>现实</span>
-            <span><i style="background:#f5c25b"></i>锚定</span>
+            <span><i style="background:#5a9d92"></i>此侧（现实）</span>
+            <span><i style="background:#c29c54"></i>彼侧（锚定）</span>
           </div>
           <div class="hud-tr">
             <div class="mode-switch" id="mergeSwitch" title="切换查看重合前的原始印记位置或重合后的叠合效果">
-              <button id="btnSep">分开看印记</button>
-              <button id="btnMrg" class="on-mrg">叠合重合</button>
+              <button id="btnSep">拆解印记</button>
+              <button id="btnMrg" class="on-mrg">令其重合</button>
             </div>
             <button class="cam-btn" id="resetCam" title="复位视角">↺</button>
           </div>
@@ -367,7 +379,7 @@
           <p class="lesson-text" id="lText"></p>
           <div id="stampInfo">
             <div class="si-row"><span class="si-k a">锚定印记(金)：</span><span class="si-v" id="siA"></span></div>
-            <div class="si-row"><span class="si-k r">回归印记(蓝)：</span><span class="si-v" id="siR"></span></div>
+            <div class="si-row"><span class="si-k r">回归印记(青)：</span><span class="si-v" id="siR"></span></div>
           </div>
           <div id="lessonCtrls"></div>
           <div id="lessonExtra"></div>
@@ -375,9 +387,9 @@
       </div>
 
       <div class="nav-row">
-        <button class="btn-prev" id="btnPrev">‹ 上一课</button>
+        <button class="btn-prev" id="btnPrev">‹ 上一页</button>
         <button class="btn-replay" id="btnReplay" title="重播本课动画">↻</button>
-        <button class="btn-next" id="btnNext">下一课 ›</button>
+        <button class="btn-next" id="btnNext">下一页 ›</button>
       </div>
     </aside>
   </div>
@@ -554,9 +566,9 @@ function setBanner(text, mode){
 var LESSONS=[
   /* ---------- 第 1 课：印章是什么 ---------- */
   {
-    badge:"第 1 / 6 课 · 印章",
-    title:"印章是什么：图章 ＋ 遥控器",
-    text:"阿方索印章是一个<b>拳头大小的金属印章</b>，必须<b>握在手里（离手即失效）</b>。它干两件事：<b>① 盖章</b>（打印记）与<b>② 遥控</b>（切换阶段），且<b>握着印章只能知道上一个「锚定印记」打下的时间</b>（不包括回归印记）。记住：<b>它不移动你——位置变化来自“重合”，不来自走路。</b>",
+    badge:"残卷 I / VI",
+    title:"阿方索印章：离手即沉寂",
+    text:"一枚<b>拳头大小的冰冷金属造物</b>，唯有<b>握于掌中</b>方才苏醒，离手即刻沉寂失效。它既是<b>烙下印记的图章</b>，亦是<b>切换阶段的遥控</b>；握持之时，你能感知<b>上一个「锚定印记」落下的时刻</b>（仅此而已，不知回归印记）。它从不移动你的双足——<b>位移只源于两界的重合</b>。",
     setup:function(){
       clearTimeout(seqTimer);
       realAlpha=1.0; anchAlpha=0.0; showGravity=false; showBindRing=false; personWarn=false;
@@ -565,7 +577,7 @@ var LESSONS=[
       curT=IDENTITY_T; animT=null; isMerged=false;
       stA={p:[-2.0,-1.0,0], n:[0,0,1], u:[1,0,0]};
       stR={p:[ 1.6,-1.0,0], n:[0,0,1], u:[1,0,0]};
-      setStampDesc("盖章动作①：在过去打下金印记（录下那一刻，握持印章仅可读取此时间）","盖章动作②：在现实打下蓝印记（触发重合锚点，印章不读取回归印记时间）", true);
+      setStampDesc("盖章动作①：在过去打下金印记（录下那一刻，握持印章仅可读取此时间）","盖章动作②：在现实打下青印记（触发重合锚点，印章不读取回归印记时间）", true);
 
       var modes=[
         {label:"① 握在手里：盖章/读时/遥控", fn:function(){
@@ -594,9 +606,9 @@ var LESSONS=[
 
   /* ---------- 第 2 课：锚定世界概念 ---------- */
   {
-    badge:"第 2 / 6 课 · 锚定世界",
-    title:"锚定世界：过去重映、时间流动与穿透牵引",
-    text:"锚定世界是<b>过去世界的真实重映</b>：触发回归那一刻，锚定世界的时间便从烙印瞬间<b>开始流动</b>，你甚至<b>有可能看到过去的自己</b>（但过去的人看不见你）。交互上把过去一切当成<b>“质量与硬度极大”</b>：你动不了过去，过去动得了你。",
+    badge:"残卷 II / VI",
+    title:"彼侧的回声：不可触碰的过去",
+    text:"锚定世界是<b>过去某一瞬的凝固重映</b>。唯有触发回归，彼侧停滞的时间才会自烙印那一刻起<b>重新流动</b>——你甚至<b>可能撞见过去的自己</b>，而彼侧之人对你视而不见。过去的一切皆如<b>不可撼动的巨石</b>：你无法改写它分毫，它却能轻而易举地将你带走或贯穿。",
     setup:function(){
       clearTimeout(seqTimer);
       realAlpha=0.14; anchAlpha=1.0; showGravity=false; showBindRing=false; personWarn=false;
@@ -648,9 +660,9 @@ var LESSONS=[
 
   /* ---------- 第 3 课：如何重合（平面：平移与旋转） ---------- */
   {
-    badge:"第 3 / 6 课 · 如何重合（平面）",
-    title:"如何重合：两印记完全重合，带动两世界重合",
-    text:"重合时，<b>锚定印记（金）与回归印记（蓝）在位置与朝向上完全重合</b>，从而<b>带动整个锚定世界刚性移动或旋转，与现实世界重合</b>，所以一进去就在别处。点右上角<b>「分开看印记 / 叠合重合」</b>可自由对照。",
+    badge:"残卷 III / VI",
+    title:"两印相叠：空间随之错位",
+    text:"当<b>锚定印记（金）</b>与<b>回归印记（青）</b>在位置与朝向上严丝合缝，<b>整个锚定世界便会随之刚性平移或旋转</b>，强行与现实叠合。人未迈出半步，身处之地却已天差地别。",
     setup:function(){
       realAlpha=1.0; anchAlpha=0.85; showGravity=false; showBindRing=false; personWarn=false;
       showStamps=true; stampHoldMode="none"; physicsDemo="none"; boundItem=null;
@@ -696,7 +708,7 @@ var LESSONS=[
         } else {
           if(instant){ animT=null; curT=IDENTITY_T; }
           else animateToTransform(IDENTITY_T, 400);
-          setBanner("分开视图：金色门保持关闭(0°)，蓝色现实门推开 "+deg+"°——点「叠合重合」看两界随之错位");
+          setBanner("分开视图：金色门保持关闭(0°)，青色现实门推开 "+deg+"°——点「叠合重合」看两界随之错位");
         }
         scheduleDraw();
       }
@@ -760,9 +772,9 @@ var LESSONS=[
 
   /* ---------- 第 4 课：如何重合（三维：墙面与重力反向） ---------- */
   {
-    badge:"第 4 / 6 课 · 如何重合（三维）",
-    title:"三维重合：印记法线完全重合，带动重力侧翻/倒扣",
-    text:"打在墙面或天花板上时，<b>锚定印记与回归印记不仅位置朝向对齐，表面法线（虚线箭头）也完全重合</b>，进而<b>带动整个锚定世界连同重力一起侧翻或倒扣</b>。用右上角可随时分开对照两印记所在平面。",
+    badge:"残卷 IV / VI",
+    title:"壁面与穹顶：重力亦会倒悬",
+    text:"若印记落在墙面或天花板，两枚印记连同<b>法线朝向</b>一同强制叠合——<b>整个锚定世界将携着它的重力一同侧翻或倒扣</b>。墙壁化为地面，头顶即是深渊。",
     setup:function(){
       realAlpha=1.0; anchAlpha=0.85; showGravity=true; showBindRing=false; personWarn=false;
       showStamps=true; stampHoldMode="none"; physicsDemo="none"; boundItem=null; dynamicDoorMode=false; doorAngleDeg=0;
@@ -798,9 +810,9 @@ var LESSONS=[
 
   /* ---------- 第 5 课：五步流程（一步一步推，不能跳） ---------- */
   {
-    badge:"第 5 / 6 课 · 五步流程",
-    title:"五步流程：一步一步推，不能跳",
-    text:"进出锚定世界必须严格走完<b>五个阶段</b>，一步都不能跳。点击下方各阶段，逐一查看每一阶段<b>人在哪、怎么进、能做什么以及防穿模要点</b>。",
+    badge:"残卷 V / VI",
+    title:"五重阶段：不可逾越的次序",
+    text:"往返彼侧必须循序踏过<b>五道关隘</b>，不可跳步。每一重关隘都规定了你的肉身所在、所见之影，以及稍有不慎便会吞噬血肉的穿模深渊。",
     setup:function(){
       clearTimeout(seqTimer);
       showGravity=false; showStamps=true; stampHoldMode="none"; physicsDemo="none"; dynamicDoorMode=false; doorAngleDeg=0;
@@ -910,9 +922,9 @@ var LESSONS=[
 
   /* ---------- 第 6 课：三个冷却数字与总纲速查 ---------- */
   {
-    badge:"第 6 / 6 课 · 冷却与总纲",
-    title:"三个冷却数字与总纲速查",
-    text:"牢记下面<b>三个冷却数字</b>与一条关键例外——<b>只有“自己触发”的人才消耗次数，“被携带”的人不吃冷却（谁按的，算谁的）</b>。右侧 3D 展示复合重合，可随时点「分开看印记 / 叠合重合」复盘。",
+    badge:"残卷 VI / VI",
+    title:"时限、代价与三条铁律",
+    text:"印章受制于<b>三道冰冷的时限</b>，唯有一条例外——<b>唯有亲手触发者承受冷却，被携入彼侧之人不计入次数</b>（谁按的，算谁的）。",
     setup:function(){
       realAlpha=1.0; anchAlpha=0.82; showGravity=true; showBindRing=false; personWarn=false;
       showStamps=true; stampHoldMode="none"; physicsDemo="none"; boundItem=null; dynamicDoorMode=false; doorAngleDeg=0;
@@ -929,7 +941,7 @@ var LESSONS=[
             "<tr class='hi'><td><b>★ 被携带进入</b></td><td class='cd-num'>不计入</td><td>被别人带进去的人，不消耗他自己的年度次数（谁按的，算谁的）</td></tr>"+
           "</tbody>"+
         "</table>"+
-        "<div class='motto-box'>总纲：印章是遥控器也是图章 ｜ 你动不了过去，过去动得了你（穿透·牵引） ｜ 位置来自重合，不来自走路</div>";
+        "<div class='motto-box'>❖ 总纲：印章是遥控器也是图章 ｜ 你动不了过去，过去动得了你（穿透·牵引） ｜ 位置来自重合，不来自走路 ❖</div>";
       stA={p:[-1.8,-1.0,0], n:[0,0,1], u:[1,0,0]};
       stR={p:[ 1.5, 0.5,0], n:[0,0,1], u:[-1,0,0]};
       setStampDesc("房间左前地面 · 朝右 →", "房间右后地面 · 反向 180° 朝左 ←", true);
@@ -964,7 +976,7 @@ function goStep(idx){
   document.getElementById("lessonScroll").scrollTop=0;
   document.getElementById("btnPrev").disabled=(stepIdx===0);
   document.getElementById("btnPrev").style.opacity=(stepIdx===0)?0.4:1;
-  document.getElementById("btnNext").textContent=(stepIdx===LESSONS.length-1)?"重新观看 ↻":"下一课 ›";
+  document.getElementById("btnNext").textContent=(stepIdx===LESSONS.length-1)?"重头翻阅 ↻":"下一页 ›";
   Array.prototype.forEach.call(document.querySelectorAll(".p-seg"),function(seg,i){
     seg.classList.toggle("done", i<stepIdx);
     seg.classList.toggle("active", i===stepIdx);
@@ -1162,17 +1174,28 @@ function draw(){
   camF=Math.min(vw,vh)*1.38;
 
   // Ground grid
-  ctx.strokeStyle="rgba(94,200,255,0.06)"; ctx.lineWidth=1;
+  ctx.strokeStyle="rgba(90,157,146,0.06)"; ctx.lineWidth=1;
   for(var g=-8;g<=8;g+=2){
     var g1=projD([g,-8,0]), g2=projD([g,8,0]);
     ctx.beginPath(); ctx.moveTo(g1.x,g1.y); ctx.lineTo(g2.x,g2.y); ctx.stroke();
     var g3=projD([-8,g,0]), g4=projD([8,g,0]);
     ctx.beginPath(); ctx.moveTo(g3.x,g3.y); ctx.lineTo(g4.x,g4.y); ctx.stroke();
   }
+  // Faint occult floor sigil rings for quiet Lovecraftian atmosphere
+  [4.8, 7.2].forEach(function(rad, ri){
+    ctx.beginPath();
+    for(var a=0;a<=48;a++){
+      var th=a/48*Math.PI*2;
+      var gp=projD([Math.cos(th)*rad, Math.sin(th)*rad, 0]);
+      if(a===0) ctx.moveTo(gp.x,gp.y); else ctx.lineTo(gp.x,gp.y);
+    }
+    ctx.strokeStyle=ri===0?"rgba(194,156,84,0.08)":"rgba(90,157,146,0.055)";
+    ctx.lineWidth=1; ctx.stroke();
+  });
 
   var faces=[];
-  addRoomFaces(faces, null, [94,200,255], realAlpha, dynamicDoorMode?doorAngleDeg:0);
-  addRoomFaces(faces, curT, [245,194,91], anchAlpha, 0);
+  addRoomFaces(faces, null, [90,157,146], realAlpha*0.92, dynamicDoorMode?doorAngleDeg:0);
+  addRoomFaces(faces, curT, [194,156,84], anchAlpha*0.90, 0);
 
   // Lesson 2 physics objects
   if(physicsDemo==="pull"){
@@ -1217,8 +1240,8 @@ function draw(){
     ctx.globalAlpha=1;
   }
   var rDoorRad=(dynamicDoorMode?doorAngleDeg:0)*Math.PI/180;
-  roomLabel(null, [-1.0+1.0*Math.cos(rDoorRad),-RD+1.0*Math.sin(rDoorRad),dynamicDoorMode?2.55:1.5], dynamicDoorMode?"现实门("+doorAngleDeg+"°)":"现实门", "#9bdcff", realAlpha);
-  roomLabel(null, [2.3,1.3,1.6], "桌", "#9bdcff", realAlpha*0.8);
+  roomLabel(null, [-1.0+1.0*Math.cos(rDoorRad),-RD+1.0*Math.sin(rDoorRad),dynamicDoorMode?2.55:1.5], dynamicDoorMode?"现实门("+doorAngleDeg+"°)":"现实门", "#a7e6da", realAlpha);
+  roomLabel(null, [2.3,1.3,1.6], "桌", "#a7e6da", realAlpha*0.8);
   roomLabel(curT, [0,-RD,1.5], "锚定门", "#fde09b", anchAlpha);
   roomLabel(curT, [-2.7,1.7,2.3], "锚定柱", "#fde09b", anchAlpha*0.9);
 
@@ -1298,15 +1321,15 @@ function draw(){
     var sameSpot=(!isMerged && Math.hypot(stA.p[0]-stR.p[0],stA.p[1]-stR.p[1],stA.p[2]-stR.p[2])<0.05);
     if(anchAlpha>0.1 || stepIdx===0){
       var stADraw=sameSpot?{p:[stA.p[0],stA.p[1],stA.p[2]+0.22],n:stA.n,u:stA.u}:stA;
-      drawStamp3D(curT, stADraw, "#f5c25b", isMerged?"":"锚定印记(金)");
+      drawStamp3D(curT, stADraw, "#c9a255", isMerged?"":"锚定印记(金)");
     }
     if(realAlpha>0.1){
-      drawStamp3D(null, stR, "#5ec8ff", isMerged?"两印记已叠合":"回归印记(蓝)");
+      drawStamp3D(null, stR, "#5a9d92", isMerged?"两印记已叠合":"回归印记(青)");
     }
   }
 
   if(showGravity){
-    drawGravityArrow(IDENTITY_T, "#5ec8ff", "现实重力");
+    drawGravityArrow(IDENTITY_T, "#6bc5b5", "现实重力");
     drawGravityArrow(curT, "#f5c25b", "锚定重力");
   }
 
@@ -1427,12 +1450,12 @@ cv.addEventListener("wheel",function(e){
 function stopAuto(){
   autoPlaying=false; clearInterval(autoTimer);
   var b=document.getElementById("autoPlayBtn");
-  b.textContent="▶ 自动播放"; b.classList.remove("playing");
+  b.textContent="▶ 静默翻阅"; b.classList.remove("playing");
 }
 document.getElementById("autoPlayBtn").addEventListener("click",function(){
   if(autoPlaying){ stopAuto(); return; }
   autoPlaying=true;
-  this.textContent="⏸ 暂停播放"; this.classList.add("playing");
+  this.textContent="⏸ 暂停翻阅"; this.classList.add("playing");
   autoTimer=setInterval(function(){
     if(stepIdx<LESSONS.length-1) goStep(stepIdx+1);
     else stopAuto();
@@ -1452,7 +1475,7 @@ document.getElementById("btnSep").addEventListener("click",function(){
 });
 document.getElementById("btnMrg").addEventListener("click",function(){
   stopAuto(); setMergedState(true, 750);
-  setBanner(curMergedMsg||"叠合视图：锚定印记（金）与回归印记（蓝）已完全对齐重合", curMergedMode||"ok");
+  setBanner(curMergedMsg||"叠合视图：锚定印记（金）与回归印记（青）已完全对齐重合", curMergedMode||"ok");
 });
 Array.prototype.forEach.call(document.querySelectorAll(".p-seg"),function(seg){
   seg.addEventListener("click",function(){ stopAuto(); goStep(+seg.dataset.step); });

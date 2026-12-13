@@ -183,6 +183,27 @@
   #lessonCtrls button.on{background:var(--anch-bg);border-color:var(--anch);color:var(--anch)}
   #lessonCtrls button.blue-on{background:var(--real-bg);border-color:var(--real);color:var(--real)}
 
+  /* Dynamic Door Slider Card (Lesson 3) */
+  .dyn-box{
+    background:linear-gradient(135deg,rgba(94,200,255,0.09),rgba(245,194,91,0.10));
+    border:1px solid rgba(245,194,91,0.45);border-radius:10px;
+    padding:8px 10px;display:flex;flex-direction:column;gap:7px;font-size:11.5px;color:#cbd5e1;
+  }
+  .dyn-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .dyn-hd b{color:var(--anch);font-size:12px}
+  .dyn-deg{
+    font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;
+    background:var(--real-bg);border:1px solid rgba(94,200,255,0.45);color:var(--real);
+  }
+  .dyn-slider-row{display:flex;align-items:center;gap:8px}
+  .dyn-slider-row input[type=range]{flex:1;accent-color:var(--anch);height:24px;cursor:pointer}
+  .dyn-presets{display:flex;gap:5px}
+  .dyn-presets button{
+    flex:1;height:28px;border-radius:7px;border:1px solid var(--line2);
+    background:var(--panel2);color:var(--dim);font-size:11px;font-weight:600;
+  }
+  .dyn-presets button.on{background:var(--real-bg);border-color:var(--real);color:var(--real)}
+
   /* Rich Structured Info Box inside Lesson */
   #lessonExtra{display:flex;flex-direction:column;gap:6px}
   .rule-grid{display:grid;grid-template-columns:1fr;gap:6px;width:100%}
@@ -477,6 +498,8 @@ var stampHoldMode="none"; // "none" | "hand" | "dropped"
 var physicsDemo="none";   // "none" | "pull" | "pierce"
 var physicsPhase=0;
 var boundItem=null;       // null | {pos:[x,y,z], target:[x,y,z], linked:bool, label:string}
+var dynamicDoorMode=false;
+var doorAngleDeg=0;       // 0..90 deg (Reality hinged door opening inward)
 
 function setStampDesc(descA, descR, visible){
   var box=document.getElementById("stampInfo");
@@ -533,28 +556,28 @@ var LESSONS=[
   {
     badge:"第 1 / 6 课 · 印章",
     title:"印章是什么：图章 ＋ 遥控器",
-    text:"阿方索印章是一个<b>拳头大小的金属印章</b>，必须<b>握在手里（离手即失效）</b>。它干两件事：<b>① 盖章</b>（打印记）与<b>② 遥控</b>（切换阶段），并且<b>握着印章就能知道上一个印章打下的时间</b>。记住：<b>它不移动你——位置变化来自“重合”，不来自走路。</b>",
+    text:"阿方索印章是一个<b>拳头大小的金属印章</b>，必须<b>握在手里（离手即失效）</b>。它干两件事：<b>① 盖章</b>（打印记）与<b>② 遥控</b>（切换阶段），且<b>握着印章只能知道上一个「锚定印记」打下的时间</b>（不包括回归印记）。记住：<b>它不移动你——位置变化来自“重合”，不来自走路。</b>",
     setup:function(){
       clearTimeout(seqTimer);
       realAlpha=1.0; anchAlpha=0.0; showGravity=false; showBindRing=false; personWarn=false;
-      showStamps=true; boundItem=null; physicsDemo="none";
+      showStamps=true; boundItem=null; physicsDemo="none"; dynamicDoorMode=false; doorAngleDeg=0;
       setMergeSwitchVisible(false);
       curT=IDENTITY_T; animT=null; isMerged=false;
       stA={p:[-2.0,-1.0,0], n:[0,0,1], u:[1,0,0]};
       stR={p:[ 1.6,-1.0,0], n:[0,0,1], u:[1,0,0]};
-      setStampDesc("盖章动作①：在过去打下金印记（录下那一刻）","盖章动作②：在现实打下蓝印记（触发重合锚点）", true);
+      setStampDesc("盖章动作①：在过去打下金印记（录下那一刻，握持印章仅可读取此时间）","盖章动作②：在现实打下蓝印记（触发重合锚点，印章不读取回归印记时间）", true);
 
       var modes=[
         {label:"① 握在手里：盖章/读时/遥控", fn:function(){
           stampHoldMode="hand"; personWarn=false;
           personPos=[-1.6,-1.0,0]; targetPerson=[1.4,-1.0,0];
-          setBanner("握持印章：可盖章、遥控切换阶段，并能感知上一个印章打下的时间","ok");
+          setBanner("握持印章：可盖章、遥控切换阶段，且只能知道上一个「锚定印记」打下的时间","ok");
           scheduleDraw();
         }},
         {label:"② 离手掉落：立即失效", fn:function(){
           stampHoldMode="dropped"; personWarn=true;
           targetPerson=[-0.4,-1.4,0];
-          setBanner("⚠ 印章离手即失效！必须握在手里才能盖章、读时或遥控切换阶段","warn");
+          setBanner("⚠ 印章离手即失效！必须握在手里才能盖章、读锚定时间或遥控切换阶段","warn");
           scheduleDraw();
         }}
       ];
@@ -562,7 +585,7 @@ var LESSONS=[
       document.getElementById("lessonExtra").innerHTML=
         "<div class='rule-grid'>"+
           "<div class='rule-item'><span class='tag-g'>物理形态：</span>拳头大小 · 金属 · <b>必须握在手里（离手即失效）</b>。</div>"+
-          "<div class='rule-item'><span class='tag-b'>两大功能＋读时：</span><b>盖章</b>（打印记）＋ <b>遥控</b>（切换阶段）；<b>拿着遥控器就知道上一个印章的时间</b>。</div>"+
+          "<div class='rule-item'><span class='tag-b'>两大功能＋读时：</span><b>盖章</b>（打印记）＋ <b>遥控</b>（切换阶段）；<b>握持时只能知道上一个「锚定印记」打下的时间</b>（不包括回归印记）。</div>"+
           "<div class='rule-item'><b>核心口诀：</b>它不移动你——<b>位置变化来自“重合”，不来自走路</b>。</div>"+
         "</div>";
       modes[0].fn();
@@ -577,7 +600,7 @@ var LESSONS=[
     setup:function(){
       clearTimeout(seqTimer);
       realAlpha=0.14; anchAlpha=1.0; showGravity=false; showBindRing=false; personWarn=false;
-      showStamps=false; stampHoldMode="none"; boundItem=null;
+      showStamps=false; stampHoldMode="none"; boundItem=null; dynamicDoorMode=false; doorAngleDeg=0;
       setMergeSwitchVisible(false);
       curT=IDENTITY_T; animT=null; isMerged=true;
       setStampDesc("","", false);
@@ -635,6 +658,67 @@ var LESSONS=[
       personPos=[-1.2,-1.2,0]; targetPerson=[-1.2,-1.2,0];
       document.getElementById("lessonExtra").innerHTML="";
 
+      dynamicDoorMode=false; doorAngleDeg=0;
+      function computeDoorStamps(deg){
+        var rad=deg*Math.PI/180;
+        var sA={p:[0, -RD, 1.5], n:[0, 1, 0], u:[0, 0, 1]};
+        var sR={
+          p:[-1.0 + 1.0*Math.cos(rad), -RD + 1.0*Math.sin(rad), 1.5],
+          n:[-Math.sin(rad), Math.cos(rad), 0],
+          u:[0, 0, 1]
+        };
+        return {stA:sA, stR:sR};
+      }
+      function updateDoorDynamic(deg, instant){
+        doorAngleDeg=deg;
+        var pair=computeDoorStamps(deg);
+        stA=pair.stA; stR=pair.stR;
+        setStampDesc(
+          "锚定世界门内侧中心（门保持关闭 0°）· 朝上 ↑",
+          "现实世界门内侧中心（门已推开 "+deg+"°）· 印记随门扇移动旋转",
+          true
+        );
+        curMergedMsg=deg===0
+          ?"动态示例（门关 0°）：两扇门都关着，两世界完全重合——试着拖动滑块推开现实的门！"
+          :"动态重合（门开 "+deg+"°）：印记所在门扇位置变了，已形成的锚定世界实时跟着旋转 "+deg+"°！";
+        curMergedMode=deg===0?"ok":"warn";
+        var degEl=document.getElementById("dynDegVal");
+        if(degEl) degEl.textContent="现实门开角："+deg+"°";
+        var rng=document.getElementById("dynRange");
+        if(rng && +rng.value!==deg) rng.value=String(deg);
+        Array.prototype.forEach.call(document.querySelectorAll(".dyn-presets button"),function(b){
+          b.classList.toggle("on", +b.dataset.deg===deg);
+        });
+        if(isMerged){
+          if(instant){ animT=null; curT=alignStamps(stA,stR); }
+          else animateToTransform(alignStamps(stA,stR), 480);
+          setBanner(curMergedMsg, curMergedMode);
+        } else {
+          if(instant){ animT=null; curT=IDENTITY_T; }
+          else animateToTransform(IDENTITY_T, 400);
+          setBanner("分开视图：金色门保持关闭(0°)，蓝色现实门推开 "+deg+"°——点「叠合重合」看两界随之错位");
+        }
+        scheduleDraw();
+      }
+      function renderDynamicBox(){
+        document.getElementById("lessonExtra").innerHTML=
+          "<div class='dyn-box'>"+
+            "<div class='dyn-hd'><b>★ 动态示例：印记位置变化 → 重合方式实时改变</b><span class='dyn-deg' id='dynDegVal'>现实门开角：60°</span></div>"+
+            "<div>已经形成的重合世界<b>并不是锁死的</b>。若印记打在可移动的物体（如一扇门）上，当现实中的门被推开导致印记位置/朝向变化时，<b>整个锚定世界会实时跟着旋转错位</b>，重合方式随之改变。</div>"+
+            "<div class='dyn-slider-row'><span style='font-size:11px;color:var(--dim)'>0°</span><input type='range' id='dynRange' min='0' max='90' step='1' value='60'><span style='font-size:11px;color:var(--dim)'>90°</span></div>"+
+            "<div class='dyn-presets'>"+
+              "<button type='button' data-deg='0'>门关 0°（完全重合）</button>"+
+              "<button type='button' data-deg='45'>半开 45°</button>"+
+              "<button type='button' data-deg='90'>全开 90°（大幅错位）</button>"+
+            "</div>"+
+          "</div>";
+        var rng=document.getElementById("dynRange");
+        rng.addEventListener("input",function(){ updateDoorDynamic(+this.value, true); });
+        Array.prototype.forEach.call(document.querySelectorAll(".dyn-presets button"),function(b){
+          b.addEventListener("click",function(){ updateDoorDynamic(+b.dataset.deg, false); });
+        });
+      }
+
       var modes=[
         {label:"同地同向",
          stA:{p:[0,0,0],n:[0,0,1],u:[1,0,0]}, stR:{p:[0,0,0],n:[0,0,1],u:[1,0,0]},
@@ -651,11 +735,20 @@ var LESSONS=[
         {label:"水平转 180°",
          stA:{p:[-1.5,0,0],n:[0,0,1],u:[1,0,0]}, stR:{p:[-1.5,0,0],n:[0,0,1],u:[-1,0,0]},
          dA:"房间左侧中部地面 · 朝右 →", dR:"房间左侧中部地面（同一点）· 反向 180° 朝左 ←",
-         msg:"② 旋转 180°：整个锚定世界原地掉头！原本在背后的门转到了眼前"}
+         msg:"② 旋转 180°：整个锚定世界原地掉头！原本在背后的门转到了眼前"},
+        {label:"★ 印记移位(动态)", dynamic:true}
       ];
       isMerged=true;
       function pick(idx){
         var m=modes[idx];
+        if(m.dynamic){
+          dynamicDoorMode=true;
+          renderDynamicBox();
+          updateDoorDynamic(60, false);
+          return;
+        }
+        dynamicDoorMode=false; doorAngleDeg=0;
+        document.getElementById("lessonExtra").innerHTML="";
         stA=m.stA; stR=m.stR;
         setStampDesc(m.dA, m.dR, true);
         applyAlignView(m.msg, "ok");
@@ -672,7 +765,7 @@ var LESSONS=[
     text:"打在墙面或天花板上时，<b>锚定印记与回归印记不仅位置朝向对齐，表面法线（虚线箭头）也完全重合</b>，进而<b>带动整个锚定世界连同重力一起侧翻或倒扣</b>。用右上角可随时分开对照两印记所在平面。",
     setup:function(){
       realAlpha=1.0; anchAlpha=0.85; showGravity=true; showBindRing=false; personWarn=false;
-      showStamps=true; stampHoldMode="none"; physicsDemo="none"; boundItem=null;
+      showStamps=true; stampHoldMode="none"; physicsDemo="none"; boundItem=null; dynamicDoorMode=false; doorAngleDeg=0;
       setMergeSwitchVisible(true);
       personPos=[0,-1.5,0]; targetPerson=[0,-1.5,0];
       document.getElementById("lessonExtra").innerHTML="";
@@ -710,7 +803,7 @@ var LESSONS=[
     text:"进出锚定世界必须严格走完<b>五个阶段</b>，一步都不能跳。点击下方各阶段，逐一查看每一阶段<b>人在哪、怎么进、能做什么以及防穿模要点</b>。",
     setup:function(){
       clearTimeout(seqTimer);
-      showGravity=false; showStamps=true; stampHoldMode="none"; physicsDemo="none";
+      showGravity=false; showStamps=true; stampHoldMode="none"; physicsDemo="none"; dynamicDoorMode=false; doorAngleDeg=0;
       setMergeSwitchVisible(true);
       isMerged=true; syncMergeBtns();
       stA={p:[-2.0,-1.2,0], n:[0,0,1], u:[1,0,0]};
@@ -822,7 +915,7 @@ var LESSONS=[
     text:"牢记下面<b>三个冷却数字</b>与一条关键例外——<b>只有“自己触发”的人才消耗次数，“被携带”的人不吃冷却（谁按的，算谁的）</b>。右侧 3D 展示复合重合，可随时点「分开看印记 / 叠合重合」复盘。",
     setup:function(){
       realAlpha=1.0; anchAlpha=0.82; showGravity=true; showBindRing=false; personWarn=false;
-      showStamps=true; stampHoldMode="none"; physicsDemo="none"; boundItem=null;
+      showStamps=true; stampHoldMode="none"; physicsDemo="none"; boundItem=null; dynamicDoorMode=false; doorAngleDeg=0;
       setMergeSwitchVisible(true);
       targetPerson=[0,-1.2,0];
       document.getElementById("lessonCtrls").innerHTML="";
@@ -922,7 +1015,7 @@ function addBoxFaces(faces, M, x0,x1,y0,y1,z0,z1, rgb, aF, aL, lw){
   });
 }
 
-function addRoomFaces(faces, M, rgb, alpha){
+function addRoomFaces(faces, M, rgb, alpha, doorDeg){
   if(alpha<0.05) return;
   function P(x,y,z){ return xf(M,[x,y,z]); }
   function q(pts, aF, aL, lw){
@@ -938,7 +1031,14 @@ function addRoomFaces(faces, M, rgb, alpha){
   q([P(RW,-RD,0),P(RW,RD,0),P(RW,RD,RH),P(RW,-RD,RH)],     0.07, 0.48, 0.9);
   q([P(RW,RD,0),P(-RW,RD,0),P(-RW,RD,RH),P(RW,RD,RH)],     0.07, 0.48, 0.9);
   q([P(-RW,RD,0),P(-RW,-RD,0),P(-RW,-RD,RH),P(-RW,RD,RH)], 0.06, 0.45, 0.9);
-  q([P(-1.0,-RD,0),P(1.0,-RD,0),P(1.0,-RD,3.0),P(-1.0,-RD,3.0)], 0.25, 0.95, 1.8);
+  if(doorDeg && doorDeg>0.5){
+    var rad=doorDeg*Math.PI/180;
+    var dx=-1.0+2.0*Math.cos(rad), dy=-RD+2.0*Math.sin(rad);
+    q([P(-1.0,-RD,0),P(1.0,-RD,0),P(1.0,-RD,3.0),P(-1.0,-RD,3.0)], 0.04, 0.38, 1.0);
+    q([P(-1.0,-RD,0),P(dx,dy,0),P(dx,dy,3.0),P(-1.0,-RD,3.0)], 0.42, 1.0, 2.2);
+  } else {
+    q([P(-1.0,-RD,0),P(1.0,-RD,0),P(1.0,-RD,3.0),P(-1.0,-RD,3.0)], 0.25, 0.95, 1.8);
+  }
   addBoxFaces(faces, M, 1.2, 3.4, 0.4, 2.2, 0, 1.3, rgb, 0.24*alpha, 0.72*alpha, 1.0);
   addBoxFaces(faces, M, -3.2, -2.2, 1.2, 2.2, 0, RH, rgb, 0.22*alpha, 0.70*alpha, 1.0);
 }
@@ -1007,8 +1107,8 @@ function drawPerson(p, warn, bind){
     ctx.font="700 10px -apple-system,'PingFang SC',sans-serif";
     ctx.textAlign="left"; ctx.textBaseline="middle";
     ctx.lineWidth=3; ctx.strokeStyle="rgba(8,11,16,0.95)";
-    ctx.strokeText("印章(握持生效·可读时)", hand.x+9, hand.y);
-    ctx.fillStyle="#fde09b"; ctx.fillText("印章(握持生效·可读时)", hand.x+9, hand.y);
+    ctx.strokeText("印章(握持生效·仅读锚定时间)", hand.x+9, hand.y);
+    ctx.fillStyle="#fde09b"; ctx.fillText("印章(握持生效·仅读锚定时间)", hand.x+9, hand.y);
   } else if(stampHoldMode==="dropped"){
     var drop=projD([p[0]+1.3, p[1]-0.4, 0.15]);
     ctx.beginPath(); ctx.arc(drop.x,drop.y,6.5,0,Math.PI*2);
@@ -1071,8 +1171,8 @@ function draw(){
   }
 
   var faces=[];
-  addRoomFaces(faces, null, [94,200,255], realAlpha);
-  addRoomFaces(faces, curT, [245,194,91], anchAlpha);
+  addRoomFaces(faces, null, [94,200,255], realAlpha, dynamicDoorMode?doorAngleDeg:0);
+  addRoomFaces(faces, curT, [245,194,91], anchAlpha, 0);
 
   // Lesson 2 physics objects
   if(physicsDemo==="pull"){
@@ -1116,7 +1216,8 @@ function draw(){
     ctx.fillStyle=col; ctx.fillText(txt,q.x,q.y);
     ctx.globalAlpha=1;
   }
-  roomLabel(null, [0,-RD,1.5], "现实门", "#9bdcff", realAlpha);
+  var rDoorRad=(dynamicDoorMode?doorAngleDeg:0)*Math.PI/180;
+  roomLabel(null, [-1.0+1.0*Math.cos(rDoorRad),-RD+1.0*Math.sin(rDoorRad),dynamicDoorMode?2.55:1.5], dynamicDoorMode?"现实门("+doorAngleDeg+"°)":"现实门", "#9bdcff", realAlpha);
   roomLabel(null, [2.3,1.3,1.6], "桌", "#9bdcff", realAlpha*0.8);
   roomLabel(curT, [0,-RD,1.5], "锚定门", "#fde09b", anchAlpha);
   roomLabel(curT, [-2.7,1.7,2.3], "锚定柱", "#fde09b", anchAlpha*0.9);

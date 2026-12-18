@@ -1,0 +1,1337 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#06080c">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>第一案下 · 深井高塔与普通牢房（3D 空间重合）</title>
+<style>
+  :root{
+    --bg:#06080c;
+    --bg2:#0b0f17;
+    --panel:#111722;
+    --panel2:#17202e;
+    --line:#243044;
+    --line2:#33445e;
+    --ink:#ebe3d5;
+    --dim:#91a0b5;
+    --muted:#5f6f85;
+    --real:#68c4f8;
+    --real-bg:rgba(104,196,248,0.14);
+    --anch:#e0b66c;
+    --anch-bg:rgba(224,182,108,0.16);
+    --crimson:#d96b66;
+    --crimson-bg:rgba(217,107,102,0.15);
+    --green:#52d18c;
+    --green-bg:rgba(82,209,140,0.14);
+    --serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;width:100%;max-width:100vw;background:var(--bg);color:var(--ink)}
+  body{
+    font:13.5px/1.45 var(--sans);
+    overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;
+  }
+  button,input,select{font-family:inherit;color:inherit}
+  button{cursor:pointer;transition:background .14s,border-color .14s,color .14s,transform .08s}
+  button:active{transform:scale(0.96)}
+
+  #app{
+    display:flex;flex-direction:column;
+    height:100vh;height:100dvh;width:100%;overflow:hidden;
+    padding-top:env(safe-area-inset-top);
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+
+  /* Header */
+  header{
+    flex:none;display:flex;align-items:center;gap:8px;
+    padding:8px 12px;background:var(--bg2);border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex;align-items:center;gap:8px;min-width:0}
+  .brand-dot{
+    width:9px;height:9px;border-radius:50%;
+    background:linear-gradient(135deg,var(--real),var(--anch));
+    box-shadow:0 0 9px rgba(224,182,108,0.45);flex:none;
+  }
+  header h1{margin:0;font-family:var(--serif);font-size:14.5px;font-weight:700;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header .sub{font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:none}
+  .hdr-right{margin-left:auto;display:flex;align-items:center;gap:5px;flex:none}
+  .hdr-btn{
+    height:32px;padding:0 10px;border-radius:9px;border:1px solid var(--line);
+    background:var(--panel);color:var(--dim);font-size:12px;font-weight:600;
+    display:inline-flex;align-items:center;justify-content:center;text-decoration:none;
+  }
+  .hdr-btn:hover{border-color:var(--line2);color:var(--ink)}
+  .icon-btn{width:32px;padding:0;font-size:14px}
+
+  /* Main layout */
+  #main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  #stageWrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:6px 8px 4px;gap:5px}
+  #stage{
+    position:relative;flex:1 1 auto;min-height:220px;
+    border-radius:14px;
+    background:radial-gradient(circle at 50% 44%,#101725 0%,#06080c 82%);
+    border:1px solid var(--line);overflow:hidden;
+  }
+  canvas{
+    display:block;width:100%;height:100%;touch-action:none;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+    cursor:grab;
+  }
+  canvas:active{cursor:grabbing}
+
+  /* Stage HUD */
+  .hud-top{
+    position:absolute;left:6px;right:6px;top:6px;
+    display:flex;align-items:flex-start;justify-content:space-between;gap:5px;
+    pointer-events:none;max-width:calc(100% - 12px);
+  }
+  .hud-pill{
+    font-size:10px;color:var(--dim);min-width:0;max-width:46%;
+    background:rgba(8,12,18,0.84);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    border:1px solid var(--line);border-radius:8px;padding:4px 6px;line-height:1.4;
+  }
+  .hud-pill .row{display:flex;align-items:center;gap:5px 7px;flex-wrap:wrap}
+  .hud-pill .dot{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:2px;vertical-align:-1px}
+  .hud-pill .hint{font-size:9.5px;color:var(--muted);margin-top:2px;display:none}
+
+  .hud-tr{pointer-events:auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+  .pill-group{
+    display:flex;gap:1px;background:rgba(8,12,18,0.86);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    border:1px solid var(--line);border-radius:8px;padding:2px;
+  }
+  .pill-group button{
+    border:none;background:transparent;color:var(--dim);font-size:10.5px;
+    padding:3px 6px;border-radius:6px;font-weight:600;min-height:25px;white-space:nowrap;
+  }
+  .pill-group button.on{background:var(--anch-bg);color:var(--anch)}
+  .pill-group button.on-r{background:var(--real-bg);color:var(--real)}
+
+  /* Bottom-left HUD inside stage */
+  .hud-bl{
+    position:absolute;left:8px;right:8px;bottom:8px;
+    display:flex;align-items:flex-end;justify-content:space-between;gap:8px;
+    pointer-events:none;
+  }
+  #probeCard{
+    display:none;pointer-events:auto;max-width:min(360px,calc(100% - 10px));
+    background:rgba(10,14,22,0.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    border:1px solid var(--line2);border-radius:10px;padding:7px 10px;
+    box-shadow:0 8px 24px rgba(0,0,0,0.48);font-size:11.5px;line-height:1.5;
+  }
+  #probeCard.show{display:flex;align-items:flex-start;gap:8px}
+  #probeCard .pc-body{min-width:0;flex:1}
+  #probeCard .pc-t{font-weight:700;color:var(--ink);margin-bottom:2px}
+  #probeCard .pc-r{color:var(--real)}
+  #probeCard .pc-a{color:var(--anch)}
+  #probeCard .pc-m{color:var(--dim);font-size:10.5px;margin-top:2px}
+  #probeCard .pc-x{
+    width:24px;height:24px;border-radius:6px;border:1px solid var(--line);
+    background:var(--panel);color:var(--dim);font-size:14px;flex:none;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+
+  .opac-box{
+    display:none;pointer-events:auto;align-items:center;gap:7px;
+    background:rgba(8,12,18,0.84);backdrop-filter:blur(8px);
+    border:1px solid var(--line);border-radius:8px;padding:5px 9px;
+    font-size:11px;color:var(--dim);
+  }
+  .opac-box input{width:76px;accent-color:var(--anch)}
+
+  /* Info strip under canvas */
+  #infoBar{
+    flex:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    padding:6px 10px;font-size:11.5px;color:var(--dim);line-height:1.45;
+    display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  }
+  #infoBar b{color:var(--ink);font-weight:600}
+  #infoBar .tag-g{color:var(--anch);font-weight:700}
+  #infoBar .tag-b{color:var(--real);font-weight:700}
+  #infoBar .tag-r{color:var(--crimson);font-weight:700}
+
+  /* Mobile bottom dock */
+  #mobileDock{
+    flex:none;background:var(--bg2);border-top:1px solid var(--line);
+    padding:7px 8px 8px;display:flex;flex-direction:column;gap:6px;
+  }
+  .bar-row{display:flex;gap:6px;align-items:center}
+  .step-btn{
+    width:38px;height:36px;border-radius:9px;border:1px solid var(--line2);
+    background:var(--panel);color:var(--ink);font-size:18px;font-weight:600;flex:none;
+  }
+  .cur-btn{
+    flex:1;height:36px;border-radius:9px;border:1px solid rgba(224,182,108,0.42);
+    background:var(--anch-bg);color:var(--anch);font-size:12.5px;font-weight:700;
+    padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .act-row{display:flex;gap:6px}
+  .act-row button{
+    flex:1;height:34px;border-radius:9px;border:1px solid var(--line);
+    background:var(--panel);color:var(--dim);font-size:12px;font-weight:600;
+  }
+  .act-row button.primary{border-color:rgba(104,196,248,0.4);background:var(--real-bg);color:var(--real)}
+
+  /* Desktop sidebar */
+  #sidePanel{display:none}
+
+  /* Controls inside sidebar / sheets */
+  .sec-title{
+    font-size:11.5px;font-weight:700;color:var(--dim);letter-spacing:.04em;
+    display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;
+  }
+  .stamp-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+  .stamp-card{
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;
+  }
+  .stamp-card .st-hd{font-size:11px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between}
+  .stamp-card .st-hd.a{color:var(--anch)}
+  .stamp-card .st-hd.r{color:var(--real)}
+  .st-opts{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  .st-opts button{
+    height:30px;border-radius:7px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--dim);font-size:11.5px;font-weight:600;
+  }
+  .st-opts button.on-a{border-color:var(--anch);background:var(--anch-bg);color:var(--anch)}
+  .st-opts button.on-r{border-color:var(--real);background:var(--real-bg);color:var(--real)}
+
+  .preset-list{display:grid;grid-template-columns:1fr;gap:5px}
+  .p-btn{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:7px 10px;border-radius:9px;border:1px solid var(--line);
+    background:var(--panel);color:var(--ink);text-align:left;font-size:12px;
+  }
+  .p-btn .pl{font-weight:600}
+  .p-btn .pr{font-size:11px;color:var(--dim);white-space:nowrap}
+  .p-btn.on{border-color:var(--anch);background:var(--anch-bg)}
+  .p-btn.on .pl{color:var(--anch)}
+
+  .probe-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  .pr-btn{
+    padding:7px 8px;border-radius:8px;border:1px solid var(--line);
+    background:var(--panel);color:var(--dim);font-size:11.5px;font-weight:600;text-align:left;
+  }
+  .pr-btn small{display:block;font-size:10px;color:var(--muted);font-weight:400;margin-top:1px}
+  .pr-btn.on{border-color:var(--real);background:var(--real-bg);color:var(--real)}
+  .pr-btn.on small{color:#a8dbf8}
+
+  .toggles{display:flex;flex-wrap:wrap;gap:5px}
+  .toggles button{
+    height:30px;padding:0 9px;border-radius:8px;border:1px solid var(--line);
+    background:var(--panel);color:var(--dim);font-size:11.5px;font-weight:600;
+  }
+  .toggles button.on{border-color:var(--anch);background:var(--anch-bg);color:var(--anch)}
+  .toggles button.blue-on{border-color:var(--real);background:var(--real-bg);color:var(--real)}
+  .toggles button.green-on{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+
+  .slider-row{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--dim);margin-top:8px}
+  .slider-row input{flex:1;accent-color:var(--anch)}
+  .slider-row b{color:var(--anch);min-width:34px;text-align:right}
+
+  /* Mobile bottom sheets */
+  #sheetBd{
+    position:fixed;inset:0;background:rgba(4,6,10,0.72);backdrop-filter:blur(4px);
+    display:none;z-index:30;
+  }
+  #sheetBd.show{display:block}
+  .sheet{
+    position:fixed;left:0;right:0;bottom:0;z-index:35;
+    background:var(--bg2);border-top:1px solid var(--line2);border-radius:16px 16px 0 0;
+    max-height:76vh;display:none;flex-direction:column;
+    padding-bottom:env(safe-area-inset-bottom);
+    box-shadow:0 -12px 36px rgba(0,0,0,0.55);
+  }
+  .sheet.show{display:flex}
+  .sheet .grab{width:38px;height:4px;border-radius:99px;background:var(--line2);margin:8px auto 4px}
+  .sheet .hd{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:4px 14px 10px;border-bottom:1px solid var(--line);
+  }
+  .sheet .hd h2{margin:0;font-size:14px;color:var(--anch)}
+  .sheet .hd .x{
+    width:30px;height:30px;border-radius:8px;border:1px solid var(--line);
+    background:var(--panel);color:var(--dim);font-size:16px;
+  }
+  .sheet .body{padding:12px 14px 16px;overflow-y:auto}
+
+  /* Help modal */
+  #help{
+    position:fixed;inset:0;background:rgba(5,8,13,0.86);backdrop-filter:blur(6px);
+    display:none;align-items:center;justify-content:center;z-index:50;padding:16px;
+  }
+  #help.show{display:flex}
+  .help-box{
+    width:100%;max-width:460px;max-height:84vh;overflow-y:auto;
+    background:var(--bg2);border:1px solid var(--line2);border-radius:16px;
+    padding:18px 18px 16px;box-shadow:0 20px 50px rgba(0,0,0,0.68);
+  }
+  .help-box h2{font-family:var(--serif);font-size:17px;margin:0 0 10px;color:var(--anch)}
+  .help-box p{font-size:12.5px;color:#c9d3e0;line-height:1.68;margin:0 0 9px}
+  .help-box .k{color:var(--anch);font-weight:700}
+  .help-box .note{
+    font-size:11.5px;color:var(--dim);padding:8px 10px;border-radius:8px;
+    background:var(--panel);border:1px solid var(--line);margin-top:8px;line-height:1.6;
+  }
+  .help-box button{
+    width:100%;height:40px;border-radius:10px;border:1px solid var(--line2);
+    background:var(--panel2);color:var(--ink);font-size:13.5px;font-weight:600;margin-top:12px;
+  }
+
+  /* Desktop layout */
+  @media (min-width:960px){
+    header{padding:10px 18px}
+    header .sub{display:inline}
+    .hud-pill{max-width:none;font-size:10.5px;padding:5px 8px}
+    .hud-pill .hint{display:block}
+    .pill-group button{font-size:11px;padding:4px 8px}
+    .opac-box{display:flex}
+    #main{flex-direction:row}
+    #stageWrap{padding:12px 12px 12px 16px}
+    #mobileDock{display:none}
+    #sidePanel{
+      display:flex;flex-direction:column;width:368px;flex:none;
+      background:var(--bg2);border-left:1px solid var(--line);overflow:hidden;
+    }
+    .sp-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:14px}
+    .sp-scroll::-webkit-scrollbar{width:5px}
+    .sp-scroll::-webkit-scrollbar-thumb{background:var(--line2);border-radius:4px}
+    .sp-box{padding-bottom:12px;border-bottom:1px solid var(--line)}
+    .sp-box:last-child{border-bottom:none;padding-bottom:0}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <h1>第一案下 · 深井与牢房 3D</h1>
+      <span class="sub">密封窗立体重合演示 · 1-1 / 2-5 双窗朝向自由组合（零剧透）</span>
+    </div>
+    <div class="hdr-right">
+      <a class="hdr-btn" href="./index.html" title="返回残卷总索引">索引</a>
+      <button class="hdr-btn icon-btn" id="helpBtn" title="使用说明">?</button>
+    </div>
+  </header>
+
+  <div id="main">
+    <div id="stageWrap">
+      <div id="stage">
+        <canvas id="cv"></canvas>
+        <div class="hud-top">
+          <div class="hud-pill">
+            <div class="row">
+              <span><i class="dot" style="background:#68c4f8"></i>现实世界</span>
+              <span><i class="dot" style="background:#e0b66c"></i>锚定世界</span>
+              <span><i class="dot" style="background:#52d18c"></i>草地/6F地面</span>
+              <span><i class="dot" style="background:#d96b66"></i>密封窗印记</span>
+            </div>
+            <div class="hint">左键拖动旋转 · 右键/Shift拖动平移 · 滚轮/双指缩放 · 双击复位</div>
+          </div>
+
+          <div class="hud-tr">
+            <div class="pill-group" id="viewPills">
+              <button data-v="iso" class="on">3D</button>
+              <button data-v="film">菲林</button>
+              <button data-v="top">俯</button>
+              <button data-v="east">侧</button>
+              <button id="resetBtn" title="复位视角">↺</button>
+            </div>
+            <div class="pill-group" id="framePills" title="切换以哪一侧世界作为水平正向参考">
+              <button data-ref="real" class="on-r">现实正向</button>
+              <button data-ref="anch">锚定正向</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-bl">
+          <div id="probeCard">
+            <div class="pc-body">
+              <div class="pc-t" id="pcTitle"></div>
+              <div class="pc-r" id="pcReal"></div>
+              <div class="pc-a" id="pcAnch"></div>
+              <div class="pc-m" id="pcMeta"></div>
+            </div>
+            <button class="pc-x" id="pcClear" title="关闭探针">×</button>
+          </div>
+
+          <div class="opac-box" title="调节锚定世界透明度">
+            <span>锚定透明度</span>
+            <input type="range" id="opacDesk" min="20" max="100" value="82">
+          </div>
+        </div>
+      </div>
+
+      <div id="infoBar"></div>
+    </div>
+
+    <!-- Mobile thumb dock -->
+    <div id="mobileDock">
+      <div class="bar-row">
+        <button class="step-btn" id="prevP" aria-label="上一个组合">‹</button>
+        <button class="cur-btn" id="openStamps">基准 · 2-5上 ↔ 2-5上 ▾</button>
+        <button class="step-btn" id="nextP" aria-label="下一个组合">›</button>
+      </div>
+      <div class="act-row">
+        <button id="openProbes" class="primary">空间探针</button>
+        <button id="mobFilmBtn">菲林视图</button>
+        <button id="openDisplay">显示设置 ▾</button>
+      </div>
+    </div>
+
+    <!-- Desktop sidebar -->
+    <aside id="sidePanel">
+      <div class="sp-scroll">
+        <div class="sp-box" id="deskStampsSlot"></div>
+        <div class="sp-box" id="deskProbesSlot"></div>
+        <div class="sp-box" id="deskDisplaySlot"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- Mobile Sheets -->
+<div id="sheetBd"></div>
+<div class="sheet" id="shStamps">
+  <div class="grab"></div>
+  <div class="hd"><h2>密封窗印记组合（1-1 / 2-5）</h2><button class="x" data-close>×</button></div>
+  <div class="body" id="mobStampsSlot"></div>
+</div>
+<div class="sheet" id="shProbes">
+  <div class="grab"></div>
+  <div class="hd"><h2>关键位置落点探针（零剧透）</h2><button class="x" data-close>×</button></div>
+  <div class="body" id="mobProbesSlot"></div>
+</div>
+<div class="sheet" id="shDisplay">
+  <div class="grab"></div>
+  <div class="hd"><h2>显示与图层设置</h2><button class="x" data-close>×</button></div>
+  <div class="body" id="mobDisplaySlot"></div>
+</div>
+
+<!-- Shared control nodes -->
+<div style="display:none">
+  <div id="stampsNode">
+    <div class="sec-title"><span>双印记自由选择</span><span style="color:var(--muted);font-weight:400">墙面正上 / 正下</span></div>
+    <div class="stamp-grid">
+      <div class="stamp-card">
+        <div class="st-hd a"><span>锚定印记（过去）</span><span id="lblA">2-5 上</span></div>
+        <div class="st-opts" id="optsA">
+          <button data-s="11U">1-1 上</button>
+          <button data-s="11D">1-1 下</button>
+          <button data-s="25U">2-5 上</button>
+          <button data-s="25D">2-5 下</button>
+        </div>
+      </div>
+      <div class="stamp-card">
+        <div class="st-hd r"><span>回归印记（现在）</span><span id="lblR">2-5 上</span></div>
+        <div class="st-opts" id="optsR">
+          <button data-s="11U">1-1 上</button>
+          <button data-s="11D">1-1 下</button>
+          <button data-s="25U">2-5 上</button>
+          <button data-s="25D">2-5 下</button>
+        </div>
+      </div>
+    </div>
+    <div class="sec-title" style="margin-top:6px"><span>常用菲林重合预设</span><span style="color:var(--muted);font-weight:400">平滑 3D 变换</span></div>
+    <div class="preset-list" id="presetList"></div>
+  </div>
+
+  <div id="probesNode">
+    <div class="sec-title"><span>点选位置查两界对应</span><span style="color:var(--muted);font-weight:400">仅算几何落点</span></div>
+    <div class="probe-grid" id="probeGrid"></div>
+  </div>
+
+  <div id="displayNode">
+    <div class="sec-title"><span>图层显示</span></div>
+    <div class="toggles">
+      <button id="togReal" class="blue-on">现实世界</button>
+      <button id="togAnch" class="on">锚定世界</button>
+      <button id="togGrass" class="green-on">草地范围</button>
+      <button id="togDim" class="on">尺寸标尺</button>
+      <button id="togRooms" class="on">牢房网格</button>
+    </div>
+    <div class="slider-row">
+      <span>锚定世界透明度</span>
+      <input type="range" id="opacMob" min="20" max="100" value="82">
+      <b id="opacVal">82%</b>
+    </div>
+  </div>
+</div>
+
+<!-- Help Modal -->
+<div id="help">
+  <div class="help-box">
+    <h2>使用说明 · 第一案下 3D 空间构造</h2>
+    <p><span class="k">建筑几何（严格按玩家本尺寸）：</span>西侧为深 50 m、直径 30 m 的深井，井心矗立 9 层重刑犯高塔（层高 10 m，1F–5F 在井中，6F 与地面平齐且西侧有吊桥，塔顶天台 +40 m）。深井东沿向东依次为：5 m 无草井沿 → 15 m 杂草区 → 20 m×15 m 三层普通牢房（层高 5 m）→ 5 m 东侧草地 → 悬崖。</p>
+    <p><span class="k">两扇密封窗与旋转规律：</span>普通牢房仅 1-1（一层南墙中心）与 2-5（二层北墙中心）两扇密封窗内侧可烙印，且只能正上或正下。跨房间烙印时因两墙朝向相反（南/北），叠加时会发生 180° 水平旋转；印记上下反向时，两界还会发生上下翻转与重力反转。</p>
+    <p><span class="k">菲林侧视与正向切换：</span>点右上角「菲林侧视」可直接获得与实体透明菲林一致的南→北正剖面；点「锚定正向」可将整个画面倒转，以锚定世界的重力方向观察落点高度。</p>
+    <p><span class="k">空间探针：</span>点选任意已知地标，即可在 3D 中高亮该点，并实时读出它在现实与锚定世界各自所处的区域及距锚定地面的高度差。</p>
+    <div class="note">本工具严格遵循零剧透原则，仅提供官方已知地图的 3D 刚体几何叠加与坐标查询，不包含案件手法或答案。</div>
+    <button id="helpClose">知道了</button>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ==================== 1. Exact Physical Geometry (meters) ====================
+ * Origin (0,0,0) = East edge of Deep Well at ground level, N-S centered.
+ * +X = East, -X = West | +Y = North, -Y = South | +Z = Up, -Z = Down
+ *
+ * Deep Well: center (-15, 0), radius 15 (X in [-30, 0]), Z in [-50, 0]
+ * 9F Tower : center (-15, 0), radius 5  (X in [-20,-10]), Z in [-50, +40], FH=10
+ *            1F[-50,-40] 2F[-40,-30] 3F[-30,-20] 4F[-20,-10] 5F[-10,0]
+ *            6F[0,10] (Ground + West bridge [-30,-20]) 7F[10,20] 8F[20,30] 9F[30,40]
+ * Bare rim : X in [0, 5]
+ * West grass: X in [5, 20]
+ * Ordinary Prison: X in [20, 40], Y in [-7.5, 7.5], Z in [0, 15] (3 floors * 5m)
+ *   South row Y in [-7.5,-2.5]: f-1 [20,25], f-2 [25,35], f-3 [35,40]
+ *   Corridor  Y in [-2.5, 2.5]: [20,40]
+ *   North row Y in [ 2.5, 7.5]: f-4 [20,25], f-5 [25,30], f-6 [30,35], f-7 [35,40]
+ * East grass: X in [40, 45]
+ * Cliff     : X = 45, Z drops from 0 to -50
+ */
+
+var STAMPS = {
+  "11U": { id:"11U", label:"1-1 上", room:"1-1 密封窗", dir:"上", p:[22.5, -7.5, 2.5], n:[0,  1, 0], u:[0, 0,  1] },
+  "11D": { id:"11D", label:"1-1 下", room:"1-1 密封窗", dir:"下", p:[22.5, -7.5, 2.5], n:[0,  1, 0], u:[0, 0, -1] },
+  "25U": { id:"25U", label:"2-5 上", room:"2-5 密封窗", dir:"上", p:[27.5,  7.5, 7.5], n:[0, -1, 0], u:[0, 0,  1] },
+  "25D": { id:"25D", label:"2-5 下", room:"2-5 密封窗", dir:"下", p:[27.5,  7.5, 7.5], n:[0, -1, 0], u:[0, 0, -1] }
+};
+
+var PRESETS = [
+  { id:"id",  name:"基准 · 完全重合",      a:"25U", r:"25U", tag:"零错位" },
+  { id:"p1",  name:"组合 ① · 1-1上 → 2-5上", a:"11U", r:"25U", tag:"水平180° · 锚高5m" },
+  { id:"p2",  name:"组合 ② · 2-5上 → 1-1上", a:"25U", r:"11U", tag:"水平180° · 现高5m" },
+  { id:"p3",  name:"组合 ③ · 1-1上 → 2-5下", a:"11U", r:"25D", tag:"翻转 · 锚塔右错5m" },
+  { id:"p4",  name:"组合 ④ · 2-5上 → 1-1下", a:"25U", r:"11D", tag:"翻转 · 锚塔左错5m" },
+  { id:"p5",  name:"组合 ⑤ · 1-1上 → 1-1下", a:"11U", r:"11D", tag:"同窗翻转 · 锚高5m" },
+  { id:"p6",  name:"组合 ⑥ · 2-5上 → 2-5下", a:"25U", r:"25D", tag:"同窗翻转 · 锚高15m" }
+];
+
+var PROBES = [
+  { id:"well_e",  world:"real", name:"现实 · 深井东沿",   sub:"X=0, Z=0",         p:[0, 0, 0] },
+  { id:"well_in", world:"real", name:"现实 · 井东沿下 2m", sub:"X=-1, Z=-2",       p:[-1, 0, -2] },
+  { id:"r11",     world:"real", name:"现实 · 1-1 处刑室", sub:"X=22.5, Y=-5, Z=2",p:[22.5, -5, 2] },
+  { id:"r25",     world:"real", name:"现实 · 2-5 囚室",   sub:"X=27.5, Y=5, Z=7", p:[27.5, 5, 7] },
+  { id:"gate_w",  world:"real", name:"现实 · 牢房西大门", sub:"X=20, Y=0, Z=1.5", p:[20, 0, 1.5] },
+  { id:"gate_e",  world:"real", name:"现实 · 牢房东大门", sub:"X=40, Y=0, Z=1.5", p:[40, 0, 1.5] },
+  { id:"t_roof",  world:"anch", name:"锚定 · 高塔天台",   sub:"X=-15, Y=0, Z=40", p:[-15, 0, 40] },
+  { id:"t_rim",   world:"anch", name:"锚定 · 井边无草区", sub:"X=2.5, Y=0, Z=0",  p:[2.5, 0, 0] }
+];
+
+/* ==================== 2. Vector & Rigid-Body Math ==================== */
+function cross(a,b){ return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]; }
+function dot(a,b){ return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]; }
+function sub(a,b){ return [a[0]-b[0], a[1]-b[1], a[2]-b[2]]; }
+function add(a,b){ return [a[0]+b[0], a[1]+b[1], a[2]+b[2]]; }
+function mul(a,s){ return [a[0]*s, a[1]*s, a[2]*s]; }
+function norm(a){ var l=Math.hypot(a[0],a[1],a[2])||1; return [a[0]/l,a[1]/l,a[2]/l]; }
+
+// Frame columns [r, n, u] where r = n x u (right-handed SO(3))
+function stampFrame(st){
+  var r = cross(st.n, st.u);
+  return [
+    [r[0], st.n[0], st.u[0]],
+    [r[1], st.n[1], st.u[1]],
+    [r[2], st.n[2], st.u[2]]
+  ];
+}
+function matMul(A,B){
+  var C=[[0,0,0],[0,0,0],[0,0,0]];
+  for(var i=0;i<3;i++)for(var j=0;j<3;j++)
+    C[i][j]=A[i][0]*B[0][j]+A[i][1]*B[1][j]+A[i][2]*B[2][j];
+  return C;
+}
+function matT(A){
+  return [
+    [A[0][0],A[1][0],A[2][0]],
+    [A[0][1],A[1][1],A[2][1]],
+    [A[0][2],A[1][2],A[2][2]]
+  ];
+}
+function matVec(M,v){
+  return [
+    M[0][0]*v[0]+M[0][1]*v[1]+M[0][2]*v[2],
+    M[1][0]*v[0]+M[1][1]*v[1]+M[1][2]*v[2],
+    M[2][0]*v[0]+M[2][1]*v[1]+M[2][2]*v[2]
+  ];
+}
+
+// Rotation matrix <-> Quaternion for smooth SO(3) slerp
+function matToQuat(m){
+  var tr = m[0][0]+m[1][1]+m[2][2], q;
+  if(tr > 0){
+    var s = Math.sqrt(tr+1)*2;
+    q = [0.25*s, (m[2][1]-m[1][2])/s, (m[0][2]-m[2][0])/s, (m[1][0]-m[0][1])/s];
+  } else if(m[0][0]>m[1][1] && m[0][0]>m[2][2]){
+    var s = Math.sqrt(1+m[0][0]-m[1][1]-m[2][2])*2;
+    q = [(m[2][1]-m[1][2])/s, 0.25*s, (m[0][1]+m[1][0])/s, (m[0][2]+m[2][0])/s];
+  } else if(m[1][1]>m[2][2]){
+    var s = Math.sqrt(1+m[1][1]-m[0][0]-m[2][2])*2;
+    q = [(m[0][2]-m[2][0])/s, (m[0][1]+m[1][0])/s, 0.25*s, (m[1][2]+m[2][1])/s];
+  } else {
+    var s = Math.sqrt(1+m[2][2]-m[0][0]-m[1][1])*2;
+    q = [(m[1][0]-m[0][1])/s, (m[0][2]+m[2][0])/s, (m[1][2]+m[2][1])/s, 0.25*s];
+  }
+  var l = Math.hypot(q[0],q[1],q[2],q[3])||1;
+  return [q[0]/l,q[1]/l,q[2]/l,q[3]/l];
+}
+function quatToMat(q){
+  var w=q[0],x=q[1],y=q[2],z=q[3];
+  return [
+    [1-2*(y*y+z*z), 2*(x*y-z*w),   2*(x*z+y*w)],
+    [2*(x*y+z*w),   1-2*(x*x+z*z), 2*(y*z-x*w)],
+    [2*(x*z-y*w),   2*(y*z+x*w),   1-2*(x*x+y*y)]
+  ];
+}
+function slerp(qa,qb,t){
+  var d = qa[0]*qb[0]+qa[1]*qb[1]+qa[2]*qb[2]+qa[3]*qb[3];
+  var b = qb.slice();
+  if(d<0){ d=-d; b=[-b[0],-b[1],-b[2],-b[3]]; }
+  if(d>0.9995){
+    var r=[qa[0]+(b[0]-qa[0])*t,qa[1]+(b[1]-qa[1])*t,qa[2]+(b[2]-qa[2])*t,qa[3]+(b[3]-qa[3])*t];
+    var l=Math.hypot(r[0],r[1],r[2],r[3])||1;
+    return [r[0]/l,r[1]/l,r[2]/l,r[3]/l];
+  }
+  var th=Math.acos(Math.min(1,Math.max(-1,d))), sn=Math.sin(th);
+  var wa=Math.sin((1-t)*th)/sn, wb=Math.sin(t*th)/sn;
+  return [qa[0]*wa+b[0]*wb,qa[1]*wa+b[1]*wb,qa[2]*wa+b[2]*wb,qa[3]*wa+b[3]*wb];
+}
+
+// Exact transform mapping Anchor point pA -> Real point pR: pR = R*pA + T
+function computeTransform(aid, rid){
+  var sA = STAMPS[aid], sR = STAMPS[rid];
+  var FA = stampFrame(sA), FR = stampFrame(sR);
+  var R = matMul(FR, matT(FA));
+  var T = sub(sR.p, matVec(R, sA.p));
+  return { R:R, T:T, q:matToQuat(R), sA:sA, sR:sR };
+}
+function anchToReal(xf, pA){ return add(matVec(xf.R, pA), xf.T); }
+function realToAnch(xf, pR){ return matVec(matT(xf.R), sub(pR, xf.T)); }
+
+/* ==================== 3. Region Classifier (Zero-Spoiler Pure Geometry) ==================== */
+function classifyPoint(p){
+  var x=p[0], y=p[1], z=p[2];
+  var rWell = Math.hypot(x+15, y);
+  // Tower: center (-15,0), radius 5, z in [-50, 40]
+  if(rWell <= 5.05 && z >= -50.2 && z <= 40.5){
+    if(z >= 39.5) return "重刑犯高塔 · 塔顶天台 (Z≈+40m)";
+    var fl = Math.min(9, Math.max(1, Math.floor((z+50)/10)+1));
+    return "重刑犯高塔 · " + fl + "F 塔内" + (fl===6?"（地面层）":"");
+  }
+  // Well interior (outside tower)
+  if(rWell <= 15.05 && z >= -50.2 && z <= 0.4){
+    if(Math.abs(z) <= 0.6 && rWell >= 14.2) return "深井井沿（Z≈0m）";
+    var dBot = (z + 50).toFixed(1);
+    return "深井井筒内（距井底 " + dBot + "m）";
+  }
+  // Ordinary Prison: X in [20,40], Y in [-7.5,7.5], Z in [0,15]
+  if(x >= 19.9 && x <= 40.1 && y >= -7.6 && y <= 7.6 && z >= -0.2 && z <= 15.1){
+    var pf = Math.min(3, Math.max(1, Math.floor(Math.max(0,z-0.01)/5)+1));
+    var roomName = "走廊";
+    if(y < -2.5){
+      if(x < 25) roomName = pf + "-1" + (pf===1?" 处刑室":"");
+      else if(x < 35) roomName = pf + "-2";
+      else roomName = pf + "-3";
+    } else if(y > 2.5){
+      if(x < 25) roomName = pf + "-4";
+      else if(x < 30) roomName = pf + "-5";
+      else if(x < 35) roomName = pf + "-6";
+      else roomName = pf + "-7";
+    }
+    return "普通牢房 · " + pf + "F " + roomName;
+  }
+  // Cliff exterior
+  if(x > 45.05){
+    return z >= 0 ? "东侧悬崖外空中（X=" + x.toFixed(1) + "m）" : "东侧悬崖深渊中（Z=" + z.toFixed(1) + "m）";
+  }
+  // Above/on ground X in [0, 45]
+  if(x >= -0.1 && x <= 45.05){
+    var surf = (x <= 5.05 && Math.abs(y) <= 15) ? "井边无草区（0–5m）"
+      : (x <= 20) ? "西侧杂草区（5–20m）"
+      : (x <= 40) ? "普通牢房区外草地"
+      : "东侧草地（40–45m）";
+    if(Math.abs(z) <= 0.6) return "地面 · " + surf;
+    if(z > 0.6) return surf + "上方 " + z.toFixed(1) + "m 空中";
+    return "地下岩体中（Z=" + z.toFixed(1) + "m）";
+  }
+  if(z > 0.6) return "高塔/西侧地面上方 " + z.toFixed(1) + "m 空中";
+  if(Math.abs(z) <= 0.6) return "深井西侧外围地面";
+  return "地下岩体中（Z=" + z.toFixed(1) + "m）";
+}
+
+/* ==================== 4. App State & Camera ==================== */
+var st = {
+  aId:"11U", rId:"25U",
+  ref:"real", // "real" or "anch" upright reference
+  showReal:true, showAnch:true, showGrass:true, showDim:true, showRooms:true,
+  anchOpac:0.82,
+  probeId:null,
+  // Camera
+  yaw:-0.52, pitch:0.32, zoom:1.0, panX:0, panY:0,
+  tYaw:-0.52, tPitch:0.32, tZoom:1.0, tPanX:0, tPanY:0,
+  viewMode:"iso"
+};
+
+// Animated transform state
+var curXf = computeTransform(st.aId, st.rId);
+var anim = { active:false, t0:0, dur:480, q0:curXf.q, T0:curXf.T, q1:curXf.q, T1:curXf.T,
+             refFlip:0, tRefFlip:0 };
+
+function setStamps(aid, rid, animate){
+  st.aId = aid; st.rId = rid;
+  var next = computeTransform(aid, rid);
+  if(animate){
+    anim.active = true;
+    anim.t0 = performance.now();
+    anim.q0 = matToQuat(curXf.R);
+    anim.T0 = curXf.T.slice();
+    anim.q1 = next.q;
+    anim.T1 = next.T;
+  } else {
+    curXf = next;
+    anim.active = false;
+  }
+  syncUI();
+  reqDraw();
+}
+
+function setView(mode){
+  st.viewMode = mode;
+  st.tPanX = 0; st.tPanY = 0;
+  if(mode==="iso"){ st.tYaw=-0.48; st.tPitch=0.30; st.tZoom=1.0; }
+  else if(mode==="film"){ st.tYaw=0; st.tPitch=0; st.tZoom=1.08; }
+  else if(mode==="top"){ st.tYaw=0; st.tPitch=Math.PI/2-0.01; st.tZoom=1.05; }
+  else if(mode==="east"){ st.tYaw=-Math.PI/2; st.tPitch=0.06; st.tZoom=1.05; }
+  document.querySelectorAll("#viewPills button[data-v]").forEach(function(b){
+    b.classList.toggle("on", b.dataset.v===mode);
+  });
+  reqDraw();
+}
+
+/* ==================== 5. 3D Software Renderer (Zero External Dependencies) ==================== */
+var cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+var vw=300, vh=300, dpr=1;
+var CENTER = [12, 0, -4]; // World focus center (between tower -15 and prison 30)
+
+function resize(){
+  var r = document.getElementById("stage").getBoundingClientRect();
+  dpr = Math.min(window.devicePixelRatio||1, 2.5);
+  vw = Math.max(200, r.width); vh = Math.max(180, r.height);
+  cv.width = Math.round(vw*dpr); cv.height = Math.round(vh*dpr);
+  reqDraw();
+}
+
+// Project 3D point in display space (center-shifted) to 2D canvas + depth
+function makeProjector(){
+  var cy = Math.cos(st.yaw), sy = Math.sin(st.yaw);
+  var cp = Math.cos(st.pitch), sp = Math.sin(st.pitch);
+  var baseScale = Math.min(vw / 128, vh / 118) * st.zoom;
+  var cx = vw * 0.5 + st.panX;
+  var cy2 = vh * 0.52 + st.panY;
+  var persp = (st.viewMode==="film" || st.viewMode==="top") ? 0 : 0.0022;
+
+  // If ref === "anch", apply inverse of curXf so Anchor world is upright and Real world transforms!
+  var invR = matT(curXf.R);
+  var invT = mul(matVec(invR, curXf.T), -1);
+  var useAnchRef = (st.ref === "anch");
+
+  return function proj(p, isAnch){
+    var w;
+    if(!useAnchRef){
+      w = isAnch ? add(matVec(curXf.R, p), curXf.T) : p;
+    } else {
+      w = isAnch ? p : add(matVec(invR, p), invT);
+    }
+    var x = w[0] - CENTER[0];
+    var y = w[1] - CENTER[1];
+    var z = w[2] - CENTER[2];
+    // Rotate around Z by yaw (0 => looking from South -Y toward North +Y: +X is right, +Z is up!)
+    var x1 = x*cy - y*sy;
+    var y1 = x*sy + y*cy;
+    // Tilt by pitch around screen X
+    var z2 = z*cp - y1*sp;
+    var depth = z*sp + y1*cp; // larger depth = further away
+    var k = persp ? 1 / (1 + depth * persp) : 1;
+    var sc = baseScale * k;
+    return [cx + x1*sc, cy2 - z2*sc, depth, k];
+  };
+}
+
+// Painter's algorithm primitive collector
+var prims = [];
+function pushPoly(pts3, isAnch, fill, stroke, lw, depthBias){
+  var p2 = [], dSum = 0;
+  for(var i=0;i<pts3.length;i++){
+    var q = projFn(pts3[i], isAnch);
+    p2.push(q); dSum += q[2];
+  }
+  prims.push({ type:"poly", p:p2, fill:fill, stroke:stroke, lw:lw||1, d:dSum/pts3.length+(depthBias||0) });
+}
+function pushLine(a, b, isAnch, stroke, lw, dash, depthBias){
+  var p1 = projFn(a, isAnch), p2 = projFn(b, isAnch);
+  prims.push({ type:"line", p1:p1, p2:p2, stroke:stroke, lw:lw||1.2, dash:dash||null, d:(p1[2]+p2[2])*0.5+(depthBias||0) });
+}
+function pushText(pt, isAnch, text, color, size, align, depthBias){
+  var q = projFn(pt, isAnch);
+  prims.push({ type:"text", q:q, text:text, color:color, size:size||10, align:align||"center", d:q[2]+(depthBias||-2) });
+}
+function pushDot(pt, isAnch, r, fill, stroke, depthBias){
+  var q = projFn(pt, isAnch);
+  prims.push({ type:"dot", q:q, r:r, fill:fill, stroke:stroke, d:q[2]+(depthBias||-3) });
+}
+
+var projFn;
+
+function buildWorld(isAnch, alpha){
+  var colMain = isAnch ? "rgba(224,182,108," : "rgba(104,196,248,";
+  var colDim  = isAnch ? "rgba(210,156,74,"  : "rgba(72,154,210,";
+  var colFill = isAnch ? "rgba(224,182,108," : "rgba(92,182,240,";
+  var colText = isAnch ? "rgba(244,212,148,"+alpha+")" : "rgba(155,216,252,"+alpha+")";
+  var a = alpha;
+
+  // 1. Ground plane sections (Y in [-12, 12] for clean visual proportion, full 15m well radius)
+  var gy = 11.5;
+  // Bare well rim [0, 5]
+  pushPoly([[0,-gy,0],[5,-gy,0],[5,gy,0],[0,gy,0]], isAnch,
+    colFill+(0.11*a)+")", colMain+(0.55*a)+")", 1.1, 2);
+  // West grass [5, 20]
+  pushPoly([[5,-gy,0],[20,-gy,0],[20,gy,0],[5,gy,0]], isAnch,
+    st.showGrass ? "rgba(82,209,140,"+(0.11*a)+")" : colFill+(0.05*a)+")",
+    colMain+(0.38*a)+")", 1, 2);
+  // Prison ground pad [20, 40]
+  pushPoly([[20,-gy,0],[40,-gy,0],[40,gy,0],[20,gy,0]], isAnch,
+    colFill+(0.06*a)+")", colMain+(0.30*a)+")", 0.9, 2.2);
+  // East grass [40, 45]
+  pushPoly([[40,-gy,0],[45,-gy,0],[45,gy,0],[40,gy,0]], isAnch,
+    st.showGrass ? "rgba(82,209,140,"+(0.11*a)+")" : colFill+(0.05*a)+")",
+    colMain+(0.42*a)+")", 1, 2);
+
+  // Grass hatch strokes (matching the film!)
+  if(st.showGrass){
+    var gCol = isAnch ? "rgba(218,162,76,"+(0.55*a)+")" : "rgba(82,209,140,"+(0.58*a)+")";
+    for(var gx=6; gx<=44; gx+=2.5){
+      if(gx>20 && gx<40) continue;
+      pushLine([gx,-gy,0],[gx-1.2,-gy,-2.6], isAnch, gCol, 1.0, null, -0.5);
+      pushLine([gx, gy,0],[gx-1.2, gy,-2.6], isAnch, gCol, 0.7, null, 0.5);
+    }
+  }
+
+  // East Cliff jagged edge at X=45, Z: 0 -> -48
+  var cliffPts = [[45,-gy,0],[45,-gy,-10],[45.8,-gy,-20],[44.6,-gy,-30],[45.5,-gy,-40],[45,-gy,-48]];
+  for(var i=0;i<cliffPts.length-1;i++){
+    pushLine(cliffPts[i], cliffPts[i+1], isAnch, colMain+(0.75*a)+")", 1.7, null, 0);
+    pushLine([cliffPts[i][0],gy,cliffPts[i][2]],[cliffPts[i+1][0],gy,cliffPts[i+1][2]], isAnch, colMain+(0.35*a)+")", 1.0, null, 1);
+  }
+  pushPoly([[45,-gy,0],[45,gy,0],[45,gy,-48],[45,-gy,-48]], isAnch, colFill+(0.04*a)+")", null, 0, 4);
+
+  // 2. Deep Well (center -15, 0, radius 15, Z: 0 -> -50)
+  var N = 20;
+  var rimTop=[], rimBot=[];
+  for(var i=0;i<N;i++){
+    var ang = (i/N)*Math.PI*2;
+    var wx = -15 + 15*Math.cos(ang), wy = 15*Math.sin(ang);
+    rimTop.push([wx,wy,0]); rimBot.push([wx,wy,-50]);
+  }
+  for(var i=0;i<N;i++){
+    var j=(i+1)%N;
+    pushLine(rimTop[i], rimTop[j], isAnch, colMain+(0.68*a)+")", 1.5, null, 0);
+    pushLine(rimBot[i], rimBot[j], isAnch, colMain+(0.52*a)+")", 1.2, null, 1);
+  }
+  // Vertical well ribs (E, W, N, S)
+  [[0,0],[-30,0],[-15,15],[-15,-15]].forEach(function(pt,idx){
+    pushLine([pt[0],pt[1],0],[pt[0],pt[1],-50], isAnch, colMain+((idx<2?0.72:0.30)*a)+")", idx<2?1.5:0.9, null, 0);
+  });
+  // East well rope ladder
+  pushLine([-0.3,-0.6,0],[-0.3,-0.6,-50], isAnch, colDim+(0.55*a)+")", 1.0, [3,4], -0.4);
+  pushLine([-0.3, 0.6,0],[-0.3, 0.6,-50], isAnch, colDim+(0.55*a)+")", 1.0, [3,4], -0.4);
+  // West suspension bridge at 6F (Z=0, X in [-30,-20])
+  pushPoly([[-30,-1.8,0],[-20,-1.8,0],[-20,1.8,0],[-30,1.8,0]], isAnch,
+    "rgba(82,209,140,"+(0.22*a)+")", "rgba(82,209,140,"+(0.75*a)+")", 1.3, -0.5);
+
+  // 3. 9-Story Tower (center -15, 0, radius 5, Z in [-50, 40])
+  var NT = 14;
+  for(var f=0; f<=9; f++){
+    var zf = -50 + f*10;
+    var ring = [];
+    for(var i=0;i<NT;i++){
+      var ang = (i/NT)*Math.PI*2;
+      ring.push([-15+5*Math.cos(ang), 5*Math.sin(ang), zf]);
+    }
+    var is6F = (f===5); // floor of 6F = Z=0
+    var isRoof = (f===9);
+    var fFill = is6F ? "rgba(82,209,140,"+(0.18*a)+")"
+              : isRoof ? (isAnch ? "rgba(224,182,108,"+(0.22*a)+")" : "rgba(104,196,248,"+(0.20*a)+")")
+              : colFill+(0.055*a)+")";
+    var fStroke = is6F ? "rgba(82,209,140,"+(0.88*a)+")"
+                : isRoof ? colMain+(0.95*a)+")"
+                : colMain+(0.58*a)+")";
+    pushPoly(ring, isAnch, fFill, fStroke, (is6F||isRoof)?1.8:1.15, 0);
+  }
+  // Tower vertical columns
+  [0, Math.PI/2, Math.PI, 3*Math.PI/2].forEach(function(ang, idx){
+    var tx = -15 + 5*Math.cos(ang), ty = 5*Math.sin(ang);
+    pushLine([tx,ty,-50],[tx,ty,40], isAnch, colMain+((idx%2===0?0.85:0.42)*a)+")", idx%2===0?1.7:1.0, null, -0.2);
+  });
+  // Rooftop jagged parapet hint (matching film)
+  pushLine([-20,0,40],[-18,0,42.2], isAnch, colMain+(0.85*a)+")", 1.4, null, -0.5);
+  pushLine([-18,0,42.2],[-16,0,40.4], isAnch, colMain+(0.85*a)+")", 1.4, null, -0.5);
+  pushLine([-16,0,40.4],[-14,0,42.2], isAnch, colMain+(0.85*a)+")", 1.4, null, -0.5);
+  pushLine([-14,0,42.2],[-12,0,40.4], isAnch, colMain+(0.85*a)+")", 1.4, null, -0.5);
+  pushLine([-12,0,40.4],[-10,0,40], isAnch, colMain+(0.85*a)+")", 1.4, null, -0.5);
+
+  // Tower floor labels
+  pushText([-15, 0, -45], isAnch, "1F", colText, 9.5, "center", -1);
+  pushText([-15, 0, -35], isAnch, "2F", colText, 9.5, "center", -1);
+  pushText([-15, 0,   5], isAnch, "6F 地面", "rgba(116,232,168,"+a+")", 9.5, "center", -1);
+  pushText([-15, 0,  35], isAnch, "9F", colText, 9.5, "center", -1);
+  pushText([-15, 0, isAnch ? 47.0 : 43.2], isAnch, (isAnch?"锚定":"现实")+"天台", colText, 10, "center", -1.5);
+
+  // 4. 3-Story Ordinary Prison (X:[20,40], Y:[-7.5,7.5], Z:[0,15])
+  for(var f=0; f<=3; f++){
+    var zp = f*5;
+    pushPoly([[20,-7.5,zp],[40,-7.5,zp],[40,7.5,zp],[20,7.5,zp]], isAnch,
+      colFill+((f===0?0.12:0.06)*a)+")", colMain+(0.82*a)+")", 1.4, 0);
+    if(st.showRooms && f<3){
+      // Corridor lines Y=-2.5, Y=+2.5
+      pushLine([20,-2.5,zp],[40,-2.5,zp], isAnch, colDim+(0.42*a)+")", 0.9, null, 0.2);
+      pushLine([20, 2.5,zp],[40, 2.5,zp], isAnch, colDim+(0.42*a)+")", 0.9, null, 0.2);
+      // North partitions X=25,30,35
+      [25,30,35].forEach(function(px){
+        pushLine([px, 2.5,zp],[px, 7.5,zp], isAnch, colDim+(0.42*a)+")", 0.9, null, 0.2);
+        pushLine([px, 7.5,zp],[px, 7.5,zp+5], isAnch, colDim+(0.45*a)+")", 0.9, null, 0.2);
+      });
+      // South partitions X=25,35 (1-2 is 10m wide!)
+      [25,35].forEach(function(px){
+        pushLine([px,-7.5,zp],[px,-2.5,zp], isAnch, colDim+(0.42*a)+")", 0.9, null, 0.2);
+        pushLine([px,-7.5,zp],[px,-7.5,zp+5], isAnch, colDim+(0.55*a)+")", 1.0, null, 0.2);
+      });
+      // Dashed center hint X=30 on front face (matching film)
+      pushLine([30,-7.5,zp],[30,-7.5,zp+5], isAnch, colDim+(0.32*a)+")", 0.85, [3,3], 0.3);
+    }
+  }
+  // Outer vertical corners of Ordinary Prison
+  [[20,-7.5],[40,-7.5],[40,7.5],[20,7.5]].forEach(function(c){
+    pushLine([c[0],c[1],0],[c[0],c[1],15], isAnch, colMain+(0.88*a)+")", 1.6, null, -0.2);
+  });
+  // West & East 1F corridor gates (spray zones)
+  pushPoly([[20,-2.2,0],[20,2.2,0],[20,2.2,3.4],[20,-2.2,3.4]], isAnch,
+    "rgba(217,107,102,"+(0.22*a)+")", "rgba(217,107,102,"+(0.75*a)+")", 1.2, -0.3);
+  pushPoly([[40,-2.2,0],[40,2.2,0],[40,2.2,3.4],[40,-2.2,3.4]], isAnch,
+    "rgba(82,209,140,"+(0.18*a)+")", "rgba(82,209,140,"+(0.68*a)+")", 1.2, -0.3);
+
+  // Highlight the two sealed windows 1-1 & 2-5
+  var activeSid = isAnch ? st.aId : st.rId;
+  ["11","25"].forEach(function(key){
+    var is11 = (key==="11");
+    var cx = is11 ? 22.5 : 27.5;
+    var cy = is11 ? -7.5 :  7.5;
+    var cz = is11 ?  2.5 :  7.5;
+    var isAct = activeSid.slice(0,2) === key;
+    var isUp  = activeSid.slice(2) === "U";
+    var wFill = isAct ? "rgba(217,107,102,"+(0.42*a)+")" : colFill+(0.18*a)+")";
+    var wStr  = isAct ? "rgba(255,146,138,"+(0.98*a)+")" : colMain+(0.65*a)+")";
+    pushPoly([[cx-1.3,cy,cz-1.1],[cx+1.3,cy,cz-1.1],[cx+1.3,cy,cz+1.1],[cx-1.3,cy,cz+1.1]],
+      isAnch, wFill, wStr, isAct?2.0:1.1, -1.2);
+    if(isAct){
+      // Draw orientation arrow on window!
+      var dz = isUp ? 1.8 : -1.8;
+      pushLine([cx,cy,cz-dz*0.45],[cx,cy,cz+dz*0.55], isAnch, "#fff", 2.1, null, -2.5);
+      pushDot([cx,cy,cz+dz*0.55], isAnch, 3.2, "#ff8b82", "#fff", -2.8);
+      pushText([cx,cy,cz+(isUp?3.0:-3.2)], isAnch, (isAnch?"锚 ":"回 ")+(is11?"1-1":"2-5")+(isUp?"↑":"↓"),
+        isAnch?"#ffd994":"#8cd9ff", 10, "center", -3);
+    } else {
+      pushText([cx,cy,cz], isAnch, is11?"1-1":"2-5", colText, 8.5, "center", -1.5);
+    }
+  });
+
+  // 5. Dimension labels (matching film numbers 10/10/10, 5/15/20/5, 5/5/5)
+  if(st.showDim && (!isAnch || st.ref==="anch")){
+    var dCol = isAnch ? "rgba(224,182,108,0.75)" : "rgba(148,186,216,0.78)";
+    pushText([-25, -gy, 2.2], isAnch, "10", dCol, 9.5);
+    pushText([-15, -gy, 2.2], isAnch, "10", dCol, 9.5);
+    pushText([ -5, -gy, 2.2], isAnch, "10", dCol, 9.5);
+    pushText([2.5, -gy, -4.5], isAnch, "5", dCol, 9.5);
+    pushText([12.5,-gy, -4.5], isAnch, "15", dCol, 9.5);
+    pushText([30,  -gy, -4.5], isAnch, "20", dCol, 9.5);
+    pushText([42.5,-gy, -4.5], isAnch, "5", dCol, 9.5);
+    pushText([42.4,-7.5, 2.5], isAnch, "5", dCol, 9);
+    pushText([42.4,-7.5, 7.5], isAnch, "5", dCol, 9);
+    pushText([42.4,-7.5,12.5], isAnch, "5", dCol, 9);
+    pushText([2.5, -gy, -8.5], isAnch, "无草井沿", "rgba(155,216,252,0.65)", 9);
+    pushText([47.5,-gy, -18], isAnch, "悬崖", "rgba(217,107,102,0.75)", 9.5);
+  }
+}
+
+function draw(){
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,vw,vh);
+
+  // Smooth camera & transform interpolation
+  var needMore = false;
+  var ease = 0.22;
+  if(Math.abs(st.tYaw-st.yaw)>0.001){ st.yaw+=(st.tYaw-st.yaw)*ease; needMore=true; } else st.yaw=st.tYaw;
+  if(Math.abs(st.tPitch-st.pitch)>0.001){ st.pitch+=(st.tPitch-st.pitch)*ease; needMore=true; } else st.pitch=st.tPitch;
+  if(Math.abs(st.tZoom-st.zoom)>0.001){ st.zoom+=(st.tZoom-st.zoom)*ease; needMore=true; } else st.zoom=st.tZoom;
+  if(Math.abs(st.tPanX-st.panX)>0.3){ st.panX+=(st.tPanX-st.panX)*ease; needMore=true; } else st.panX=st.tPanX;
+  if(Math.abs(st.tPanY-st.panY)>0.3){ st.panY+=(st.tPanY-st.panY)*ease; needMore=true; } else st.panY=st.tPanY;
+
+  if(anim.active){
+    var u = Math.min(1, (performance.now()-anim.t0)/anim.dur);
+    var e = 1 - Math.pow(1-u, 3);
+    var q = slerp(anim.q0, anim.q1, e);
+    curXf = {
+      R: quatToMat(q),
+      T: [anim.T0[0]+(anim.T1[0]-anim.T0[0])*e, anim.T0[1]+(anim.T1[1]-anim.T0[1])*e, anim.T0[2]+(anim.T1[2]-anim.T0[2])*e],
+      q: q, sA: STAMPS[st.aId], sR: STAMPS[st.rId]
+    };
+    if(u < 1) needMore = true;
+    else anim.active = false;
+  }
+
+  projFn = makeProjector();
+  prims = [];
+
+  if(st.showReal) buildWorld(false, 0.94);
+  if(st.showAnch) buildWorld(true, st.anchOpac);
+
+  // Active probe marker & gravity drop guide line
+  if(st.probeId){
+    var pr = PROBES.find(function(x){return x.id===st.probeId;});
+    if(pr){
+      var pReal = pr.world==="real" ? pr.p : anchToReal(curXf, pr.p);
+      var pAnch = pr.world==="real" ? realToAnch(curXf, pr.p) : pr.p;
+      // Draw probe point
+      pushDot(pReal, false, 6.2, "#52d18c", "#ffffff", -8);
+      pushText([pReal[0], pReal[1], pReal[2]+4.5], false, "探针", "#86f5b4", 10.5, "center", -9);
+      // Draw Anchor gravity drop projection toward Anchor Z=0 if above Anchor ground
+      if(pAnch[2] > 0.2 && pAnch[0] >= -30 && pAnch[0] <= 45){
+        var pLandA = [pAnch[0], pAnch[1], 0];
+        pushLine(pAnch, pLandA, true, "#52d18c", 1.8, [4,3], -7);
+        pushDot(pLandA, true, 4.2, "#e0b66c", "#fff", -7.5);
+      }
+    }
+  }
+
+  // Sort back-to-front (larger depth drawn first)
+  prims.sort(function(a,b){ return b.d - a.d; });
+
+  for(var i=0;i<prims.length;i++){
+    var pr = prims[i];
+    if(pr.type==="poly"){
+      ctx.beginPath();
+      for(var k=0;k<pr.p.length;k++){
+        if(k===0) ctx.moveTo(pr.p[k][0], pr.p[k][1]);
+        else ctx.lineTo(pr.p[k][0], pr.p[k][1]);
+      }
+      ctx.closePath();
+      if(pr.fill){ ctx.fillStyle = pr.fill; ctx.fill(); }
+      if(pr.stroke){ ctx.strokeStyle = pr.stroke; ctx.lineWidth = pr.lw; ctx.stroke(); }
+    } else if(pr.type==="line"){
+      ctx.save();
+      ctx.beginPath();
+      if(pr.dash) ctx.setLineDash(pr.dash);
+      ctx.moveTo(pr.p1[0], pr.p1[1]);
+      ctx.lineTo(pr.p2[0], pr.p2[1]);
+      ctx.strokeStyle = pr.stroke;
+      ctx.lineWidth = pr.lw;
+      ctx.stroke();
+      ctx.restore();
+    } else if(pr.type==="dot"){
+      ctx.beginPath();
+      ctx.arc(pr.q[0], pr.q[1], pr.r, 0, Math.PI*2);
+      ctx.fillStyle = pr.fill; ctx.fill();
+      if(pr.stroke){ ctx.strokeStyle = pr.stroke; ctx.lineWidth = 1.6; ctx.stroke(); }
+    } else if(pr.type==="text"){
+      ctx.font = "600 " + pr.size + "px " + getComputedStyle(document.body).fontFamily;
+      ctx.fillStyle = pr.color;
+      ctx.textAlign = pr.align;
+      ctx.textBaseline = "middle";
+      ctx.fillText(pr.text, pr.q[0], pr.q[1]);
+    }
+  }
+
+  // Draw gravity arrow indicators on canvas corner
+  drawGravityCompass();
+
+  if(needMore) rafId = requestAnimationFrame(draw);
+  else rafId = null;
+}
+
+function drawGravityCompass(){
+  var gAnchInReal = matVec(curXf.R, [0,0,-1]);
+  var inverted = gAnchInReal[2] > 0.5;
+  var x0 = vw - 14, y0 = vh - 16;
+  ctx.save();
+  ctx.font = "600 10.5px sans-serif";
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = inverted ? "rgba(217,107,102,0.9)" : "rgba(145,160,181,0.75)";
+  var txt = inverted ? "锚定重力：与现实相反 (↑↓ 倒置)" : "锚定重力：与现实同向 (↓)";
+  if(st.viewMode !== "top") ctx.fillText(txt, x0, y0);
+  ctx.restore();
+}
+
+var rafId = null;
+function reqDraw(){ if(!rafId) rafId = requestAnimationFrame(draw); }
+
+/* ==================== 6. UI Sync & Probe Readout ==================== */
+function syncUI(){
+  var sA = STAMPS[st.aId], sR = STAMPS[st.rId];
+  var xf = computeTransform(st.aId, st.rId);
+
+  document.getElementById("lblA").textContent = sA.label;
+  document.getElementById("lblR").textContent = sR.label;
+  document.querySelectorAll("#optsA button").forEach(function(b){ b.classList.toggle("on-a", b.dataset.s===st.aId); });
+  document.querySelectorAll("#optsR button").forEach(function(b){ b.classList.toggle("on-r", b.dataset.s===st.rId); });
+
+  var matchedPreset = null;
+  document.querySelectorAll("#presetList .p-btn").forEach(function(b){
+    var m = (b.dataset.a===st.aId && b.dataset.r===st.rId);
+    b.classList.toggle("on", m);
+    if(m) matchedPreset = b.dataset.name;
+  });
+
+  document.getElementById("openStamps").textContent = (matchedPreset || ("锚 " + sA.label + " ↔ 回 " + sR.label)) + " ▾";
+
+  // Pure geometry summary in #infoBar
+  var gUp = xf.R[2][2] < 0;
+  var xFlip = xf.R[0][0] < 0;
+  var anchGroundZ = anchToReal(xf, [0,0,0])[2];
+  var anchTowerC = anchToReal(xf, [-15,0,0]);
+  var anchRoofZ = anchToReal(xf, [-15,0,40])[2];
+  var modeTxt = (!gUp && !xFlip) ? "完全重合（无旋转无翻转）"
+    : (!gUp && xFlip) ? "水平 180° 旋转（两塔左右对置）"
+    : (gUp && !xFlip) ? "跨窗上下翻转（X 同向 · 塔体叠合）"
+    : "同窗上下翻转（X 反向 · 两塔左右对置）";
+
+  document.getElementById("infoBar").innerHTML =
+    '<div><span class="tag-g">锚 ' + sA.label + '</span> ↔ <span class="tag-b">回 ' + sR.label + '</span> · <b>' + modeTxt + '</b></div>' +
+    '<div>锚定地面在现实 <b>Z=' + (anchGroundZ>=0?'+':'') + anchGroundZ.toFixed(0) + 'm</b> · 锚定塔顶在现实 <b>Z=' + (anchRoofZ>=0?'+':'') + anchRoofZ.toFixed(0) + 'm</b> · 锚定塔心 <b>X=' + anchTowerC[0].toFixed(0) + 'm</b></div>';
+
+  // Probe readout
+  var pc = document.getElementById("probeCard");
+  document.querySelectorAll("#probeGrid .pr-btn").forEach(function(b){
+    b.classList.toggle("on", b.dataset.id===st.probeId);
+  });
+  if(st.probeId){
+    var pr = PROBES.find(function(x){return x.id===st.probeId;});
+    if(pr){
+      var pReal = pr.world==="real" ? pr.p : anchToReal(xf, pr.p);
+      var pAnch = pr.world==="real" ? realToAnch(xf, pr.p) : pr.p;
+      document.getElementById("pcTitle").textContent = "探针：" + pr.name;
+      document.getElementById("pcReal").textContent = "现实坐标 (" + pReal[0].toFixed(1) + ", " + pReal[1].toFixed(1) + ", " + pReal[2].toFixed(1) + ") → " + classifyPoint(pReal);
+      document.getElementById("pcAnch").textContent = "锚定坐标 (" + pAnch[0].toFixed(1) + ", " + pAnch[1].toFixed(1) + ", " + pAnch[2].toFixed(1) + ") → " + classifyPoint(pAnch);
+      var dzA = pAnch[2];
+      var meta = "距锚定地面 Z=0 高度差：" + (dzA>=0 ? "上方 " + dzA.toFixed(1) + "m" : "下方 " + Math.abs(dzA).toFixed(1) + "m");
+      if(pAnch[0] >= 0 && pAnch[0] <= 5 && dzA > 0) meta += "（正下方为锚定无草井沿 0–5m）";
+      document.getElementById("pcMeta").textContent = meta;
+      pc.classList.add("show");
+    }
+  } else {
+    pc.classList.remove("show");
+  }
+}
+
+/* ==================== 7. Build Dynamic Controls & Responsive Mounting ==================== */
+function initControls(){
+  var pl = document.getElementById("presetList");
+  PRESETS.forEach(function(p){
+    var b = document.createElement("button");
+    b.className = "p-btn";
+    b.dataset.a = p.a; b.dataset.r = p.r; b.dataset.name = p.name;
+    b.innerHTML = '<span class="pl">' + p.name + '</span><span class="pr">' + p.tag + '</span>';
+    b.addEventListener("click", function(){ setStamps(p.a, p.r, true); closeSheets(); });
+    pl.appendChild(b);
+  });
+
+  var pg = document.getElementById("probeGrid");
+  PROBES.forEach(function(pr){
+    var b = document.createElement("button");
+    b.className = "pr-btn"; b.dataset.id = pr.id;
+    b.innerHTML = pr.name + '<small>' + pr.sub + '</small>';
+    b.addEventListener("click", function(){
+      st.probeId = (st.probeId === pr.id) ? null : pr.id;
+      syncUI(); reqDraw(); closeSheets();
+    });
+    pg.appendChild(b);
+  });
+
+  document.getElementById("optsA").addEventListener("click", function(e){
+    var b = e.target.closest("button[data-s]"); if(!b) return;
+    setStamps(b.dataset.s, st.rId, true);
+  });
+  document.getElementById("optsR").addEventListener("click", function(e){
+    var b = e.target.closest("button[data-s]"); if(!b) return;
+    setStamps(st.aId, b.dataset.s, true);
+  });
+
+  document.getElementById("viewPills").addEventListener("click", function(e){
+    var b = e.target.closest("button[data-v]");
+    if(b){ setView(b.dataset.v); return; }
+    if(e.target.id==="resetBtn") setView(st.viewMode);
+  });
+  document.getElementById("framePills").addEventListener("click", function(e){
+    var b = e.target.closest("button[data-ref]"); if(!b) return;
+    st.ref = b.dataset.ref;
+    document.querySelectorAll("#framePills button").forEach(function(x){
+      x.classList.toggle("on-r", x.dataset.ref==="real" && st.ref==="real");
+      x.classList.toggle("on", x.dataset.ref==="anch" && st.ref==="anch");
+    });
+    reqDraw();
+  });
+
+  // Layer toggles
+  function bindTog(id, key, cls){
+    var el = document.getElementById(id);
+    el.addEventListener("click", function(){
+      st[key] = !st[key];
+      el.classList.toggle(cls, st[key]);
+      reqDraw();
+    });
+  }
+  bindTog("togReal", "showReal", "blue-on");
+  bindTog("togAnch", "showAnch", "on");
+  bindTog("togGrass","showGrass","green-on");
+  bindTog("togDim",  "showDim",  "on");
+  bindTog("togRooms","showRooms","on");
+
+  function setOpac(val){
+    st.anchOpac = val / 100;
+    document.getElementById("opacDesk").value = val;
+    document.getElementById("opacMob").value = val;
+    document.getElementById("opacVal").textContent = val + "%";
+    reqDraw();
+  }
+  document.getElementById("opacDesk").addEventListener("input", function(){ setOpac(+this.value); });
+  document.getElementById("opacMob").addEventListener("input", function(){ setOpac(+this.value); });
+
+  document.getElementById("pcClear").addEventListener("click", function(){ st.probeId=null; syncUI(); reqDraw(); });
+
+  // Mobile prev/next preset
+  function stepPreset(dir){
+    var idx = PRESETS.findIndex(function(p){ return p.a===st.aId && p.r===st.rId; });
+    if(idx<0) idx=0;
+    else idx = (idx + dir + PRESETS.length) % PRESETS.length;
+    setStamps(PRESETS[idx].a, PRESETS[idx].r, true);
+  }
+  document.getElementById("prevP").addEventListener("click", function(){ stepPreset(-1); });
+  document.getElementById("nextP").addEventListener("click", function(){ stepPreset(1); });
+  document.getElementById("mobFilmBtn").addEventListener("click", function(){
+    setView(st.viewMode==="film" ? "iso" : "film");
+    this.textContent = st.viewMode==="film" ? "切回 3D" : "菲林视图";
+  });
+
+  // Mobile sheets
+  var bd = document.getElementById("sheetBd");
+  function openSheet(id){
+    closeSheets();
+    bd.classList.add("show");
+    document.getElementById(id).classList.add("show");
+  }
+  window.closeSheets = function(){
+    bd.classList.remove("show");
+    document.querySelectorAll(".sheet").forEach(function(s){ s.classList.remove("show"); });
+  };
+  bd.addEventListener("click", closeSheets);
+  document.querySelectorAll(".sheet [data-close]").forEach(function(b){ b.addEventListener("click", closeSheets); });
+  document.getElementById("openStamps").addEventListener("click", function(){ openSheet("shStamps"); });
+  document.getElementById("openProbes").addEventListener("click", function(){ openSheet("shProbes"); });
+  document.getElementById("openDisplay").addEventListener("click", function(){ openSheet("shDisplay"); });
+
+  // Help modal
+  var help = document.getElementById("help");
+  document.getElementById("helpBtn").addEventListener("click", function(){ help.classList.add("show"); });
+  document.getElementById("helpClose").addEventListener("click", function(){ help.classList.remove("show"); });
+  help.addEventListener("click", function(e){ if(e.target===help) help.classList.remove("show"); });
+
+  mountResponsive();
+}
+
+function mountResponsive(){
+  var desk = window.innerWidth >= 960;
+  var sNode = document.getElementById("stampsNode");
+  var pNode = document.getElementById("probesNode");
+  var dNode = document.getElementById("displayNode");
+  document.getElementById(desk ? "deskStampsSlot" : "mobStampsSlot").appendChild(sNode);
+  document.getElementById(desk ? "deskProbesSlot" : "mobProbesSlot").appendChild(pNode);
+  document.getElementById(desk ? "deskDisplaySlot" : "mobDisplaySlot").appendChild(dNode);
+}
+
+/* ==================== 8. Touch & Pointer Gestures ==================== */
+var ptrs = new Map(), lastTap = 0, pinchDist = 0, pinchMid = null;
+cv.addEventListener("pointerdown", function(e){
+  cv.setPointerCapture(e.pointerId);
+  ptrs.set(e.pointerId, { x:e.clientX, y:e.clientY, btn:e.button, shift:e.shiftKey });
+  if(ptrs.size===2){
+    var arr = Array.from(ptrs.values());
+    pinchDist = Math.hypot(arr[0].x-arr[1].x, arr[0].y-arr[1].y);
+    pinchMid = [(arr[0].x+arr[1].x)/2, (arr[0].y+arr[1].y)/2];
+  }
+  // Double-tap reset
+  if(ptrs.size===1){
+    var now = performance.now();
+    if(now - lastTap < 280){ setView(st.viewMode); lastTap = 0; }
+    else lastTap = now;
+  }
+});
+cv.addEventListener("pointermove", function(e){
+  if(!ptrs.has(e.pointerId)) return;
+  var prev = ptrs.get(e.pointerId);
+  var dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+  ptrs.set(e.pointerId, { x:e.clientX, y:e.clientY, btn:prev.btn, shift:e.shiftKey });
+
+  if(ptrs.size===1){
+    if(prev.btn===2 || prev.shift || st.viewMode==="film"){
+      st.tPanX += dx; st.tPanY += dy;
+    } else {
+      st.tYaw -= dx * 0.0085;
+      st.tPitch = Math.max(-Math.PI/2+0.02, Math.min(Math.PI/2-0.02, st.tPitch + dy * 0.0075));
+      if(st.viewMode!=="iso"){
+        st.viewMode = "iso";
+        document.querySelectorAll("#viewPills button[data-v]").forEach(function(b){ b.classList.toggle("on", b.dataset.v==="iso"); });
+      }
+    }
+    reqDraw();
+  } else if(ptrs.size===2){
+    var arr = Array.from(ptrs.values());
+    var nd = Math.hypot(arr[0].x-arr[1].x, arr[0].y-arr[1].y);
+    var nm = [(arr[0].x+arr[1].x)/2, (arr[0].y+arr[1].y)/2];
+    if(pinchDist>10){
+      st.tZoom = Math.max(0.45, Math.min(3.2, st.tZoom * (nd / pinchDist)));
+    }
+    if(pinchMid){
+      st.tPanX += nm[0]-pinchMid[0];
+      st.tPanY += nm[1]-pinchMid[1];
+    }
+    pinchDist = nd; pinchMid = nm;
+    reqDraw();
+  }
+});
+function endPtr(e){ ptrs.delete(e.pointerId); if(ptrs.size<2){ pinchDist=0; pinchMid=null; } }
+cv.addEventListener("pointerup", endPtr);
+cv.addEventListener("pointercancel", endPtr);
+cv.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+cv.addEventListener("wheel", function(e){
+  e.preventDefault();
+  var factor = e.deltaY > 0 ? 0.91 : 1.10;
+  st.tZoom = Math.max(0.45, Math.min(3.2, st.tZoom * factor));
+  reqDraw();
+}, { passive:false });
+
+window.addEventListener("resize", function(){ resize(); mountResponsive(); });
+
+initControls();
+syncUI();
+resize();
+})();
+</script>
+</body>
+</html>

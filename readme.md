@@ -14,7 +14,9 @@
 | :---: | :--- | :--- | :--- | :--- |
 | **01** | **阿方索印章 · 残卷** | 开本前 / 设定讲解 | 暗黑克系残卷界面，6 篇 3D 交互演示世界重合与门体移位规律 | [点击进入 →](https://zy199604.github.io/expedition-team/shedingjiangjie.html) |
 | **02** | **第一案上 · 九层高塔 3D** | 案件一（上）盘本 | 9 层圆塔 3D 透视 + 重叠平面探针，自由拖动双印记观察落点 | [点击进入 →](https://zy199604.github.io/expedition-team/shijie.html) |
-| **03** | **第三案 · 16 种世界重合（玩家版）** | 案件三盘本 | 3 层研究所 16 种门态一键平滑旋转、1F–3F 独立筛选与房号对应 | [点击进入 →](https://zy199604.github.io/expedition-team/chonghe.html) |
+| **03** | **第一案下 · 深井与牢房 3D** | 案件一（下）盘本 | 50 m 深井高塔 + 三层普通牢房立体重合，1-1/2-5 密封窗组合、菲林侧视与空间探针 | [点击进入 →](https://zy199604.github.io/expedition-team/anyixia.html) |
+| **04** | **第二案 · 宿舍层 5 号门 3D** | 案件二盘本 | 5 号房门 0°–90° 开合动态旋转与倒置重合、俯视菲林视角与房间双向对应表 | [点击进入 →](https://zy199604.github.io/expedition-team/sushe.html) |
+| **05** | **第三案 · 16 种世界重合（玩家版）** | 案件三盘本 | 3 层研究所 16 种门态一键平滑旋转、1F–3F 独立筛选与房号对应 | [点击进入 →](https://zy199604.github.io/expedition-team/chonghe.html) |
 
 ## 使用指南
 

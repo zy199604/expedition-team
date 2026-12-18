@@ -1,0 +1,1172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#06080c">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>第二案 · 宿舍层 5 号门动态重合（3D 空间构造）</title>
+<style>
+  :root{
+    --bg:#06080c;
+    --bg2:#0b0f17;
+    --panel:#111722;
+    --panel2:#17202e;
+    --line:#243044;
+    --line2:#33445e;
+    --ink:#ebe3d5;
+    --dim:#91a0b5;
+    --muted:#5f6f85;
+    --real:#68c4f8;
+    --real-bg:rgba(104,196,248,0.14);
+    --anch:#e0b66c;
+    --anch-bg:rgba(224,182,108,0.16);
+    --crimson:#d96b66;
+    --crimson-bg:rgba(217,107,102,0.15);
+    --green:#52d18c;
+    --serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;width:100%;max-width:100vw;background:var(--bg);color:var(--ink)}
+  body{
+    font:13.5px/1.45 var(--sans);
+    overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;
+  }
+  button,input,select{font-family:inherit;color:inherit}
+  button{cursor:pointer;transition:background .14s,border-color .14s,color .14s,transform .08s}
+  button:active{transform:scale(0.96)}
+
+  #app{
+    display:flex;flex-direction:column;
+    height:100vh;height:100dvh;width:100%;overflow:hidden;
+    padding-top:env(safe-area-inset-top);
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+
+  /* Header */
+  header{
+    flex:none;display:flex;align-items:center;gap:8px;
+    padding:8px 12px;background:var(--bg2);border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex;align-items:center;gap:8px;min-width:0}
+  .brand-dot{
+    width:9px;height:9px;border-radius:3px;
+    background:linear-gradient(135deg,var(--real),var(--anch));
+    box-shadow:0 0 9px rgba(104,196,248,0.45);flex:none;
+  }
+  header h1{margin:0;font-family:var(--serif);font-size:14.5px;font-weight:700;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header .sub{font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:none}
+  .hdr-right{margin-left:auto;display:flex;align-items:center;gap:5px;flex:none}
+  .hdr-btn{
+    height:32px;padding:0 10px;border-radius:9px;border:1px solid var(--line);
+    background:var(--panel);color:var(--dim);font-size:12px;font-weight:600;
+    display:inline-flex;align-items:center;justify-content:center;text-decoration:none;
+  }
+  .hdr-btn:hover{border-color:var(--line2);color:var(--ink)}
+  .icon-btn{width:32px;padding:0;font-size:14px}
+
+  /* Main */
+  #main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  #stageWrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:6px 8px 4px;gap:5px}
+  #stage{
+    position:relative;flex:1 1 auto;min-height:220px;
+    border-radius:14px;
+    background:radial-gradient(circle at 50% 44%,#101725 0%,#06080c 82%);
+    border:1px solid var(--line);overflow:hidden;
+  }
+  canvas{
+    display:block;width:100%;height:100%;touch-action:none;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+    cursor:grab;
+  }
+  canvas:active{cursor:grabbing}
+
+  /* Stage HUD */
+  .hud-top{
+    position:absolute;left:6px;right:6px;top:6px;
+    display:flex;align-items:flex-start;justify-content:space-between;gap:5px;
+    pointer-events:none;max-width:calc(100% - 12px);
+  }
+  .hud-pill{
+    font-size:10px;color:var(--dim);min-width:0;max-width:46%;
+    background:rgba(8,12,18,0.84);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    border:1px solid var(--line);border-radius:8px;padding:4px 6px;line-height:1.4;
+  }
+  .hud-pill .row{display:flex;align-items:center;gap:5px 7px;flex-wrap:wrap}
+  .hud-pill .dot{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:2px;vertical-align:-1px}
+  .hud-pill .hint{font-size:9.5px;color:var(--muted);margin-top:2px;display:none}
+
+  .hud-tr{pointer-events:auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+  .pill-group{
+    display:flex;gap:1px;background:rgba(8,12,18,0.86);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    border:1px solid var(--line);border-radius:8px;padding:2px;
+  }
+  .pill-group button{
+    border:none;background:transparent;color:var(--dim);font-size:10.5px;
+    padding:3px 6px;border-radius:6px;font-weight:600;min-height:25px;white-space:nowrap;
+  }
+  .pill-group button.on{background:var(--anch-bg);color:var(--anch)}
+  .pill-group button.on-r{background:var(--real-bg);color:var(--real)}
+
+  /* Bottom HUD inside stage */
+  .hud-bl{
+    position:absolute;left:8px;right:8px;bottom:8px;
+    display:flex;align-items:flex-end;justify-content:space-between;gap:8px;
+    pointer-events:none;
+  }
+  #selCard{
+    display:none;pointer-events:auto;max-width:min(350px,calc(100% - 10px));
+    background:rgba(10,14,22,0.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    border:1px solid var(--line2);border-radius:10px;padding:7px 10px;
+    box-shadow:0 8px 24px rgba(0,0,0,0.48);font-size:12px;line-height:1.48;
+  }
+  #selCard.show{display:flex;align-items:flex-start;gap:8px}
+  #selCard .sc-main{min-width:0;flex:1}
+  #selCard .sc-t{font-weight:700;color:var(--real)}
+  #selCard .sc-d{color:var(--anch);margin-top:2px}
+  #selCard .sc-m{color:var(--dim);font-size:10.5px;margin-top:2px}
+  #selCard .sc-x{
+    width:24px;height:24px;border-radius:6px;border:1px solid var(--line);
+    background:var(--panel);color:var(--dim);font-size:14px;flex:none;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+
+  .opac-box{
+    display:none;pointer-events:auto;align-items:center;gap:7px;
+    background:rgba(8,12,18,0.84);backdrop-filter:blur(8px);
+    border:1px solid var(--line);border-radius:8px;padding:5px 9px;
+    font-size:11px;color:var(--dim);
+  }
+  .opac-box input{width:76px;accent-color:var(--anch)}
+
+  /* Info strip */
+  #infoBar{
+    flex:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    padding:6px 10px;font-size:11.5px;color:var(--dim);line-height:1.45;
+    display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  }
+  #infoBar b{color:var(--ink);font-weight:600}
+  #infoBar .tag-g{color:var(--anch);font-weight:700}
+  #infoBar .tag-b{color:var(--real);font-weight:700}
+
+  /* Mobile bottom dock */
+  #mobileDock{
+    flex:none;background:var(--bg2);border-top:1px solid var(--line);
+    padding:7px 8px 8px;display:flex;flex-direction:column;gap:6px;
+  }
+  .bar-row{display:flex;gap:6px;align-items:center}
+  .step-btn{
+    width:38px;height:36px;border-radius:9px;border:1px solid var(--line2);
+    background:var(--panel);color:var(--ink);font-size:18px;font-weight:600;flex:none;
+  }
+  .cur-btn{
+    flex:1;height:36px;border-radius:9px;border:1px solid rgba(224,182,108,0.42);
+    background:var(--anch-bg);color:var(--anch);font-size:12.5px;font-weight:700;
+    padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .act-row{display:flex;gap:6px}
+  .act-row button{
+    flex:1;height:34px;border-radius:9px;border:1px solid var(--line);
+    background:var(--panel);color:var(--dim);font-size:12px;font-weight:600;
+  }
+  .act-row button.primary{border-color:rgba(104,196,248,0.4);background:var(--real-bg);color:var(--real)}
+
+  /* Desktop sidebar */
+  #sidePanel{display:none}
+
+  /* Controls */
+  .sec-title{
+    font-size:11.5px;font-weight:700;color:var(--dim);letter-spacing:.04em;
+    display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;
+  }
+
+  .door-cards{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+  .d-card{
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;
+  }
+  .d-card .dh{font-size:11px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between}
+  .d-card .dh.r{color:var(--real)}
+  .d-card .dh.a{color:var(--anch)}
+  .d-btns{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:6px}
+  .d-btns button{
+    height:29px;border-radius:7px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--dim);font-size:11.5px;font-weight:600;
+  }
+  .d-btns button.on-r{border-color:var(--real);background:var(--real-bg);color:var(--real)}
+  .d-btns button.on-a{border-color:var(--anch);background:var(--anch-bg);color:var(--anch)}
+  .d-slider{width:100%;accent-color:var(--anch);height:16px}
+  .d-slider.r{accent-color:var(--real)}
+
+  .orient-row{display:flex;gap:6px;margin-bottom:8px}
+  .orient-row button{
+    flex:1;height:31px;border-radius:8px;border:1px solid var(--line);
+    background:var(--panel);color:var(--dim);font-size:11.5px;font-weight:600;
+  }
+  .orient-row button.on{border-color:var(--anch);background:var(--anch-bg);color:var(--anch)}
+  .orient-row button.on-inv{border-color:var(--crimson);background:var(--crimson-bg);color:#f59894}
+
+  .preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  .p-btn{
+    padding:7px 8px;border-radius:8px;border:1px solid var(--line);
+    background:var(--panel);color:var(--ink);text-align:left;font-size:11.5px;
+  }
+  .p-btn .pt{font-weight:700;display:block}
+  .p-btn .ps{font-size:10px;color:var(--dim);display:block;margin-top:1px}
+  .p-btn.on{border-color:var(--anch);background:var(--anch-bg)}
+  .p-btn.on .pt{color:var(--anch)}
+
+  /* Room correspondence table */
+  .tList .row{
+    display:flex;align-items:center;gap:8px;padding:7px 10px;margin-bottom:5px;
+    border-radius:9px;background:var(--panel);border:1px solid var(--line);
+    font-size:12px;cursor:pointer;transition:border-color .14s,background .14s;
+  }
+  .tList .row:hover{border-color:var(--line2)}
+  .tList .row .k{flex:0 0 auto;color:var(--real);font-weight:700}
+  .tList .row .ar{color:var(--muted);font-size:11px;flex:none}
+  .tList .row .v{flex:1;color:var(--anch);text-align:right;font-size:12px;font-weight:600}
+  .tList .row.on{border-color:var(--anch);background:var(--anch-bg)}
+  .tList .row.out .v{color:var(--muted);font-weight:400}
+
+  .toggles{display:flex;flex-wrap:wrap;gap:5px}
+  .toggles button{
+    height:30px;padding:0 9px;border-radius:8px;border:1px solid var(--line);
+    background:var(--panel);color:var(--dim);font-size:11.5px;font-weight:600;
+  }
+  .toggles button.on{border-color:var(--anch);background:var(--anch-bg);color:var(--anch)}
+  .toggles button.blue-on{border-color:var(--real);background:var(--real-bg);color:var(--real)}
+
+  .slider-row{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--dim);margin-top:8px}
+  .slider-row input{flex:1;accent-color:var(--anch)}
+  .slider-row b{color:var(--anch);min-width:34px;text-align:right}
+
+  /* Mobile Sheets */
+  #sheetBd{
+    position:fixed;inset:0;background:rgba(4,6,10,0.72);backdrop-filter:blur(4px);
+    display:none;z-index:30;
+  }
+  #sheetBd.show{display:block}
+  .sheet{
+    position:fixed;left:0;right:0;bottom:0;z-index:35;
+    background:var(--bg2);border-top:1px solid var(--line2);border-radius:16px 16px 0 0;
+    max-height:76vh;display:none;flex-direction:column;
+    padding-bottom:env(safe-area-inset-bottom);
+    box-shadow:0 -12px 36px rgba(0,0,0,0.55);
+  }
+  .sheet.show{display:flex}
+  .sheet .grab{width:38px;height:4px;border-radius:99px;background:var(--line2);margin:8px auto 4px}
+  .sheet .hd{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:4px 14px 10px;border-bottom:1px solid var(--line);
+  }
+  .sheet .hd h2{margin:0;font-size:14px;color:var(--anch)}
+  .sheet .hd .x{
+    width:30px;height:30px;border-radius:8px;border:1px solid var(--line);
+    background:var(--panel);color:var(--dim);font-size:16px;
+  }
+  .sheet .body{padding:12px 14px 16px;overflow-y:auto}
+
+  /* Help Modal */
+  #help{
+    position:fixed;inset:0;background:rgba(5,8,13,0.86);backdrop-filter:blur(6px);
+    display:none;align-items:center;justify-content:center;z-index:50;padding:16px;
+  }
+  #help.show{display:flex}
+  .help-box{
+    width:100%;max-width:460px;max-height:84vh;overflow-y:auto;
+    background:var(--bg2);border:1px solid var(--line2);border-radius:16px;
+    padding:18px 18px 16px;box-shadow:0 20px 50px rgba(0,0,0,0.68);
+  }
+  .help-box h2{font-family:var(--serif);font-size:17px;margin:0 0 10px;color:var(--anch)}
+  .help-box p{font-size:12.5px;color:#c9d3e0;line-height:1.68;margin:0 0 9px}
+  .help-box .k{color:var(--anch);font-weight:700}
+  .help-box .note{
+    font-size:11.5px;color:var(--dim);padding:8px 10px;border-radius:8px;
+    background:var(--panel);border:1px solid var(--line);margin-top:8px;line-height:1.6;
+  }
+  .help-box button{
+    width:100%;height:40px;border-radius:10px;border:1px solid var(--line2);
+    background:var(--panel2);color:var(--ink);font-size:13.5px;font-weight:600;margin-top:12px;
+  }
+
+  /* Desktop */
+  @media (min-width:960px){
+    header{padding:10px 18px}
+    header .sub{display:inline}
+    .hud-pill{max-width:none;font-size:10.5px;padding:5px 8px}
+    .hud-pill .hint{display:block}
+    .pill-group button{font-size:11px;padding:4px 8px}
+    .opac-box{display:flex}
+    #main{flex-direction:row}
+    #stageWrap{padding:12px 12px 12px 16px}
+    #mobileDock{display:none}
+    #sidePanel{
+      display:flex;flex-direction:column;width:372px;flex:none;
+      background:var(--bg2);border-left:1px solid var(--line);overflow:hidden;
+    }
+    .sp-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:14px}
+    .sp-scroll::-webkit-scrollbar{width:5px}
+    .sp-scroll::-webkit-scrollbar-thumb{background:var(--line2);border-radius:4px}
+    .sp-box{padding-bottom:12px;border-bottom:1px solid var(--line)}
+    .sp-box:last-child{border-bottom:none;padding-bottom:0}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <h1>第二案 · 宿舍层 5 号门重合</h1>
+      <span class="sub">3D 门体开合动态重合 · 房间双向高亮对照（零剧透）</span>
+    </div>
+    <div class="hdr-right">
+      <a class="hdr-btn" href="./index.html" title="返回残卷总索引">索引</a>
+      <button class="hdr-btn icon-btn" id="helpBtn" title="使用说明">?</button>
+    </div>
+  </header>
+
+  <div id="main">
+    <div id="stageWrap">
+      <div id="stage">
+        <canvas id="cv"></canvas>
+        <div class="hud-top">
+          <div class="hud-pill">
+            <div class="row">
+              <span><i class="dot" style="background:#68c4f8"></i>现实宿舍</span>
+              <span><i class="dot" style="background:#e0b66c"></i>锚定宿舍</span>
+              <span><i class="dot" style="background:#d96b66"></i>5 号门印记面</span>
+            </div>
+            <div class="hint">拖动旋转 · 右键/Shift平移 · 滚轮/双指缩放 · 点击房间高亮对照</div>
+          </div>
+
+          <div class="hud-tr">
+            <div class="pill-group" id="viewPills">
+              <button data-v="iso" class="on">3D</button>
+              <button data-v="top">俯视</button>
+              <button data-v="front">前</button>
+              <button data-v="side">侧</button>
+              <button id="resetBtn" title="复位视角">↺</button>
+            </div>
+            <div class="pill-group" id="refPills" title="切换固定哪一侧宿舍">
+              <button data-ref="real" class="on-r">现实固定</button>
+              <button data-ref="anch">锚定固定</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-bl">
+          <div id="selCard">
+            <div class="sc-main">
+              <div class="sc-t" id="scTitle"></div>
+              <div class="sc-d" id="scDesc"></div>
+              <div class="sc-m" id="scMeta"></div>
+            </div>
+            <button class="sc-x" id="scClear" title="取消高亮">×</button>
+          </div>
+          <div class="opac-box" title="调节锚定宿舍透明度">
+            <span>锚定透明度</span>
+            <input type="range" id="opacDesk" min="20" max="100" value="84">
+          </div>
+        </div>
+      </div>
+
+      <div id="infoBar"></div>
+    </div>
+
+    <!-- Mobile Dock -->
+    <div id="mobileDock">
+      <div class="bar-row">
+        <button class="step-btn" id="prevP" aria-label="上一状态">‹</button>
+        <button class="cur-btn" id="openDoors">02 · 现实闭 / 锚定开（90°） ▾</button>
+        <button class="step-btn" id="nextP" aria-label="下一状态">›</button>
+      </div>
+      <div class="act-row">
+        <button id="openTable" class="primary">房间对应表</button>
+        <button id="mobTopBtn">俯视菲林</button>
+        <button id="openDisplay">显示 ▾</button>
+      </div>
+    </div>
+
+    <!-- Desktop Sidebar -->
+    <aside id="sidePanel">
+      <div class="sp-scroll">
+        <div class="sp-box" id="deskDoorsSlot"></div>
+        <div class="sp-box" id="deskTableSlot"></div>
+        <div class="sp-box" id="deskDisplaySlot"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- Mobile Sheets -->
+<div id="sheetBd"></div>
+<div class="sheet" id="shDoors">
+  <div class="grab"></div>
+  <div class="hd"><h2>5 号门开合状态与印记朝向</h2><button class="x" data-close>×</button></div>
+  <div class="body" id="mobDoorsSlot"></div>
+</div>
+<div class="sheet" id="shTable">
+  <div class="grab"></div>
+  <div class="hd"><h2>现实 ↔ 锚定 房间对应表</h2><button class="x" data-close>×</button></div>
+  <div class="body" id="mobTableSlot"></div>
+</div>
+<div class="sheet" id="shDisplay">
+  <div class="grab"></div>
+  <div class="hd"><h2>显示与图层设置</h2><button class="x" data-close>×</button></div>
+  <div class="body" id="mobDisplaySlot"></div>
+</div>
+
+<!-- Reusable Control Nodes -->
+<div style="display:none">
+  <div id="doorsNode">
+    <div class="sec-title"><span>5 号房门实时开合（0°–90° 内推）</span><span style="color:var(--muted);font-weight:400">可滑条拖动</span></div>
+    <div class="door-cards">
+      <div class="d-card">
+        <div class="dh r"><span>现实 5 号门</span><span id="degR">0° (闭)</span></div>
+        <div class="d-btns">
+          <button id="rClose" class="on-r">全闭 0°</button>
+          <button id="rOpen">全开 90°</button>
+        </div>
+        <input type="range" class="d-slider r" id="slR" min="0" max="90" step="1" value="0">
+      </div>
+      <div class="d-card">
+        <div class="dh a"><span>锚定 5 号门</span><span id="degA">90° (开)</span></div>
+        <div class="d-btns">
+          <button id="aClose">全闭 0°</button>
+          <button id="aOpen" class="on-a">全开 90°</button>
+        </div>
+        <input type="range" class="d-slider" id="slA" min="0" max="90" step="1" value="90">
+      </div>
+    </div>
+
+    <div class="orient-row">
+      <button id="oriSame" class="on">印记同向（正立）</button>
+      <button id="oriFlip">印记反向（上下倒置）</button>
+    </div>
+
+    <div class="sec-title" style="margin-top:4px"><span>常用门态组合快捷切换</span></div>
+    <div class="preset-grid" id="presetGrid"></div>
+  </div>
+
+  <div id="tableNode">
+    <div class="sec-title"><span>房间双向对应表</span><span style="color:var(--muted);font-weight:400">点击高亮 3D 区域</span></div>
+    <div class="tList" id="corrList"></div>
+  </div>
+
+  <div id="displayNode">
+    <div class="sec-title"><span>图层显示</span></div>
+    <div class="toggles">
+      <button id="togReal" class="blue-on">现实宿舍</button>
+      <button id="togAnch" class="on">锚定宿舍</button>
+      <button id="togFurn" class="on">金属床/门把</button>
+      <button id="togWalls" class="on">立面墙体</button>
+      <button id="togNums" class="on">房号标注</button>
+    </div>
+    <div class="slider-row">
+      <span>锚定宿舍透明度</span>
+      <input type="range" id="opacMob" min="20" max="100" value="84">
+      <b id="opacVal">84%</b>
+    </div>
+  </div>
+</div>
+
+<!-- Help Modal -->
+<div id="help">
+  <div class="help-box">
+    <h2>使用说明 · 第二案宿舍层 3D 动态重合</h2>
+    <p><span class="k">宿舍建筑尺寸（严格按玩家本）：</span>整层 20 m × 15 m，常规房间 5 m × 5 m（2 号房为 10 m × 5 m 双倍大房），中间走廊宽 5 m。所有房门宽 1 m、仅能全关（0°）或向内 90° 贴墙全开；外侧门把手凸出 10 cm，内侧无把手；金属床尺寸 2 m × 0.9 m。</p>
+    <p><span class="k">为什么重合会随时间改变？</span>本层唯一可烙印处位于 <b>5 号房门内侧中央</b>。由于门可开合 90°，当现实与锚定两界在各自时刻的 5 号门状态不同（一开一闭）时，整个锚定宿舍会围绕 5 号门门轴旋转 90°。</p>
+    <p><span class="k">机制示例（零剧透）：</span>假设 12:00 关门时打锚定印记，14:00 开门并打回归印记触发。由于两界时间同步流动，14:00–15:00 期间现实 5 号门是「开」的，而锚定世界对应 12:00–13:00，5 号门是「关」的——两界即呈 90° 错位重合。</p>
+    <p><span class="k">交互方式：</span>可直接拖动滑条平滑旋转门扇观察两界随动；点击「俯视菲林」即与实体红黑透明地图完全一致；点击任意房间或右侧对应表可双向高亮对照。</p>
+    <div class="note">本工具严格遵循零剧透原则，仅展示宿舍几何、门体动态重合与房间位置对应，不包含凶手、手法或时间线答案。</div>
+    <button id="helpClose">知道了</button>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ==================== 1. Exact Dormitory Geometry (meters) ====================
+ * W = 20 (X in [0, 20]), D = 15 (Y in [0, 15]), H = 3.8 (Z in [0, 3.8])
+ * North Row (Y in [10, 15]): 4[0,5], 5[5,10], 6[10,15], 7[15,20]
+ * Corridor  (Y in [ 5, 10]): [0,20]
+ * South Row (Y in [ 0,  5]): 1[0,5], 2[5,15] (2L[5,10], 2R[10,15]), 3[15,20]
+ *
+ * Room 5 Door (Unique Stamp Surface):
+ *   Hinge at (10, 10), width 1.0m, height 2.2m.
+ *   Opening angle theta in [0, 90deg] (inward into Room 5):
+ *     Closed (0deg): spans (10,10)->(9,10), inner normal (0,+1,0)
+ *     Open  (90deg): spans (10,10)->(10,11), inner normal (+1,0,0) (flush to East wall x=10)
+ *   Stamp center at 0.5m from hinge, Z = 1.1m:
+ *     P(th) = (10 - 0.5*cos(th), 10 + 0.5*sin(th), 1.1)
+ *     n(th) = (sin(th), cos(th), 0)
+ *     u     = (0, 0, +1) [upright] or (0, 0, -1) [inverted]
+ */
+
+var W = 20, D = 15, H = 3.6, DOOR_H = 2.2, STAMP_Z = 1.1;
+
+var ZONES = [
+  { id:"1",  x0:0,  y0:0,  x1:5,  y1:5,  label:"1 号房",     owner:"安德烈 (A)",     num:"1" },
+  { id:"2L", x0:5,  y0:0,  x1:10, y1:5,  label:"2 号房（左）", owner:"塞西莉亚 (C)",   num:"2" },
+  { id:"2R", x0:10, y0:0,  x1:15, y1:5,  label:"2 号房（右）", owner:"塞西莉亚 (C)",   num:""  },
+  { id:"3",  x0:15, y0:0,  x1:20, y1:5,  label:"3 号档案室",  owner:"20:00–7:00 上锁", num:"3" },
+  { id:"4",  x0:0,  y0:10, x1:5,  y1:15, label:"4 号房",     owner:"空房",           num:"4" },
+  { id:"5",  x0:5,  y0:10, x1:10, y1:15, label:"5 号房",     owner:"柏尔齐 / 迪帕克", num:"5" },
+  { id:"6",  x0:10, y0:10, x1:15, y1:15, label:"6 号房",     owner:"艾可 (E)",       num:"6" },
+  { id:"7",  x0:15, y0:10, x1:20, y1:15, label:"7 号房",     owner:"菲娜 (F)",       num:"7" }
+];
+
+// Beds (2.0m x 0.9m x 0.6m) matching official player map
+var BEDS = [
+  { x0:0,    y0:10, x1:0.9,  y1:12 }, // 4
+  { x0:5,    y0:10, x1:5.9,  y1:12 }, // 5
+  { x0:10,   y0:10, x1:10.9, y1:12 }, // 6
+  { x0:19.1, y0:10, x1:20,   y1:12 }, // 7
+  { x0:0,    y0:3,  x1:0.9,  y1:5  }, // 1
+  { x0:5,    y0:3,  x1:5.9,  y1:5  }, // 2 left (C's bed)
+  { x0:10,   y0:3,  x1:10.9, y1:5  }, // 2 right bed
+  { x0:19.1, y0:3,  x1:20,   y1:5  }  // 3
+];
+
+// Doors: hinge, closed tip, corridor-side handle offset
+var DOORS = [
+  { room:"4", h:[5,10],  tip:[4,10],  hnd:[4.15, 9.85] },
+  { room:"5", h:[10,10], tip:[9,10],  hnd:[9.15, 9.85], isStamp:true },
+  { room:"6", h:[15,10], tip:[14,10], hnd:[14.15,9.85] },
+  { room:"7", h:[15,10], tip:[16,10], hnd:[15.85,9.85] },
+  { room:"1", h:[5,5],   tip:[4,5],   hnd:[4.15, 5.15] },
+  { room:"2", h:[10,5],  tip:[9,5],   hnd:[9.15, 5.15] },
+  { room:"3", h:[15,5],  tip:[16,5],  hnd:[15.85,5.15] }
+];
+
+var PRESETS = [
+  { id:"01", name:"01 · 现闭 / 锚闭", sub:"0° 完全重合",        rDeg:0,  aDeg:0,  flip:false },
+  { id:"02", name:"02 · 现闭 / 锚开", sub:"锚定逆时针 90°",     rDeg:0,  aDeg:90, flip:false },
+  { id:"03", name:"03 · 现开 / 锚闭", sub:"锚定顺时针 90°",     rDeg:90, aDeg:0,  flip:false },
+  { id:"04", name:"04 · 现开 / 锚开", sub:"0° 完全重合",        rDeg:90, aDeg:90, flip:false },
+  { id:"05", name:"05 · 现闭 / 锚闭 (倒)", sub:"上下翻转 · 错位", rDeg:0,  aDeg:0,  flip:true  },
+  { id:"06", name:"06 · 现闭 / 锚开 (倒)", sub:"90° + 上下翻转", rDeg:0,  aDeg:90, flip:true  }
+];
+
+/* ==================== 2. Exact 3D Rigid-Body Transform ==================== */
+function cross(a,b){ return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]; }
+function sub(a,b){ return [a[0]-b[0], a[1]-b[1], a[2]-b[2]]; }
+function add(a,b){ return [a[0]+b[0], a[1]+b[1], a[2]+b[2]]; }
+function mul(a,s){ return [a[0]*s, a[1]*s, a[2]*s]; }
+function matMul(A,B){
+  var C=[[0,0,0],[0,0,0],[0,0,0]];
+  for(var i=0;i<3;i++)for(var j=0;j<3;j++)
+    C[i][j]=A[i][0]*B[0][j]+A[i][1]*B[1][j]+A[i][2]*B[2][j];
+  return C;
+}
+function matT(A){
+  return [[A[0][0],A[1][0],A[2][0]],[A[0][1],A[1][1],A[2][1]],[A[0][2],A[1][2],A[2][2]]];
+}
+function matVec(M,v){
+  return [
+    M[0][0]*v[0]+M[0][1]*v[1]+M[0][2]*v[2],
+    M[1][0]*v[0]+M[1][1]*v[1]+M[1][2]*v[2],
+    M[2][0]*v[0]+M[2][1]*v[1]+M[2][2]*v[2]
+  ];
+}
+
+function doorStampFrame(deg, inverted){
+  var rad = deg * Math.PI / 180;
+  var c = Math.cos(rad), s = Math.sin(rad);
+  var p = [10 - 0.5*c, 10 + 0.5*s, STAMP_Z];
+  var n = [s, c, 0];
+  var u = [0, 0, inverted ? -1 : 1];
+  var r = cross(n, u);
+  var F = [
+    [r[0], n[0], u[0]],
+    [r[1], n[1], u[1]],
+    [r[2], n[2], u[2]]
+  ];
+  return { p:p, F:F, n:n, u:u };
+}
+
+function computeXf(rDeg, aDeg, flip){
+  var fR = doorStampFrame(rDeg, false);
+  var fA = doorStampFrame(aDeg, flip);
+  var R = matMul(fR.F, matT(fA.F));
+  var T = sub(fR.p, matVec(R, fA.p));
+  return { R:R, T:T, invR:matT(R), invT:mul(matVec(matT(R), T), -1) };
+}
+function anchToReal(xf, pA){ return add(matVec(xf.R, pA), xf.T); }
+function realToAnch(xf, pR){ return add(matVec(xf.invR, pR), xf.invT); }
+
+function classifyXY(x, y){
+  if(x < -0.05 || x > 20.05 || y < -0.05 || y > 15.05) return { id:null, text:"建筑外部（墙外）", out:true };
+  if(y > 5.01 && y < 9.99){
+    var seg = x < 5 ? "西段（4/1门外）" : x < 10 ? "中左（5/2门外）" : x < 15 ? "中右（6/2门外）" : "东段（7/3门外）";
+    return { id:"CORR", text:"走廊 · " + seg, out:false };
+  }
+  for(var i=0;i<ZONES.length;i++){
+    var z = ZONES[i];
+    if(x >= z.x0-0.05 && x <= z.x1+0.05 && y >= z.y0-0.05 && y <= z.y1+0.05){
+      return { id:z.id, text:z.label, out:false };
+    }
+  }
+  return { id:null, text:"墙体交界处", out:false };
+}
+
+/* ==================== 3. App State ==================== */
+var st = {
+  rDeg:0, aDeg:90, tRDeg:0, tADeg:90,
+  flip:false,
+  ref:"real",
+  selReal:null, // selected Real zone id ("1","2L","2R","3","4","5","6","7")
+  showReal:true, showAnch:true, showFurn:true, showWalls:true, showNums:true,
+  anchOpac:0.84,
+  yaw:-0.50, pitch:0.74, zoom:1.0, panX:0, panY:0,
+  tYaw:-0.50, tPitch:0.74, tZoom:1.0, tPanX:0, tPanY:0,
+  viewMode:"iso"
+};
+
+function setDoors(rDeg, aDeg, flip, instant){
+  st.tRDeg = rDeg; st.tADeg = aDeg;
+  if(typeof flip === "boolean") st.flip = flip;
+  if(instant){ st.rDeg = rDeg; st.aDeg = aDeg; }
+  syncUI();
+  reqDraw();
+}
+
+function setView(mode){
+  st.viewMode = mode;
+  st.tPanX = 0; st.tPanY = 0;
+  if(mode==="iso"){ st.tYaw=-0.50; st.tPitch=0.74; st.tZoom=1.0; }
+  else if(mode==="top"){ st.tYaw=0; st.tPitch=Math.PI/2-0.005; st.tZoom=1.06; }
+  else if(mode==="front"){ st.tYaw=0; st.tPitch=0.14; st.tZoom=1.05; }
+  else if(mode==="side"){ st.tYaw=-Math.PI/2; st.tPitch=0.14; st.tZoom=1.05; }
+  document.querySelectorAll("#viewPills button[data-v]").forEach(function(b){
+    b.classList.toggle("on", b.dataset.v===mode);
+  });
+  reqDraw();
+}
+
+/* ==================== 4. 3D Canvas Renderer ==================== */
+var cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+var vw=300, vh=300, dpr=1;
+var CENTER = [10, 7.5, 1.5];
+
+function resize(){
+  var r = document.getElementById("stage").getBoundingClientRect();
+  dpr = Math.min(window.devicePixelRatio||1, 2.5);
+  vw = Math.max(200, r.width); vh = Math.max(180, r.height);
+  cv.width = Math.round(vw*dpr); cv.height = Math.round(vh*dpr);
+  reqDraw();
+}
+
+var curXf, projFn, prims, roomHitPolys = [];
+
+function makeProjector(xf){
+  var cy = Math.cos(st.yaw), sy = Math.sin(st.yaw);
+  var cp = Math.cos(st.pitch), sp = Math.sin(st.pitch);
+  var baseScale = Math.min(vw / 30, vh / 27) * st.zoom;
+  var cx = vw * 0.5 + st.panX;
+  var cy2 = vh * 0.52 + st.panY;
+  var persp = (st.viewMode==="top") ? 0 : 0.011;
+  var useAnchRef = (st.ref === "anch");
+
+  return function proj(p, isAnch){
+    var w;
+    if(!useAnchRef) w = isAnch ? anchToReal(xf, p) : p;
+    else w = isAnch ? p : realToAnch(xf, p);
+    var x = w[0] - CENTER[0];
+    var y = w[1] - CENTER[1];
+    var z = w[2] - CENTER[2];
+    // yaw=0, pitch=PI/2 => +X right, +Y up (North at top, matching official floor plan!)
+    var x1 = x*cy - y*sy;
+    var y1 = x*sy + y*cy;
+    var z2 = z*cp + y1*sp;
+    var depth = y1*cp - z*sp;
+    var k = persp ? 1 / (1 + depth * persp) : 1;
+    var sc = baseScale * k;
+    return [cx + x1*sc, cy2 - z2*sc, depth, k];
+  };
+}
+
+function pushPoly(pts3, isAnch, fill, stroke, lw, depthBias){
+  var p2=[], dSum=0;
+  for(var i=0;i<pts3.length;i++){ var q=projFn(pts3[i],isAnch); p2.push(q); dSum+=q[2]; }
+  prims.push({ type:"poly", p:p2, fill:fill, stroke:stroke, lw:lw||1, d:dSum/pts3.length+(depthBias||0) });
+  return p2;
+}
+function pushLine(a, b, isAnch, stroke, lw, dash, depthBias){
+  var p1=projFn(a,isAnch), p2=projFn(b,isAnch);
+  prims.push({ type:"line", p1:p1, p2:p2, stroke:stroke, lw:lw||1.2, dash:dash||null, d:(p1[2]+p2[2])*0.5+(depthBias||0) });
+}
+function pushText(pt, isAnch, text, color, size, depthBias, screenDy){
+  var q = projFn(pt, isAnch);
+  prims.push({ type:"text", q:[q[0], q[1]+(screenDy||0), q[2]], text:text, color:color, size:size||11, d:q[2]+(depthBias||-1.5) });
+}
+function pushDot(pt, isAnch, r, fill, stroke, depthBias){
+  var q = projFn(pt, isAnch);
+  prims.push({ type:"dot", q:q, r:r, fill:fill, stroke:stroke, d:q[2]+(depthBias||-2) });
+}
+
+function drawWallQuad(x0,y0,x1,y1,h,isAnch,fill,stroke,lw){
+  pushPoly([[x0,y0,0],[x1,y1,0],[x1,y1,h],[x0,y0,h]], isAnch, fill, stroke, lw, 0);
+}
+
+function buildDorm(isAnch, alpha, doorDeg, hiAnchId){
+  var a = alpha;
+  var colM = isAnch ? "rgba(224,182,108," : "rgba(104,196,248,";
+  var colF = isAnch ? "rgba(224,182,108," : "rgba(84,178,242,";
+  var colT = isAnch ? "rgba(246,216,154,"+a+")" : "rgba(164,220,255,"+a+")";
+  var wh = st.showWalls ? H : 0.01;
+
+  // 1. Floor slabs: Corridor
+  pushPoly([[0,5,0],[20,5,0],[20,10,0],[0,10,0]], isAnch, colF+(0.05*a)+")", colM+(0.40*a)+")", 1.0, 2);
+
+  // Rooms floor slabs + highlight
+  ZONES.forEach(function(z){
+    var isHi = (!isAnch && st.selReal === z.id) || (isAnch && hiAnchId === z.id);
+    var fill = isHi
+      ? (isAnch ? "rgba(224,182,108,"+(0.34*a)+")" : "rgba(104,196,248,"+(0.32*a)+")")
+      : (z.id==="3" ? colF+(0.11*a)+")" : colF+(0.07*a)+")");
+    var strk = isHi
+      ? (isAnch ? "rgba(255,222,148,"+a+")" : "rgba(148,224,255,"+a+")")
+      : colM+(0.62*a)+")";
+    var poly2 = pushPoly([[z.x0,z.y0,0],[z.x1,z.y0,0],[z.x1,z.y1,0],[z.x0,z.y1,0]],
+      isAnch, fill, strk, isHi?2.1:1.15, isHi?0.5:1.5);
+    if(!isAnch){
+      roomHitPolys.push({ id:z.id, p:poly2 });
+    }
+    if(st.showNums){
+      var cx = (z.x0+z.x1)/2, cy = (z.y0+z.y1)/2;
+      var tag = z.id==="2L" ? "2-左" : z.id==="2R" ? "2-右" : z.id;
+      pushText([cx, cy, 0.15], isAnch, (isAnch?"锚":"现")+tag, isHi?"#ffffff":colT, isHi?12.5:11, -1.8, isAnch ? 8 : -8);
+      if(st.viewMode==="top" && !isAnch){
+        pushText([cx, cy-1.35, 0.15], isAnch, z.owner, "rgba(145,160,181,0.75)", 8.5, -1.6, 0);
+      }
+    }
+  });
+
+  // 2. Walls (if showWalls enabled)
+  if(st.showWalls){
+    var wf = colF+(0.045*a)+")";
+    var ws = colM+(0.48*a)+")";
+    // Perimeter walls
+    drawWallQuad(0,0, 20,0, wh, isAnch, wf, ws, 1.1);
+    drawWallQuad(0,15, 20,15, wh, isAnch, wf, ws, 1.1);
+    drawWallQuad(0,0, 0,15, wh, isAnch, wf, ws, 1.1);
+    drawWallQuad(20,0, 20,15, wh, isAnch, wf, ws, 1.1);
+    // Corridor walls (with 1m door gaps!)
+    // North corridor wall Y=10: [0,4], [5,9], [10,14], [16,20]
+    [[0,4],[5,9],[10,14],[16,20]].forEach(function(s){ drawWallQuad(s[0],10,s[1],10, wh, isAnch, wf, ws, 1.15); });
+    // South corridor wall Y=5: [0,4], [5,9], [10,15], [16,20]
+    [[0,4],[5,9],[10,15],[16,20]].forEach(function(s){ drawWallQuad(s[0],5,s[1],5, wh, isAnch, wf, ws, 1.15); });
+    // Interior partitions: North x=5,10,15; South x=5,15 (NO wall at x=10 in Room 2!)
+    [5,10,15].forEach(function(px){ drawWallQuad(px,10,px,15, wh, isAnch, wf, ws, 1.0); });
+    [5,15].forEach(function(px){ drawWallQuad(px,0,px,5, wh, isAnch, wf, ws, 1.0); });
+  } else {
+    // Clean crisp floor plan lines
+    var ls = colM+(0.82*a)+")";
+    [[0,0,20,0],[0,15,20,15],[0,0,0,15],[20,0,20,15],
+     [0,10,4,10],[5,10,9,10],[10,10,14,10],[16,10,20,10],
+     [0,5,4,5],[5,5,9,5],[10,5,15,5],[16,5,20,5],
+     [5,10,5,15],[10,10,10,15],[15,10,15,15],
+     [5,0,5,5],[15,0,15,5]].forEach(function(s){
+       pushLine([s[0],s[1],0],[s[2],s[3],0], isAnch, ls, 1.6, null, -0.3);
+     });
+  }
+
+  // 3. Beds & Non-5 Doors
+  if(st.showFurn){
+    var bh = st.showWalls ? 0.6 : 0.05;
+    BEDS.forEach(function(b){
+      pushPoly([[b.x0,b.y0,bh],[b.x1,b.y0,bh],[b.x1,b.y1,bh],[b.x0,b.y1,bh]],
+        isAnch, colF+(0.20*a)+")", colM+(0.75*a)+")", 1.0, -0.4);
+      if(st.showWalls){
+        pushPoly([[b.x0,b.y0,0],[b.x1,b.y0,0],[b.x1,b.y0,bh],[b.x0,b.y0,bh]], isAnch, colF+(0.12*a)+")", colM+(0.45*a)+")", 0.8, 0);
+        pushPoly([[b.x1,b.y0,0],[b.x1,b.y1,0],[b.x1,b.y1,bh],[b.x1,b.y0,bh]], isAnch, colF+(0.12*a)+")", colM+(0.45*a)+")", 0.8, 0);
+      }
+    });
+  }
+
+  // 4. All 7 Doors (Room 5 door animates smoothly with doorDeg!)
+  DOORS.forEach(function(d){
+    if(d.isStamp){
+      var rad = doorDeg * Math.PI / 180;
+      var c = Math.cos(rad), s = Math.sin(rad);
+      var hx = d.h[0], hy = d.h[1];
+      var tx = hx - c, ty = hy + s;
+      var dh = st.showWalls ? DOOR_H : 0.25;
+      pushPoly([[hx,hy,0],[tx,ty,0],[tx,ty,dh],[hx,hy,dh]],
+        isAnch, "rgba(217,107,102,"+(0.42*a)+")", "rgba(255,148,140,"+(0.98*a)+")", 2.2, -1.6);
+      // Stamp glyph + orientation arrow at center of Room 5 inner face
+      var sx = hx - 0.5*c, sy = hy + 0.5*s;
+      var up = (isAnch && st.flip) ? -0.55 : 0.55;
+      if(st.showWalls){
+        pushLine([sx,sy,STAMP_Z-up*0.6],[sx,sy,STAMP_Z+up*0.8], isAnch, "#fff", 2.0, null, -2.6);
+        pushDot([sx,sy,STAMP_Z+up*0.8], isAnch, 3.0, isAnch?"#ffd994":"#8cd9ff", "#fff", -2.8);
+      } else {
+        pushDot([sx,sy,0.1], isAnch, 4.0, "#ff8b82", "#fff", -2.5);
+      }
+      // Door handle on outer face (protrudes 10cm opposite inner normal)
+      if(st.showFurn){
+        var hnx = -s, hny = -c;
+        var hpx = hx - 0.85*c + 0.16*hnx, hpy = hy + 0.85*s + 0.16*hny;
+        pushDot([hpx, hpy, st.showWalls?1.0:0.1], isAnch, 2.6, isAnch?"#e0b66c":"#68c4f8", "#06080c", -2.2);
+      }
+    } else {
+      var dh = st.showWalls ? DOOR_H : 0.12;
+      pushPoly([[d.h[0],d.h[1],0],[d.tip[0],d.tip[1],0],[d.tip[0],d.tip[1],dh],[d.h[0],d.h[1],dh]],
+        isAnch, colF+(0.16*a)+")", colM+(0.80*a)+")", 1.3, -0.6);
+      if(st.showFurn){
+        pushDot([d.hnd[0], d.hnd[1], st.showWalls?1.0:0.08], isAnch, 2.2, colM+(0.9*a)+")", null, -1.0);
+      }
+    }
+  });
+}
+
+function draw(){
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,vw,vh);
+
+  var needMore = false, ease = 0.22;
+  if(Math.abs(st.tYaw-st.yaw)>0.001){ st.yaw+=(st.tYaw-st.yaw)*ease; needMore=true; } else st.yaw=st.tYaw;
+  if(Math.abs(st.tPitch-st.pitch)>0.001){ st.pitch+=(st.tPitch-st.pitch)*ease; needMore=true; } else st.pitch=st.tPitch;
+  if(Math.abs(st.tZoom-st.zoom)>0.001){ st.zoom+=(st.tZoom-st.zoom)*ease; needMore=true; } else st.zoom=st.tZoom;
+  if(Math.abs(st.tPanX-st.panX)>0.3){ st.panX+=(st.tPanX-st.panX)*ease; needMore=true; } else st.panX=st.tPanX;
+  if(Math.abs(st.tPanY-st.panY)>0.3){ st.panY+=(st.tPanY-st.panY)*ease; needMore=true; } else st.panY=st.tPanY;
+  if(Math.abs(st.tRDeg-st.rDeg)>0.15){ st.rDeg+=(st.tRDeg-st.rDeg)*0.22; needMore=true; } else st.rDeg=st.tRDeg;
+  if(Math.abs(st.tADeg-st.aDeg)>0.15){ st.aDeg+=(st.tADeg-st.aDeg)*0.22; needMore=true; } else st.aDeg=st.tADeg;
+
+  curXf = computeXf(st.rDeg, st.aDeg, st.flip);
+  projFn = makeProjector(curXf);
+  prims = [];
+  roomHitPolys = [];
+
+  // Determine highlighted Anchor zone corresponding to st.selReal
+  var hiAnchId = null;
+  if(st.selReal){
+    var zr = ZONES.find(function(x){return x.id===st.selReal;});
+    if(zr){
+      var pA = realToAnch(curXf, [(zr.x0+zr.x1)/2, (zr.y0+zr.y1)/2, STAMP_Z]);
+      hiAnchId = classifyXY(pA[0], pA[1]).id;
+    }
+  }
+
+  if(st.showReal) buildDorm(false, 0.94, st.rDeg, hiAnchId);
+  if(st.showAnch) buildDorm(true, st.anchOpac, st.aDeg, hiAnchId);
+
+  prims.sort(function(a,b){ return b.d - a.d; });
+
+  for(var i=0;i<prims.length;i++){
+    var pr = prims[i];
+    if(pr.type==="poly"){
+      ctx.beginPath();
+      for(var k=0;k<pr.p.length;k++){
+        if(k===0) ctx.moveTo(pr.p[k][0], pr.p[k][1]);
+        else ctx.lineTo(pr.p[k][0], pr.p[k][1]);
+      }
+      ctx.closePath();
+      if(pr.fill){ ctx.fillStyle = pr.fill; ctx.fill(); }
+      if(pr.stroke){ ctx.strokeStyle = pr.stroke; ctx.lineWidth = pr.lw; ctx.stroke(); }
+    } else if(pr.type==="line"){
+      ctx.save();
+      ctx.beginPath();
+      if(pr.dash) ctx.setLineDash(pr.dash);
+      ctx.moveTo(pr.p1[0], pr.p1[1]);
+      ctx.lineTo(pr.p2[0], pr.p2[1]);
+      ctx.strokeStyle = pr.stroke; ctx.lineWidth = pr.lw; ctx.stroke();
+      ctx.restore();
+    } else if(pr.type==="dot"){
+      ctx.beginPath();
+      ctx.arc(pr.q[0], pr.q[1], pr.r, 0, Math.PI*2);
+      ctx.fillStyle = pr.fill; ctx.fill();
+      if(pr.stroke){ ctx.strokeStyle = pr.stroke; ctx.lineWidth = 1.4; ctx.stroke(); }
+    } else if(pr.type==="text"){
+      ctx.font = "700 " + pr.size + "px " + getComputedStyle(document.body).fontFamily;
+      ctx.fillStyle = pr.color;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(pr.text, pr.q[0], pr.q[1]);
+    }
+  }
+
+  if(needMore) rafId = requestAnimationFrame(draw);
+  else rafId = null;
+}
+
+var rafId = null;
+function reqDraw(){ if(!rafId) rafId = requestAnimationFrame(draw); }
+
+/* ==================== 5. UI Sync & Correspondence Table ==================== */
+function syncUI(){
+  var rD = Math.round(st.tRDeg), aD = Math.round(st.tADeg);
+  document.getElementById("degR").textContent = rD + "° " + (rD===0?"(闭)":rD===90?"(开)":"(半开)");
+  document.getElementById("degA").textContent = aD + "° " + (aD===0?"(闭)":aD===90?"(开)":"(半开)");
+  document.getElementById("slR").value = rD;
+  document.getElementById("slA").value = aD;
+  document.getElementById("rClose").classList.toggle("on-r", rD===0);
+  document.getElementById("rOpen").classList.toggle("on-r", rD===90);
+  document.getElementById("aClose").classList.toggle("on-a", aD===0);
+  document.getElementById("aOpen").classList.toggle("on-a", aD===90);
+
+  document.getElementById("oriSame").className = !st.flip ? "on" : "";
+  document.getElementById("oriFlip").className = st.flip ? "on-inv" : "";
+
+  var matched = null;
+  document.querySelectorAll("#presetGrid .p-btn").forEach(function(b){
+    var m = (+b.dataset.r===rD && +b.dataset.a===aD && (b.dataset.f==="1")===st.flip);
+    b.classList.toggle("on", m);
+    if(m) matched = b.dataset.name;
+  });
+  document.getElementById("openDoors").textContent =
+    (matched || ("现 " + rD + "° / 锚 " + aD + "°" + (st.flip?" · 倒置":""))) + " ▾";
+
+  // Target exact transform for table readout
+  var xf = computeXf(st.tRDeg, st.tADeg, st.flip);
+  var dAng = rD - aD;
+  var rotTxt = st.flip
+    ? ("印记上下倒置（锚定重力反向）· 门角差 " + Math.abs(dAng) + "°")
+    : (dAng===0 ? "两门同态 · 0° 完全重合"
+       : dAng<0 ? ("锚定逆时针旋转 " + Math.abs(dAng) + "°（围绕 5 号门轴）")
+       : ("锚定顺时针旋转 " + dAng + "°（围绕 5 号门轴）"));
+
+  document.getElementById("infoBar").innerHTML =
+    '<div><span class="tag-b">现实 5 号门 ' + rD + '°</span> · <span class="tag-g">锚定 5 号门 ' + aD + '°</span></div>' +
+    '<div><b>' + rotTxt + '</b></div>';
+
+  // Rebuild correspondence table
+  var list = document.getElementById("corrList");
+  list.innerHTML = "";
+  ZONES.forEach(function(z){
+    var pA = realToAnch(xf, [(z.x0+z.x1)/2, (z.y0+z.y1)/2, STAMP_Z]);
+    var res = classifyXY(pA[0], pA[1]);
+    var row = document.createElement("div");
+    row.className = "row" + (st.selReal===z.id?" on":"") + (res.out?" out":"");
+    row.innerHTML =
+      '<span class="k">现实 ' + z.label + '</span>' +
+      '<span class="ar">↔</span>' +
+      '<span class="v">锚定 ' + res.text + '</span>';
+    row.addEventListener("click", function(){
+      st.selReal = (st.selReal === z.id) ? null : z.id;
+      syncUI(); reqDraw(); closeSheets();
+    });
+    list.appendChild(row);
+  });
+
+  // Update floating selection card
+  var sc = document.getElementById("selCard");
+  if(st.selReal){
+    var zr = ZONES.find(function(x){return x.id===st.selReal;});
+    if(zr){
+      var pA = realToAnch(xf, [(zr.x0+zr.x1)/2, (zr.y0+zr.y1)/2, STAMP_Z]);
+      var res = classifyXY(pA[0], pA[1]);
+      // Also compute what Real region overlaps Anchor's same room id!
+      var pRfromA = anchToReal(xf, [(zr.x0+zr.x1)/2, (zr.y0+zr.y1)/2, STAMP_Z]);
+      var rev = classifyXY(pRfromA[0], pRfromA[1]);
+      document.getElementById("scTitle").textContent = "现实 " + zr.label + "（" + zr.owner + "）";
+      document.getElementById("scDesc").textContent = "↳ 对应锚定：" + res.text;
+      document.getElementById("scMeta").textContent = "↳ 反向参考：锚定 " + zr.label + " 落在现实 " + rev.text;
+      sc.classList.add("show");
+    }
+  } else {
+    sc.classList.remove("show");
+  }
+}
+
+/* ==================== 6. Init Controls & Events ==================== */
+function initControls(){
+  var pg = document.getElementById("presetGrid");
+  PRESETS.forEach(function(p){
+    var b = document.createElement("button");
+    b.className = "p-btn";
+    b.dataset.r = p.rDeg; b.dataset.a = p.aDeg; b.dataset.f = p.flip?"1":"0"; b.dataset.name = p.name;
+    b.innerHTML = '<span class="pt">' + p.name + '</span><span class="ps">' + p.sub + '</span>';
+    b.addEventListener("click", function(){ setDoors(p.rDeg, p.aDeg, p.flip, false); closeSheets(); });
+    pg.appendChild(b);
+  });
+
+  document.getElementById("rClose").addEventListener("click", function(){ setDoors(0, st.tADeg, st.flip, false); });
+  document.getElementById("rOpen").addEventListener("click",  function(){ setDoors(90, st.tADeg, st.flip, false); });
+  document.getElementById("aClose").addEventListener("click", function(){ setDoors(st.tRDeg, 0, st.flip, false); });
+  document.getElementById("aOpen").addEventListener("click",  function(){ setDoors(st.tRDeg, 90, st.flip, false); });
+  document.getElementById("slR").addEventListener("input", function(){ setDoors(+this.value, st.tADeg, st.flip, true); });
+  document.getElementById("slA").addEventListener("input", function(){ setDoors(st.tRDeg, +this.value, st.flip, true); });
+
+  document.getElementById("oriSame").addEventListener("click", function(){ setDoors(st.tRDeg, st.tADeg, false, false); });
+  document.getElementById("oriFlip").addEventListener("click", function(){ setDoors(st.tRDeg, st.tADeg, true, false); });
+
+  document.getElementById("viewPills").addEventListener("click", function(e){
+    var b = e.target.closest("button[data-v]");
+    if(b){ setView(b.dataset.v); return; }
+    if(e.target.id==="resetBtn") setView(st.viewMode);
+  });
+  document.getElementById("refPills").addEventListener("click", function(e){
+    var b = e.target.closest("button[data-ref]"); if(!b) return;
+    st.ref = b.dataset.ref;
+    document.querySelectorAll("#refPills button").forEach(function(x){
+      x.classList.toggle("on-r", x.dataset.ref==="real" && st.ref==="real");
+      x.classList.toggle("on", x.dataset.ref==="anch" && st.ref==="anch");
+    });
+    reqDraw();
+  });
+
+  function bindTog(id, key, cls){
+    var el = document.getElementById(id);
+    el.addEventListener("click", function(){
+      st[key] = !st[key];
+      el.classList.toggle(cls, st[key]);
+      reqDraw();
+    });
+  }
+  bindTog("togReal",  "showReal",  "blue-on");
+  bindTog("togAnch",  "showAnch",  "on");
+  bindTog("togFurn",  "showFurn",  "on");
+  bindTog("togWalls", "showWalls", "on");
+  bindTog("togNums",  "showNums",  "on");
+
+  function setOpac(val){
+    st.anchOpac = val / 100;
+    document.getElementById("opacDesk").value = val;
+    document.getElementById("opacMob").value = val;
+    document.getElementById("opacVal").textContent = val + "%";
+    reqDraw();
+  }
+  document.getElementById("opacDesk").addEventListener("input", function(){ setOpac(+this.value); });
+  document.getElementById("opacMob").addEventListener("input", function(){ setOpac(+this.value); });
+  document.getElementById("scClear").addEventListener("click", function(){ st.selReal=null; syncUI(); reqDraw(); });
+
+  function stepPreset(dir){
+    var rD=Math.round(st.tRDeg), aD=Math.round(st.tADeg);
+    var idx = PRESETS.findIndex(function(p){ return p.rDeg===rD && p.aDeg===aD && p.flip===st.flip; });
+    if(idx<0) idx=0; else idx=(idx+dir+PRESETS.length)%PRESETS.length;
+    var p = PRESETS[idx];
+    setDoors(p.rDeg, p.aDeg, p.flip, false);
+  }
+  document.getElementById("prevP").addEventListener("click", function(){ stepPreset(-1); });
+  document.getElementById("nextP").addEventListener("click", function(){ stepPreset(1); });
+  document.getElementById("mobTopBtn").addEventListener("click", function(){
+    setView(st.viewMode==="top" ? "iso" : "top");
+    this.textContent = st.viewMode==="top" ? "切回 3D" : "俯视菲林";
+  });
+
+  // Mobile sheets
+  var bd = document.getElementById("sheetBd");
+  function openSheet(id){ closeSheets(); bd.classList.add("show"); document.getElementById(id).classList.add("show"); }
+  window.closeSheets = function(){ bd.classList.remove("show"); document.querySelectorAll(".sheet").forEach(function(s){s.classList.remove("show");}); };
+  bd.addEventListener("click", closeSheets);
+  document.querySelectorAll(".sheet [data-close]").forEach(function(b){ b.addEventListener("click", closeSheets); });
+  document.getElementById("openDoors").addEventListener("click", function(){ openSheet("shDoors"); });
+  document.getElementById("openTable").addEventListener("click", function(){ openSheet("shTable"); });
+  document.getElementById("openDisplay").addEventListener("click", function(){ openSheet("shDisplay"); });
+
+  // Help modal
+  var help = document.getElementById("help");
+  document.getElementById("helpBtn").addEventListener("click", function(){ help.classList.add("show"); });
+  document.getElementById("helpClose").addEventListener("click", function(){ help.classList.remove("show"); });
+  help.addEventListener("click", function(e){ if(e.target===help) help.classList.remove("show"); });
+
+  mountResponsive();
+}
+
+function mountResponsive(){
+  var desk = window.innerWidth >= 960;
+  document.getElementById(desk?"deskDoorsSlot":"mobDoorsSlot").appendChild(document.getElementById("doorsNode"));
+  document.getElementById(desk?"deskTableSlot":"mobTableSlot").appendChild(document.getElementById("tableNode"));
+  document.getElementById(desk?"deskDisplaySlot":"mobDisplaySlot").appendChild(document.getElementById("displayNode"));
+}
+
+/* ==================== 7. Pointer Gestures & Room Click Picking ==================== */
+function ptInPoly(x, y, poly){
+  var inside = false;
+  for(var i=0, j=poly.length-1; i<poly.length; j=i++){
+    var xi=poly[i][0], yi=poly[i][1], xj=poly[j][0], yj=poly[j][1];
+    if(((yi>y)!==(yj>y)) && (x < (xj-xi)*(y-yi)/(yj-yi)+xi)) inside = !inside;
+  }
+  return inside;
+}
+
+var ptrs = new Map(), downPos = null, moved = false, lastTap = 0, pinchDist = 0, pinchMid = null;
+cv.addEventListener("pointerdown", function(e){
+  cv.setPointerCapture(e.pointerId);
+  ptrs.set(e.pointerId, { x:e.clientX, y:e.clientY, btn:e.button, shift:e.shiftKey });
+  if(ptrs.size===1){
+    downPos = [e.clientX, e.clientY]; moved = false;
+  } else if(ptrs.size===2){
+    moved = true;
+    var arr = Array.from(ptrs.values());
+    pinchDist = Math.hypot(arr[0].x-arr[1].x, arr[0].y-arr[1].y);
+    pinchMid = [(arr[0].x+arr[1].x)/2, (arr[0].y+arr[1].y)/2];
+  }
+});
+cv.addEventListener("pointermove", function(e){
+  if(!ptrs.has(e.pointerId)) return;
+  var prev = ptrs.get(e.pointerId);
+  var dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+  ptrs.set(e.pointerId, { x:e.clientX, y:e.clientY, btn:prev.btn, shift:e.shiftKey });
+  if(downPos && Math.hypot(e.clientX-downPos[0], e.clientY-downPos[1]) > 5) moved = true;
+
+  if(ptrs.size===1){
+    if(prev.btn===2 || prev.shift || st.viewMode==="top"){
+      st.tPanX += dx; st.tPanY += dy;
+    } else {
+      st.tYaw -= dx * 0.0085;
+      st.tPitch = Math.max(0.05, Math.min(Math.PI/2-0.01, st.tPitch + dy * 0.0075));
+      if(st.viewMode!=="iso"){
+        st.viewMode = "iso";
+        document.querySelectorAll("#viewPills button[data-v]").forEach(function(b){ b.classList.toggle("on", b.dataset.v==="iso"); });
+      }
+    }
+    reqDraw();
+  } else if(ptrs.size===2){
+    var arr = Array.from(ptrs.values());
+    var nd = Math.hypot(arr[0].x-arr[1].x, arr[0].y-arr[1].y);
+    var nm = [(arr[0].x+arr[1].x)/2, (arr[0].y+arr[1].y)/2];
+    if(pinchDist>10) st.tZoom = Math.max(0.45, Math.min(3.0, st.tZoom * (nd / pinchDist)));
+    if(pinchMid){ st.tPanX += nm[0]-pinchMid[0]; st.tPanY += nm[1]-pinchMid[1]; }
+    pinchDist = nd; pinchMid = nm;
+    reqDraw();
+  }
+});
+function endPtr(e){
+  if(ptrs.size===1 && !moved){
+    var now = performance.now();
+    if(now - lastTap < 280){
+      setView(st.viewMode); lastTap = 0;
+    } else {
+      lastTap = now;
+      // Pick room under tap/click
+      var rect = cv.getBoundingClientRect();
+      var cx = e.clientX - rect.left, cy = e.clientY - rect.top;
+      for(var i=roomHitPolys.length-1; i>=0; i--){
+        if(ptInPoly(cx, cy, roomHitPolys[i].p)){
+          var id = roomHitPolys[i].id;
+          st.selReal = (st.selReal === id) ? null : id;
+          syncUI(); reqDraw();
+          break;
+        }
+      }
+    }
+  }
+  ptrs.delete(e.pointerId);
+  if(ptrs.size<2){ pinchDist=0; pinchMid=null; }
+}
+cv.addEventListener("pointerup", endPtr);
+cv.addEventListener("pointercancel", endPtr);
+cv.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+cv.addEventListener("wheel", function(e){
+  e.preventDefault();
+  st.tZoom = Math.max(0.45, Math.min(3.0, st.tZoom * (e.deltaY>0 ? 0.91 : 1.10)));
+  reqDraw();
+}, { passive:false });
+
+window.addEventListener("resize", function(){ resize(); mountResponsive(); });
+
+initControls();
+syncUI();
+resize();
+})();
+</script>
+</body>
+</html>

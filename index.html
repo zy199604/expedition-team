@@ -1,1355 +1,954 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#080b10">
-<meta name="format-detection" content="telephone=no">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<title>研究所 · 16 种重合（3D 空间构造）</title>
-<style>
-  :root{
-    --bg:#080b10;
-    --bg2:#0d121a;
-    --panel:#121822;
-    --panel2:#18202d;
-    --line:#253042;
-    --line2:#334259;
-    --ink:#edf2f8;
-    --dim:#8a99ad;
-    --muted:#5f6e82;
-    --accent:#f5c25b;
-    --accent-bg:rgba(245,194,91,0.15);
-    --real:#5ec8ff;
-    --real-bg:rgba(94,200,255,0.14);
-    --anch:#dce4ee;
-    --danger:#f87171;
-  }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink)}
-  body{
-    font:14px/1.45 -apple-system,BlinkMacSystemFont,"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
-    overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;
-  }
-  button,input,select{font-family:inherit;color:inherit}
-  button{cursor:pointer;transition:background .14s,border-color .14s,color .14s,transform .08s}
-  button:active{transform:scale(0.96)}
-
-  #app{
-    display:flex;flex-direction:column;
-    height:100vh;height:100dvh;width:100%;margin:0 auto;overflow:hidden;
-    padding-top:env(safe-area-inset-top);
-    padding-bottom:env(safe-area-inset-bottom);
-  }
-
-  /* Header */
-  header{
-    flex:none;display:flex;align-items:center;gap:8px;
-    padding:8px 12px;background:var(--bg2);border-bottom:1px solid var(--line);
-  }
-  .brand{display:flex;align-items:center;gap:8px;min-width:0}
-  .brand-dot{
-    width:9px;height:9px;border-radius:3px;
-    background:linear-gradient(135deg,var(--real),var(--accent));
-    box-shadow:0 0 8px rgba(94,200,255,0.45);flex:none;
-  }
-  header h1{font-size:14.5px;margin:0;font-weight:700;white-space:nowrap}
-  header .sub{font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:none}
-  .hdr-right{margin-left:auto;display:flex;align-items:center;gap:6px}
-  #chip{
-    display:inline-flex;align-items:center;gap:4px;height:32px;
-    border:1px solid var(--line2);background:var(--panel2);border-radius:9px;
-    padding:0 10px;color:var(--accent);font-size:12.5px;font-weight:700;
-  }
-  #chip small{font-weight:400;color:var(--dim);font-size:10.5px}
-  .icon-btn{
-    width:32px;height:32px;border-radius:9px;border:1px solid var(--line);
-    background:var(--panel);color:var(--dim);font-size:14px;font-weight:600;
-    display:inline-flex;align-items:center;justify-content:center;
-  }
-
-  /* Main */
-  #main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
-  #stageWrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:6px 8px 4px;gap:5px}
-  #stage{
-    position:relative;flex:1 1 auto;min-height:220px;
-    border-radius:14px;background:radial-gradient(circle at 50% 42%,#111826 0%,#080b10 80%);
-    border:1px solid var(--line);overflow:hidden;
-  }
-  canvas{
-    display:block;width:100%;height:100%;touch-action:none;
-    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
-    cursor:grab;
-  }
-  canvas:active{cursor:grabbing}
-
-  /* Stage Overlays — zero overlap on 360px+ phones */
-  .hud-top{
-    position:absolute;left:8px;right:8px;top:8px;
-    display:flex;align-items:flex-start;justify-content:space-between;gap:6px;
-    pointer-events:none;
-  }
-  #legend{
-    font-size:10.5px;color:var(--dim);
-    background:rgba(10,14,20,0.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-    border:1px solid var(--line);border-radius:8px;padding:4px 8px;line-height:1.45;
-  }
-  #legend .row{display:flex;align-items:center;gap:7px;white-space:nowrap}
-  #legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:3px;vertical-align:-1px}
-  #legend .hint{font-size:9.5px;color:var(--muted);display:none}
-  #legend .stamp-leg{display:none}
-
-  .hud-tr{display:flex;flex-direction:column;align-items:flex-end;gap:5px;pointer-events:auto}
-  .view-pills,.floor-pills{
-    display:flex;gap:2px;background:rgba(10,14,20,0.84);
-    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-    border:1px solid var(--line);border-radius:8px;padding:2px;
-  }
-  .view-pills button,.floor-pills button{
-    border:none;background:transparent;color:var(--dim);font-size:11px;
-    padding:4px 7px;border-radius:6px;font-weight:600;min-height:26px;
-  }
-  .floor-pills{align-items:center}
-  .floor-pills .fp-lbl{
-    font-size:10px;font-weight:700;padding:0 5px 0 4px;user-select:none;
-  }
-  .floor-pills.fp-r .fp-lbl{color:var(--real)}
-  .floor-pills.fp-a .fp-lbl{color:var(--anch)}
-  .view-pills button.on{background:var(--accent-bg);color:var(--accent)}
-  .floor-pills.fp-r button.on{background:var(--real-bg);color:var(--real)}
-  .floor-pills.fp-a button.on{background:var(--accent-bg);color:var(--accent)}
-
-  /* Selected Room Floating HUD */
-  #selHud{
-    position:absolute;left:8px;right:8px;bottom:8px;
-    pointer-events:none;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;
-  }
-  #selCard{
-    pointer-events:auto;display:none;align-items:center;gap:8px;
-    background:rgba(13,18,26,0.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    border:1px solid var(--accent);border-radius:10px;padding:6px 10px;
-    font-size:12px;max-width:100%;box-shadow:0 6px 20px rgba(0,0,0,0.5);
-  }
-  #selCard.show{display:inline-flex}
-  #selCard .sc-main{display:flex;flex-direction:column;gap:2px;min-width:0}
-  #selCard .sc-title{font-weight:700;color:var(--ink);font-size:12px}
-  #selCard .sc-desc{color:var(--dim);font-size:11px;line-height:1.45}
-  #selCard .sc-desc .lr{color:var(--real);font-weight:600}
-  #selCard .sc-desc .la{color:var(--accent);font-weight:600}
-  #selCard .sc-x{
-    border:1px solid var(--line2);background:var(--panel2);color:var(--dim);
-    width:26px;height:26px;border-radius:7px;font-size:14px;flex:none;
-    display:inline-flex;align-items:center;justify-content:center;
-  }
-
-  .opac-box{
-    display:none;pointer-events:auto;margin-left:auto;align-items:center;gap:6px;
-    background:rgba(10,14,20,0.84);backdrop-filter:blur(8px);
-    border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-size:10.5px;color:var(--dim);
-  }
-  .opac-box input[type=range]{width:66px;height:4px;accent-color:var(--accent);cursor:pointer}
-
-  /* Compact Info Strip */
-  #info{
-    flex:none;padding:2px 4px;font-size:11px;color:var(--dim);
-    display:flex;align-items:center;gap:6px;flex-wrap:wrap;line-height:1.35;
-  }
-  #info b{color:var(--ink);font-weight:600}
-  #info .r{color:var(--real);font-weight:600}
-  #info .a{color:var(--anch);font-weight:600}
-  #info .sep{color:var(--line2)}
-  #info .tag-rot{
-    padding:1px 6px;border-radius:5px;background:var(--panel2);
-    border:1px solid var(--line);color:var(--accent);font-size:10px;font-weight:600;
-  }
-
-  /* Mobile Thumb-Zone Dock (2 clean 42px rows) */
-  #mobileCtrl{
-    flex:none;display:flex;flex-direction:column;gap:6px;
-    padding:4px 8px 8px;background:var(--bg2);border-top:1px solid var(--line);
-  }
-  #bar{display:flex;align-items:center;gap:6px}
-  #bar .step{
-    width:46px;height:42px;border-radius:11px;border:1px solid var(--line);
-    background:var(--panel);color:var(--ink);font-size:20px;line-height:1;
-    display:inline-flex;align-items:center;justify-content:center;
-  }
-  #bar .cur{
-    flex:1;height:42px;border-radius:11px;border:1px solid var(--line2);
-    background:var(--panel2);color:var(--accent);font-size:13.5px;font-weight:700;
-  }
-  .act-row{display:flex;gap:6px}
-  .act-row button{
-    flex:1;height:40px;border-radius:10px;border:1px solid var(--line);
-    background:var(--panel);color:var(--dim);font-size:12.5px;font-weight:600;
-    padding:0 6px;white-space:nowrap;
-  }
-  .act-row button.primary{background:var(--real-bg);border-color:rgba(94,200,255,0.45);color:var(--real)}
-  .act-row button.on{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
-  .act-row button.blue-on{background:var(--real-bg);border-color:var(--real);color:var(--real)}
-
-  #sidePanel{display:none}
-
-  /* Bottom Sheets (Mobile) */
-  #bd{
-    position:fixed;inset:0;background:rgba(0,0,0,.62);opacity:0;pointer-events:none;
-    transition:opacity .18s;z-index:25;backdrop-filter:blur(2px);
-  }
-  #bd.show{opacity:1;pointer-events:auto}
-  .sheet{
-    position:fixed;left:0;right:0;bottom:0;z-index:30;
-    background:var(--bg2);border-top:1px solid var(--line2);border-radius:18px 18px 0 0;
-    transform:translateY(112%);transition:transform .22s cubic-bezier(.2,.8,.2,1);
-    max-height:78vh;display:flex;flex-direction:column;
-    padding:8px 14px calc(14px + env(safe-area-inset-bottom));
-    box-shadow:0 -12px 32px rgba(0,0,0,0.55);
-  }
-  .sheet.show{transform:translateY(0)}
-  .sheet .grab{
-    width:36px;height:4px;border-radius:2px;background:var(--line2);
-    margin:0 auto 8px;flex:none;
-  }
-  .sheet .hd{display:flex;align-items:center;gap:8px;padding:0 2px 10px;flex:none}
-  .sheet .hd h2{font-size:14.5px;margin:0;font-weight:700}
-  .sheet .hd .x{
-    margin-left:auto;width:32px;height:32px;border-radius:9px;
-    border:1px solid var(--line);background:var(--panel);color:var(--dim);font-size:16px;
-  }
-  .sheet .body{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-
-  /* Display Settings inside Mobile Sheet */
-  .disp-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-  .disp-grid button{
-    height:42px;border-radius:10px;border:1px solid var(--line);
-    background:var(--panel);color:var(--dim);font-size:13px;font-weight:600;
-  }
-  .disp-grid button.on{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
-  .disp-grid button.blue-on{background:var(--real-bg);border-color:var(--real);color:var(--real)}
-  .slider-row{
-    display:flex;align-items:center;gap:12px;padding:10px 12px;
-    border-radius:10px;background:var(--panel);border:1px solid var(--line);
-    font-size:13px;color:var(--dim);
-  }
-  .slider-row input[type=range]{flex:1;height:6px;accent-color:var(--accent)}
-  .slider-row b{color:var(--ink);width:38px;text-align:right;font-size:12.5px}
-
-  /* 4x4 Combo Grid */
-  .cGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:2px}
-  .cGrid .c{
-    border:1px solid var(--line);border-radius:10px;background:var(--panel);
-    color:var(--dim);font-size:13px;font-weight:700;padding:10px 2px 8px;
-    text-align:center;line-height:1.2;user-select:none;cursor:pointer;
-  }
-  .cGrid .c small{display:block;font-size:9.5px;font-weight:400;margin-top:2px;color:var(--muted)}
-  .cGrid .c.on{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
-  .cGrid .c.on small{color:#d8b56a}
-
-  /* Direction Toggle & Search (16px font prevents iOS Safari auto-zoom) */
-  .dirs{display:flex;gap:6px;margin-bottom:8px;flex:none}
-  .dirs button{
-    flex:1;height:36px;border-radius:9px;border:1px solid var(--line);
-    background:var(--panel);color:var(--dim);font-size:12.5px;font-weight:600;
-  }
-  .dirs button.on{background:var(--panel2);color:var(--ink);border-color:var(--line2)}
-  .tSearch{
-    width:100%;height:38px;margin-bottom:8px;padding:0 12px;flex:none;
-    border-radius:9px;border:1px solid var(--line);background:var(--bg);
-    color:var(--ink);font-size:16px;outline:none;
-  }
-  .tSearch:focus{border-color:var(--real)}
-  .tSearch::placeholder{color:var(--muted);font-size:13px}
-
-  /* Correspondence List */
-  .tList .row{
-    display:flex;align-items:center;gap:8px;padding:10px 12px;margin-bottom:6px;
-    border-radius:10px;background:var(--panel);border:1px solid var(--line);
-    font-size:13px;cursor:pointer;
-  }
-  .tList .row .k{flex:0 0 auto;color:var(--real);font-weight:600}
-  .tList .row .ar{color:var(--muted);font-size:11px;flex:none}
-  .tList .row .v{flex:1;color:var(--anch);text-align:right;font-size:12.5px}
-  .tList .row.on{border-color:var(--accent);background:var(--accent-bg)}
-  .tList .row.out .v{color:var(--danger)}
-
-  /* Help Modal */
-  #help{
-    position:fixed;inset:0;background:rgba(6,9,14,0.86);backdrop-filter:blur(6px);
-    display:none;align-items:center;justify-content:center;z-index:50;padding:16px;
-  }
-  #help.show{display:flex}
-  .help-box{
-    width:100%;max-width:440px;max-height:84vh;overflow-y:auto;
-    background:var(--bg2);border:1px solid var(--line2);border-radius:16px;
-    padding:18px 18px 16px;box-shadow:0 20px 50px rgba(0,0,0,0.65);
-  }
-  .help-box h2{font-size:16px;margin:0 0 10px;color:var(--accent)}
-  .help-box p{font-size:13px;color:#c9d3e0;line-height:1.68;margin:0 0 9px}
-  .help-box .k{color:var(--accent);font-weight:600}
-  .help-box .note{
-    font-size:11.5px;color:var(--muted);padding:8px 10px;border-radius:8px;
-    background:var(--panel);border:1px solid var(--line);margin-top:8px;
-  }
-  .help-box button{
-    width:100%;height:42px;border-radius:10px;border:1px solid var(--line2);
-    background:var(--panel2);color:var(--ink);font-size:14px;font-weight:600;margin-top:12px;
-  }
-
-  /* Desktop / Wide Tablet (>= 960px) */
-  @media (min-width:960px){
-    header{padding:10px 18px}
-    header .sub{display:inline}
-    #chip{display:none}
-    #legend .hint{display:block}
-    #legend .stamp-leg{display:inline}
-    .opac-box{display:flex}
-    #main{flex-direction:row}
-    #stageWrap{padding:12px 12px 12px 16px}
-    #mobileCtrl{display:none}
-    .tSearch{height:32px;font-size:12.5px}
-    .tList .row{padding:8px 10px;font-size:12.5px}
-    #sidePanel{
-      display:flex;flex-direction:column;width:360px;flex:none;
-      background:var(--bg2);border-left:1px solid var(--line);overflow:hidden;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>《远征队失联事件》· 残卷索引</title>
+  <style>
+    :root {
+      --bg-void: #06080c;
+      --bg-deep: #0b0f17;
+      --card-bg: rgba(15, 20, 30, 0.86);
+      --card-bg-hover: rgba(20, 27, 40, 0.94);
+      --border-subtle: rgba(198, 165, 102, 0.22);
+      --border-strong: rgba(214, 180, 114, 0.56);
+      --gold: #d2ae6d;
+      --gold-soft: #9e814d;
+      --gold-dim: rgba(210, 174, 109, 0.14);
+      --cyan: #72a8cf;
+      --cyan-dim: rgba(114, 168, 207, 0.14);
+      --crimson: #b85652;
+      --ink: #e8dfd0;
+      --ink-muted: #98a2b3;
+      --ink-faint: #667085;
+      --serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
     }
-    .sp-sec{padding:12px 14px;border-bottom:1px solid var(--line);flex:none}
-    .sp-sec.grow{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;border-bottom:none}
-    .sp-hd{
-      display:flex;align-items:center;justify-content:space-between;
-      margin-bottom:8px;font-size:12px;font-weight:700;color:var(--dim);
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
-    .sp-hd .step-mini{display:flex;gap:4px}
-    .sp-hd .step-mini button{
-      width:26px;height:24px;border-radius:6px;border:1px solid var(--line);
-      background:var(--panel);color:var(--ink);font-size:14px;line-height:1;
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-void);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
-    .sp-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:2px}
-    .sp-scroll::-webkit-scrollbar{width:5px}
-    .sp-scroll::-webkit-scrollbar-thumb{background:var(--line2);border-radius:4px}
-    .cGrid .c{padding:8px 2px 7px;font-size:12.5px}
-    .act-row button{height:34px;font-size:12px}
-  }
-</style>
-</head>
-<body>
-<div id="app">
-  <header>
-    <div class="brand">
-      <span class="brand-dot"></span>
-      <h1>研究所 · 16 种重合</h1>
-      <span class="sub">3D 空间构造交互演示 · 仅展示几何对应，不含剧情答案</span>
-    </div>
-    <div class="hdr-right">
-      <button id="chip">01 <small>切换</small></button>
-      <button class="icon-btn" id="helpBtn" title="使用说明">?</button>
-    </div>
-  </header>
 
-  <div id="main">
-    <div id="stageWrap">
-      <div id="stage">
-        <canvas id="cv"></canvas>
-        <div class="hud-top">
-          <div id="legend">
-            <div class="row">
-              <span><i style="background:#5ec8ff"></i>现实</span>
-              <span><i style="background:#dce4ee"></i>锚定</span>
-              <span class="stamp-leg"><i style="background:#f5c25b"></i>1-2 印记</span>
-            </div>
-            <div class="hint">拖动旋转 · 双指/滚轮缩放 · 双击复位 · 点击房间高亮</div>
-          </div>
+    /* Ambient abyssal background + subtle occult sigil canvas */
+    .abyss-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 72% 52% at 50% 10%, rgba(198, 165, 102, 0.08), transparent 65%),
+        radial-gradient(ellipse 60% 48% at 85% 82%, rgba(74, 122, 165, 0.08), transparent 65%),
+        radial-gradient(circle at 18% 72%, rgba(130, 56, 52, 0.05), transparent 55%),
+        linear-gradient(180deg, #05070a 0%, #090d14 50%, #06080c 100%);
+    }
 
-          <div class="hud-tr">
-            <div class="view-pills" id="viewPills">
-              <button data-v="iso" class="on">3D</button>
-              <button data-v="top">俯</button>
-              <button data-v="front">前</button>
-              <button data-v="side">侧</button>
-              <button id="reset" title="复位视角">↺</button>
-            </div>
-            <div class="floor-pills fp-r" id="floorPillsR" title="筛选现实楼层">
-              <span class="fp-lbl">现实</span>
-              <button data-f="0" class="on">全</button>
-              <button data-f="1">1F</button>
-              <button data-f="2">2F</button>
-              <button data-f="3">3F</button>
-            </div>
-            <div class="floor-pills fp-a" id="floorPillsA" title="筛选锚定楼层">
-              <span class="fp-lbl">锚定</span>
-              <button data-f="0" class="on">全</button>
-              <button data-f="1">1F</button>
-              <button data-f="2">2F</button>
-              <button data-f="3">3F</button>
-            </div>
-          </div>
-        </div>
+    #sigilCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.55;
+    }
 
-        <div id="selHud">
-          <div id="selCard">
-            <div class="sc-main">
-              <div class="sc-title" id="selTitle"></div>
-              <div class="sc-desc" id="selDesc"></div>
-            </div>
-            <button class="sc-x" id="selClear" title="取消高亮">×</button>
-          </div>
-          <div class="opac-box" title="调节锚定楼透明度">
-            <span>锚定透明度</span>
-            <input type="range" id="opacSliderDesk" min="15" max="100" value="75">
-          </div>
-        </div>
-      </div>
+    .page-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 18px 56px;
+    }
 
-      <div id="info"></div>
-    </div>
+    /* Top utility bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 28px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(198, 165, 102, 0.14);
+    }
 
-    <!-- Mobile Thumb-Zone Controls -->
-    <div id="mobileCtrl">
-      <div id="bar">
-        <button class="step" id="prevC" aria-label="上一个">‹</button>
-        <button class="cur" id="curC">01 · 外锁 / 外锁 ▾</button>
-        <button class="step" id="nextC" aria-label="下一个">›</button>
-      </div>
-      <div class="act-row">
-        <button id="openTable" class="primary">对应表</button>
-        <button data-q="3-2">标 3-2</button>
-        <button data-q="1-6">标 1-6</button>
-        <button id="openDisplay">显示 ▾</button>
-      </div>
-    </div>
+    .archive-code {
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
 
-    <!-- Desktop Sidebar -->
-    <aside id="sidePanel">
-      <div class="sp-sec">
-        <div class="sp-hd">
-          <span>16 种重合方式（现实 / 锚定）</span>
-          <div class="step-mini">
-            <button id="prevC_d" title="上一个 (←)">‹</button>
-            <button id="nextC_d" title="下一个 (→)">›</button>
-          </div>
-        </div>
-        <div class="cGrid" id="cGridDesk"></div>
-      </div>
+    .archive-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 10px rgba(210, 174, 109, 0.75);
+    }
 
-      <div class="sp-sec">
-        <div class="sp-hd"><span>快捷标注与显示</span></div>
-        <div class="act-row" style="margin-bottom:6px">
-          <button data-q="3-2">标 3-2</button>
-          <button data-q="1-6">标 1-6</button>
-          <button id="labBtn_d" class="on">房号·现实</button>
-        </div>
-        <div class="act-row">
-          <button id="axR_d" class="blue-on">现实轴</button>
-          <button id="axA_d">锚定轴</button>
-          <button id="pinDoorBtn_d" class="on">1-2 印记点</button>
-        </div>
-      </div>
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
-      <div class="sp-sec grow">
-        <div class="sp-hd"><span>房间空间对应表</span></div>
-        <div class="dirs" id="dirsDesk">
-          <button data-d="r2a" class="on">现实 → 锚定</button>
-          <button data-d="a2r">锚定 → 现实</button>
-        </div>
-        <input type="text" class="tSearch" id="tSearchDesk" placeholder="筛选房号（如 3-2、1-6、走廊）…">
-        <div class="sp-scroll tList" id="tListDesk"></div>
-      </div>
-    </aside>
-  </div>
-</div>
+    .ghost-btn {
+      appearance: none;
+      background: rgba(15, 20, 30, 0.72);
+      border: 1px solid var(--border-subtle);
+      color: var(--ink-muted);
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+    }
 
-<!-- Mobile Bottom Sheets -->
-<div id="bd"></div>
+    .ghost-btn:hover,
+    .ghost-btn:focus-visible {
+      border-color: var(--border-strong);
+      color: var(--gold);
+      background: rgba(24, 31, 45, 0.9);
+      outline: none;
+    }
 
-<div class="sheet" id="shCombo">
-  <div class="grab"></div>
-  <div class="hd"><h2>16 种重合方式</h2><button class="x" data-close>×</button></div>
-  <div class="body"><div class="cGrid" id="cGridMob"></div></div>
-</div>
+    /* Hero section */
+    .hero {
+      text-align: center;
+      padding: 12px 6px 26px;
+    }
 
-<div class="sheet" id="shTable">
-  <div class="grab"></div>
-  <div class="hd"><h2>房间对应表（点选即在 3D 中高亮）</h2><button class="x" data-close>×</button></div>
-  <div class="dirs" id="dirsMob">
-    <button data-d="r2a" class="on">现实 → 锚定</button>
-    <button data-d="a2r">锚定 → 现实</button>
-  </div>
-  <input type="text" class="tSearch" id="tSearchMob" placeholder="筛选房号（如 3-2、1-6、走廊）…">
-  <div class="body tList" id="tListMob"></div>
-</div>
+    .crest-wrap {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 18px;
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
 
-<div class="sheet" id="shDisplay">
-  <div class="grab"></div>
-  <div class="hd"><h2>显示设置</h2><button class="x" data-close>×</button></div>
-  <div class="disp-grid">
-    <button id="labBtn" class="on">房号·现实</button>
-    <button id="pinDoorBtn" class="on">1-2 印记点</button>
-    <button id="axR" class="blue-on">现实坐标轴</button>
-    <button id="axA">锚定坐标轴</button>
-  </div>
-  <div class="slider-row">
-    <span>锚定楼透明度</span>
-    <input type="range" id="opacSliderMob" min="15" max="100" value="75">
-    <b id="opacVal">75%</b>
-  </div>
-</div>
+    .crest-svg {
+      width: 68px;
+      height: 68px;
+      color: var(--gold);
+      filter: drop-shadow(0 0 14px rgba(210, 174, 109, 0.22));
+    }
 
-<!-- Help Modal -->
-<div id="help">
-  <div class="help-box">
-    <h2>使用说明</h2>
-    <p><span class="k">手势操作：</span>单指拖动旋转（带惯性），双指捏合缩放，<b>双击画面</b>快速复位视角，<b>轻点任意房间</b>直接在 3D 中高亮并查看对应关系。</p>
-    <p><span class="k">蓝色＝现实楼，银灰＝锚定楼。</span>点底部 <b>‹ ›</b> 或中间编号切换 16 种重合，可平滑观察锚定楼如何围绕 1-2 印记旋转错位。</p>
-    <p><span class="k">对应表与快捷标房：</span>点「对应表」选任意行会自动收起抽屉并在 3D 图中高亮对应区域；点「标 3-2」「标 1-6」同时标出同一间房在两世界的位置。</p>
-    <p><span class="k">分楼层查看：</span>右上角可一键切 <b>3D / 俯 / 前 / 侧</b> 视角，并可分别独立筛选<b>现实</b>与<b>锚定</b>的 <b>全 / 1F / 2F / 3F</b>；点「显示」可调锚定楼透明度与房号/坐标轴。</p>
-    <div class="note">本工具仅展示空间几何对应关系，不含剧情与答案。暗场阶段请勿掏手机。</div>
-    <button id="helpClose">知道了</button>
-  </div>
-</div>
+    .hero-eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.26em;
+      color: var(--gold-soft);
+      margin-bottom: 10px;
+    }
 
-<script>
-(function(){
-"use strict";
+    .hero-title {
+      font-family: var(--serif);
+      font-size: clamp(28px, 6vw, 42px);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+      line-height: 1.25;
+      margin-bottom: 12px;
+      text-shadow: 0 2px 20px rgba(0, 0, 0, 0.65);
+    }
 
-/* ================= 建筑模型：5 米方格（100% 保持原几何参数） ================= */
-var W=20, DN=5, DC=5, DS=5, H=5, D=15;
-function boxOf(id){
-  if(!id||id==="外部") return null;
-  if(id==="走廊") return {x0:0,x1:W,y0:DN,y1:DN+DC,z0:0,z1:H};
-  var m=/^([123])-([1-7])$/.exec(id); if(!m) return null;
-  var f=+m[1], n=+m[2], x0,x1,y0,y1;
-  if(n>=4){ x0=W*(n-4)/4; x1=W*(n-3)/4; y0=0; y1=DN; }
-  else { var sp={1:[0,5],2:[5,15],3:[15,20]}[n]; x0=sp[0]; x1=sp[1]; y0=DN+DC; y1=D; }
-  return {x0:x0,x1:x1,y0:y0,y1:y1,z0:(f-1)*H,z1:f*H};
-}
-var ROOMS=[];
-[1,2,3].forEach(function(f){ for(var n=1;n<=7;n++) ROOMS.push(f+"-"+n); });
+    .hero-epigraph {
+      font-family: var(--serif);
+      font-size: clamp(14px, 2.6vw, 16px);
+      color: var(--ink-muted);
+      max-width: 560px;
+      margin: 0 auto 20px;
+      letter-spacing: 0.04em;
+    }
 
-/* ================= 印记变换模型（16 张官方表反解，残差 0） ================= */
-function frameOf(n,u){
-  var nn=n.slice(), uu=u.slice();
-  var d=uu[0]*nn[0]+uu[1]*nn[1]+uu[2]*nn[2];
-  for(var i=0;i<3;i++) uu[i]-=nn[i]*d;
-  var L=Math.hypot(uu[0],uu[1],uu[2]);
-  for(i=0;i<3;i++) uu[i]/=L;
-  var w=[nn[1]*uu[2]-nn[2]*uu[1], nn[2]*uu[0]-nn[0]*uu[2], nn[0]*uu[1]-nn[1]*uu[0]];
-  return [[uu[0],w[0],nn[0]],[uu[1],w[1],nn[1]],[uu[2],w[2],nn[2]]];
-}
-var FRAME=[frameOf([0,1,0],[0,0,1]),frameOf([0,1,0],[1,0,0]),
-           frameOf([1,0,0],[0,-1,0]),frameOf([1,0,0],[0,0,1])];
-var P_OUT=[7.5,0,2.5], P_IN=[0,12.5,2.5];
-var STN=["外锁","外开","内开","内锁"];
+    .seal-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
 
-function mul(A,B){
-  var C=[[0,0,0],[0,0,0],[0,0,0]];
-  for(var i=0;i<3;i++) for(var j=0;j<3;j++){
-    var s=0; for(var k=0;k<3;k++) s+=A[i][k]*B[k][j];
-    C[i][j]=s;
-  }
-  return C;
-}
-function tr(A){return [[A[0][0],A[1][0],A[2][0]],[A[0][1],A[1][1],A[2][1]],[A[0][2],A[1][2],A[2][2]]];}
-function ap(A,v){return [A[0][0]*v[0]+A[0][1]*v[1]+A[0][2]*v[2],
-                         A[1][0]*v[0]+A[1][1]*v[1]+A[1][2]*v[2],
-                         A[2][0]*v[0]+A[2][1]*v[1]+A[2][2]*v[2]];}
-function subv(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]];}
-function addv(a,b){return [a[0]+b[0],a[1]+b[1],a[2]+b[2]];}
-function xf(M,p){ return M?addv(ap(M.R,p),M.t):p; }
+    .seal-badge {
+      font-size: 12px;
+      color: var(--ink-muted);
+      background: rgba(15, 20, 30, 0.78);
+      border: 1px solid rgba(198, 165, 102, 0.2);
+      padding: 5px 12px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
 
-var COMBO={};
-for(var ai=0;ai<4;ai++){
-  var order=[ai].concat([0,1,2,3].filter(function(x){return x!==ai;}));
-  for(var ri=0;ri<4;ri++){
-    var nn=ai*4+ri+1;
-    COMBO[(nn<10?"0":"")+nn]={r:order[ri],a:ai};
-  }
-}
-var CODES=Object.keys(COMBO).sort();
-function transformOf(no){
-  var c=COMBO[no], R=mul(FRAME[c.r],tr(FRAME[c.a]));
-  var pr=(c.r>=2)?P_IN:P_OUT, pa=(c.a>=2)?P_IN:P_OUT;
-  return {R:R,t:subv(pr,ap(R,pa)),pr:pr,pa:pa};
-}
-function invT(T){
-  var Rt=tr(T.R);
-  return {R:Rt,t:ap(Rt,[-T.t[0],-T.t[1],-T.t[2]])};
-}
+    .seal-badge.safe {
+      color: var(--gold);
+      border-color: rgba(210, 174, 109, 0.38);
+      background: rgba(210, 174, 109, 0.08);
+    }
 
-/* ================= 四元数 SLERP ================= */
-function matToQuat(m){
-  var trace=m[0][0]+m[1][1]+m[2][2], w,x,y,z,s;
-  if(trace>0){
-    s=0.5/Math.sqrt(trace+1.0);
-    w=0.25/s; x=(m[2][1]-m[1][2])*s; y=(m[0][2]-m[2][0])*s; z=(m[1][0]-m[0][1])*s;
-  } else if(m[0][0]>m[1][1] && m[0][0]>m[2][2]){
-    s=2.0*Math.sqrt(1.0+m[0][0]-m[1][1]-m[2][2]);
-    w=(m[2][1]-m[1][2])/s; x=0.25*s; y=(m[0][1]+m[1][0])/s; z=(m[0][2]+m[2][0])/s;
-  } else if(m[1][1]>m[2][2]){
-    s=2.0*Math.sqrt(1.0+m[1][1]-m[0][0]-m[2][2]);
-    w=(m[0][2]-m[2][0])/s; x=(m[0][1]+m[1][0])/s; y=0.25*s; z=(m[1][2]+m[2][1])/s;
-  } else {
-    s=2.0*Math.sqrt(1.0+m[2][2]-m[0][0]-m[1][1]);
-    w=(m[1][0]-m[0][1])/s; x=(m[0][2]+m[2][0])/s; y=(m[1][2]+m[2][1])/s; z=0.25*s;
-  }
-  var len=Math.hypot(w,x,y,z)||1;
-  return [w/len,x/len,y/len,z/len];
-}
-function quatToMat(q){
-  var w=q[0],x=q[1],y=q[2],z=q[3];
-  return [
-    [1-2*(y*y+z*z), 2*(x*y-z*w),   2*(x*z+y*w)],
-    [2*(x*y+z*w),   1-2*(x*x+z*z), 2*(y*z-x*w)],
-    [2*(x*z-y*w),   2*(y*z+x*w),   1-2*(x*x+y*y)]
-  ];
-}
-function slerp(qa,qb,t){
-  var dot=qa[0]*qb[0]+qa[1]*qb[1]+qa[2]*qb[2]+qa[3]*qb[3];
-  var q2=qb.slice();
-  if(dot<0){ dot=-dot; for(var i=0;i<4;i++) q2[i]=-q2[i]; }
-  if(dot>0.9995){
-    var r=[qa[0]+t*(q2[0]-qa[0]), qa[1]+t*(q2[1]-qa[1]), qa[2]+t*(q2[2]-qa[2]), qa[3]+t*(q2[3]-qa[3])];
-    var l=Math.hypot(r[0],r[1],r[2],r[3])||1;
-    return [r[0]/l,r[1]/l,r[2]/l,r[3]/l];
-  }
-  var th=Math.acos(Math.min(1,Math.max(-1,dot)));
-  var s0=Math.sin((1-t)*th)/Math.sin(th), s1=Math.sin(t*th)/Math.sin(th);
-  return [qa[0]*s0+q2[0]*s1, qa[1]*s0+q2[1]*s1, qa[2]*s0+q2[2]*s1, qa[3]*s0+q2[3]*s1];
-}
+    /* Filter tabs */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 8px 0 24px;
+    }
 
-/* ================= 空间查询与覆盖率 ================= */
-function locate(p){
-  var x=p[0],y=p[1],z=p[2];
-  for(var i=0;i<ROOMS.length;i++){
-    var b=boxOf(ROOMS[i]);
-    if(x>=b.x0-1e-6&&x<=b.x1+1e-6&&y>=b.y0-1e-6&&y<=b.y1+1e-6&&z>=b.z0-1e-6&&z<=b.z1+1e-6) return ROOMS[i];
-  }
-  if(x>=0-1e-6&&x<=W+1e-6&&y>=DN-1e-6&&y<=DN+DC+1e-6&&z>=0-1e-6&&z<=H+1e-6) return "走廊";
-  return "外部";
-}
-function coverage(id, direction){
-  var b=boxOf(id); if(!b) return [];
-  var T=transformOf(combo);
-  var M=(direction==="a2r")?T:invT(T);
-  var N=4, cnt={}, total=0;
-  for(var i=0;i<N;i++){
-    var x=b.x0+(b.x1-b.x0)*(i+0.5)/N;
-    for(var j=0;j<N;j++){
-      var y=b.y0+(b.y1-b.y0)*(j+0.5)/N;
-      for(var k=0;k<2;k++){
-        var z=(k===0)?(b.z0+1.2):(b.z1-1.2);
-        var q=addv(ap(M.R,[x,y,z]),M.t);
-        var r=locate(q);
-        cnt[r]=(cnt[r]||0)+1; total++;
+    .filter-tab {
+      appearance: none;
+      background: rgba(13, 18, 27, 0.78);
+      border: 1px solid rgba(152, 162, 179, 0.2);
+      color: var(--ink-muted);
+      font-size: 13px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-tab:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .filter-tab.active {
+      background: var(--gold-dim);
+      border-color: var(--gold);
+      color: var(--gold);
+      font-weight: 600;
+      box-shadow: 0 0 18px rgba(210, 174, 109, 0.14);
+    }
+
+    /* Cards grid */
+    .dossier-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 820px) {
+      .dossier-grid {
+        grid-template-columns: 1fr;
       }
     }
-  }
-  var arr=[];
-  for(var key in cnt) if(cnt.hasOwnProperty(key)) arr.push([key,cnt[key]/total]);
-  arr.sort(function(a,b2){ return b2[1]-a[1]; });
-  return arr;
-}
-function covText(cov){
-  if(!cov.length) return "—";
-  var parts=[], rest=0;
-  cov.forEach(function(it,i){
-    if(i<2 && it[1]>=0.12) parts.push(it[0]+" "+Math.round(it[1]*100)+"%");
-    else rest+=it[1];
-  });
-  if(rest>0.12) parts.push("其他 "+Math.round(rest*100)+"%");
-  return parts.join(" · ");
-}
 
-/* ================= 状态、惯性与动画 ================= */
-var cv=document.getElementById("cv"), ctx=cv.getContext("2d");
-var vw=0, vh=0, dpr=1;
-var yaw=0.96, pitch=0.46, zoom=0.94;
-var velYaw=0, velPitch=0;
-var targetCam=null;
-var camT=[W/2,D/2,H*1.5], camD=46, camF=460;
-
-var combo="01", dir="r2a", hlR=null, hlA=null, quick=null, pinned=null;
-var showAxR=true, showAxA=false, showStamp=true;
-var labMode=1, floorR=0, floorA=0, anchOpacity=0.75, searchQuery="";
-
-var curT=transformOf("01"), animT=null, rafId=0, hitTargets=[];
-
-function scheduleDraw(){
-  if(rafId) return;
-  rafId=requestAnimationFrame(tick);
-}
-function tick(now){
-  rafId=0;
-  var needMore=false;
-  if(animT){
-    var u=Math.min(1,(now-animT.start)/animT.dur);
-    var e=1-Math.pow(1-u,3);
-    var q=slerp(animT.q0,animT.q1,e);
-    curT={
-      R:quatToMat(q),
-      t:[animT.t0[0]+(animT.t1[0]-animT.t0[0])*e,
-         animT.t0[1]+(animT.t1[1]-animT.t0[1])*e,
-         animT.t0[2]+(animT.t1[2]-animT.t0[2])*e],
-      pr:animT.pr, pa:animT.pa
-    };
-    if(u<1) needMore=true;
-    else { curT=transformOf(combo); animT=null; }
-  }
-  if(targetCam){
-    var dy=targetCam.yaw-yaw;
-    while(dy>Math.PI) dy-=Math.PI*2;
-    while(dy<-Math.PI) dy+=Math.PI*2;
-    yaw+=dy*0.18;
-    pitch+=(targetCam.pitch-pitch)*0.18;
-    zoom+=(targetCam.zoom-zoom)*0.18;
-    if(Math.abs(dy)>0.003 || Math.abs(targetCam.pitch-pitch)>0.003 || Math.abs(targetCam.zoom-zoom)>0.003){
-      needMore=true;
-    } else {
-      yaw=targetCam.yaw; pitch=targetCam.pitch; zoom=targetCam.zoom; targetCam=null;
+    .dossier-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 18px 18px 16px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: transform 0.24s ease, border-color 0.24s ease, background 0.24s ease, box-shadow 0.24s ease;
     }
-  } else if(!dragging && (Math.abs(velYaw)>0.0006 || Math.abs(velPitch)>0.0006)){
-    yaw+=velYaw;
-    pitch=Math.max(0.03,Math.min(1.50,pitch+velPitch));
-    velYaw*=0.90; velPitch*=0.88;
-    needMore=true;
-  } else if(!dragging){
-    velYaw=0; velPitch=0;
-  }
-  draw();
-  if(needMore) scheduleDraw();
-}
 
-/* ================= 3D 投影与绘制 ================= */
-function projD(p){
-  var x=p[0]-camT[0], y=p[1]-camT[1], z=p[2]-camT[2];
-  var cy=Math.cos(yaw), sy=Math.sin(yaw);
-  var x1=x*cy-y*sy, y1=-x*sy-y*cy;
-  var cp=Math.cos(pitch), sp=Math.sin(pitch);
-  var y2=y1*cp-z*sp, z2=y1*sp+z*cp;
-  var d=Math.max(0.4,y2+camD);
-  return {x:vw/2+camF*zoom*x1/d, y:vh*0.54-camF*zoom*z2/d, d:y2+camD};
-}
-function fitCam(T){
-  var cs=[[0,0,0],[W,0,0],[W,D,0],[0,D,0],[0,0,3*H],[W,0,3*H],[W,D,3*H],[0,D,3*H]];
-  var sx=0,sy=0,sz=0,cnt=0;
-  cs.forEach(function(c){
-    sx+=c[0]; sy+=c[1]; sz+=c[2]; cnt++;
-    if(T){ var q=xf(T,c); sx+=q[0]; sy+=q[1]; sz+=q[2]; cnt++; }
-  });
-  camT=[sx/cnt, sy/cnt, sz/cnt];
-  var maxR=1;
-  cs.forEach(function(c){
-    var pts2=[c]; if(T) pts2.push(xf(T,c));
-    pts2.forEach(function(p){ maxR=Math.max(maxR,Math.hypot(p[0]-camT[0],p[1]-camT[1],p[2]-camT[2])); });
-  });
-  camD=Math.max(18,maxR*2.72);
-  camF=Math.min(vw,vh)*1.08;
-}
-function faceShade(p0,p1,p2){
-  var u=[p1[0]-p0[0],p1[1]-p0[1],p1[2]-p0[2]];
-  var v=[p2[0]-p0[0],p2[1]-p0[1],p2[2]-p0[2]];
-  var n=[u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]];
-  var L=Math.hypot(n[0],n[1],n[2])||1;
-  var dot=Math.abs((n[0]*0.45-n[1]*0.52+n[2]*0.72)/L);
-  return 0.65+0.42*dot;
-}
-
-function draw(){
-  if(!cv.width) return;
-  ctx.setTransform(1,0,0,1,0,0);
-  ctx.clearRect(0,0,cv.width,cv.height);
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-
-  var T=curT;
-  fitCam(T);
-
-  ctx.save();
-  ctx.strokeStyle="rgba(94,200,255,0.06)"; ctx.lineWidth=1;
-  for(var gx=-5;gx<=W+5;gx+=5){
-    var g1=projD([gx,-5,0]), g2=projD([gx,D+5,0]);
-    ctx.beginPath(); ctx.moveTo(g1.x,g1.y); ctx.lineTo(g2.x,g2.y); ctx.stroke();
-  }
-  for(var gy=-5;gy<=D+5;gy+=5){
-    var g3=projD([-5,gy,0]), g4=projD([W+5,gy,0]);
-    ctx.beginPath(); ctx.moveTo(g3.x,g3.y); ctx.lineTo(g4.x,g4.y); ctx.stroke();
-  }
-  ctx.restore();
-
-  var faces=[];
-  function addQuad(pts3,rgb,aFill,aLine,lw,segs,segCol){
-    var sh=faceShade(pts3[0],pts3[1],pts3[2]);
-    var r=Math.min(255,Math.round(rgb[0]*sh));
-    var g=Math.min(255,Math.round(rgb[1]*sh));
-    var b=Math.min(255,Math.round(rgb[2]*sh));
-    faces.push({
-      p:pts3.map(projD),
-      fill:"rgba("+r+","+g+","+b+","+aFill.toFixed(3)+")",
-      line:"rgba("+r+","+g+","+b+","+aLine.toFixed(3)+")",
-      lw:lw, segs:segs, segCol:segCol
-    });
-  }
-  function floorSegs(M,z){
-    var out=[[[0,0,z],[W,0,z]],[[W,0,z],[W,D,z]],[[W,D,z],[0,D,z]],[[0,D,z],[0,0,z]],
-             [[0,DN,z],[W,DN,z]],[[0,DN+DC,z],[W,DN+DC,z]]];
-    for(var k=1;k<4;k++) out.push([[W*k/4,0,z],[W*k/4,DN,z]]);
-    [5,15].forEach(function(xx){ out.push([[xx,DN+DC,z],[xx,D,z]]); });
-    return out.map(function(sg){ return [projD(xf(M,sg[0])), projD(xf(M,sg[1]))]; });
-  }
-  function P3(x,y,z,M){ return xf(M,[x,y,z]); }
-
-  var ao=anchOpacity;
-  var bands=[
-    {M:T,   rgb:[216,226,238], fl:0.06*ao, li:0.55*ao, wf:0.095*ao, wl:0.38*ao, inner:0.25*ao},
-    {M:null,rgb:[94,200,255],  fl:0.075,   li:0.82,    wf:0.105,    wl:0.55,    inner:0.34}
-  ];
-
-  bands.forEach(function(b){
-    var fl=b.M?floorA:floorR;
-    var fStart=fl?fl:1, fEnd=fl?fl:3;
-    for(var f2=fStart;f2<=fEnd;f2++){
-      var z0=(f2-1)*H, z1=f2*H;
-      var sc="rgba("+b.rgb[0]+","+b.rgb[1]+","+b.rgb[2]+","+(b.li*0.75).toFixed(3)+")";
-      addQuad([P3(0,0,z0,b.M),P3(W,0,z0,b.M),P3(W,D,z0,b.M),P3(0,D,z0,b.M)], b.rgb, b.fl, b.li, 1.15, floorSegs(b.M,z0), sc);
-      addQuad([P3(0,0,z0,b.M),P3(W,0,z0,b.M),P3(W,0,z1,b.M),P3(0,0,z1,b.M)], b.rgb, b.wf, b.wl, 0.9);
-      addQuad([P3(W,0,z0,b.M),P3(W,D,z0,b.M),P3(W,D,z1,b.M),P3(W,0,z1,b.M)], b.rgb, b.wf, b.wl, 0.9);
-      addQuad([P3(W,D,z0,b.M),P3(0,D,z0,b.M),P3(0,D,z1,b.M),P3(W,D,z1,b.M)], b.rgb, b.wf, b.wl, 0.9);
-      addQuad([P3(0,D,z0,b.M),P3(0,0,z0,b.M),P3(0,0,z1,b.M),P3(0,D,z1,b.M)], b.rgb, b.wf, b.wl, 0.9);
-      addQuad([P3(0,DN,z0,b.M),P3(W,DN,z0,b.M),P3(W,DN,z1,b.M),P3(0,DN,z1,b.M)], b.rgb, b.wf*0.65, b.inner, 0.7);
-      addQuad([P3(0,DN+DC,z0,b.M),P3(W,DN+DC,z0,b.M),P3(W,DN+DC,z1,b.M),P3(0,DN+DC,z1,b.M)], b.rgb, b.wf*0.65, b.inner, 0.7);
+    .dossier-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      pointer-events: none;
+      background: linear-gradient(155deg, rgba(210, 174, 109, 0.08), transparent 42%);
+      opacity: 0.6;
     }
-    var rz=fEnd*H;
-    addQuad([P3(0,0,rz,b.M),P3(W,0,rz,b.M),P3(W,D,rz,b.M),P3(0,D,rz,b.M)], b.rgb, b.fl*0.8, b.li, 1.45);
-  });
 
-  faces.sort(function(a,b){
-    var da=0,db=0;
-    for(var i=0;i<a.p.length;i++) da+=a.p[i].d;
-    for(var j=0;j<b.p.length;j++) db+=b.p[j].d;
-    return db/b.p.length - da/a.p.length;
-  });
+    .dossier-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-strong);
+      background: var(--card-bg-hover);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
 
-  faces.forEach(function(fc){
-    ctx.beginPath();
-    for(var i=0;i<fc.p.length;i++) i?ctx.lineTo(fc.p[i].x,fc.p[i].y):ctx.moveTo(fc.p[i].x,fc.p[i].y);
-    ctx.closePath();
-    ctx.fillStyle=fc.fill; ctx.fill();
-    ctx.strokeStyle=fc.line; ctx.lineWidth=fc.lw; ctx.stroke();
-    if(fc.segs){
-      ctx.strokeStyle=fc.segCol; ctx.lineWidth=0.75;
-      fc.segs.forEach(function(sg){
-        ctx.beginPath(); ctx.moveTo(sg[0].x,sg[0].y); ctx.lineTo(sg[1].x,sg[1].y); ctx.stroke();
+    .dossier-card.hidden {
+      display: none;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .vol-num {
+      font-family: var(--serif);
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      color: var(--gold);
+    }
+
+    .stage-pill {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(114, 168, 207, 0.34);
+      background: var(--cyan-dim);
+      color: #a6d0ec;
+    }
+
+    .stage-pill.gold-pill {
+      border-color: rgba(210, 174, 109, 0.36);
+      background: var(--gold-dim);
+      color: var(--gold);
+    }
+
+    /* Wireframe preview plate inside card */
+    .sigil-plate {
+      position: relative;
+      z-index: 1;
+      height: 126px;
+      border-radius: 11px;
+      background: radial-gradient(circle at 50% 50%, rgba(18, 26, 40, 0.9), rgba(7, 10, 16, 0.96));
+      border: 1px solid rgba(198, 165, 102, 0.16);
+      display: grid;
+      place-items: center;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .sigil-plate svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .card-title {
+      position: relative;
+      z-index: 1;
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    .card-desc {
+      position: relative;
+      z-index: 1;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      line-height: 1.65;
+      margin-bottom: 14px;
+      flex: 1;
+    }
+
+    .card-features {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .feat-chip {
+      font-size: 11.5px;
+      color: #b8c2d1;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .card-actions {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .enter-btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: #10141c;
+      background: linear-gradient(135deg, #dfc084 0%, #bd9652 100%);
+      padding: 10px 14px;
+      border-radius: 10px;
+      transition: filter 0.2s ease, transform 0.15s ease;
+    }
+
+    .enter-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .enter-btn:active {
+      transform: scale(0.98);
+    }
+
+    .copy-btn {
+      appearance: none;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      color: var(--ink-muted);
+      font-size: 12.5px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(210, 174, 109, 0.09);
+    }
+
+    /* Guide accordion panel */
+    .guide-panel {
+      background: rgba(12, 16, 24, 0.84);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .guide-toggle {
+      width: 100%;
+      appearance: none;
+      background: transparent;
+      border: none;
+      color: var(--ink);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-align: left;
+    }
+
+    .guide-toggle:hover {
+      background: rgba(210, 174, 109, 0.05);
+    }
+
+    .guide-toggle-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--gold);
+      font-family: var(--serif);
+      font-size: 15px;
+    }
+
+    .chevron {
+      font-size: 12px;
+      color: var(--ink-muted);
+      transition: transform 0.22s ease;
+    }
+
+    .guide-panel.open .chevron {
+      transform: rotate(180deg);
+    }
+
+    .guide-body {
+      display: none;
+      padding: 0 18px 18px;
+      border-top: 1px solid rgba(198, 165, 102, 0.12);
+    }
+
+    .guide-panel.open .guide-body {
+      display: block;
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      padding-top: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .guide-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .guide-item {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 12px 13px;
+    }
+
+    .guide-item h3 {
+      font-size: 13px;
+      color: var(--gold);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .guide-item p {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      line-height: 1.6;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding-top: 18px;
+      border-top: 1px solid rgba(198, 165, 102, 0.14);
+      font-size: 12.5px;
+      color: var(--ink-faint);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .footer-link {
+      color: var(--gold-soft);
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(158, 129, 77, 0.45);
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .footer-link:hover {
+      color: var(--gold);
+      border-bottom-color: var(--gold);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 26px;
+      transform: translateX(-50%) translateY(18px);
+      background: rgba(15, 20, 30, 0.96);
+      border: 1px solid var(--gold);
+      color: var(--ink);
+      font-size: 13px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="abyss-bg" aria-hidden="true"></div>
+  <canvas id="sigilCanvas" aria-hidden="true"></canvas>
+
+  <main class="page-shell">
+    <header class="top-bar">
+      <div class="archive-code">
+        <span class="archive-dot"></span>
+        <span>ARCHIVE · EXPEDITION-TEAM</span>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="ghost-btn" id="copyPortalBtn">复制本页总链接</button>
+        <button type="button" class="ghost-btn" id="motionToggleBtn" aria-pressed="false">星阵：运转中</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="crest-wrap" aria-hidden="true">
+        <svg class="crest-svg" viewBox="0 0 80 80" fill="none">
+          <circle cx="40" cy="40" r="34" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.55" stroke-dasharray="3 4" />
+          <circle cx="40" cy="40" r="24" stroke="currentColor" stroke-width="1.4" stroke-opacity="0.85" />
+          <circle cx="48" cy="40" r="14" stroke="#72a8cf" stroke-width="1.2" stroke-opacity="0.72" />
+          <polygon points="40,12 64,54 16,54" stroke="currentColor" stroke-width="1" stroke-opacity="0.55" fill="none" />
+          <circle cx="40" cy="40" r="3.2" fill="currentColor" />
+        </svg>
+      </div>
+      <div class="hero-eyebrow">ALFONSO SEAL · SPATIAL DOSSIER</div>
+      <h1 class="hero-title">《远征队失联事件》</h1>
+      <p class="hero-epigraph">编号已久，回音断绝。触碰以下卷宗前，请先确认你所处的此侧。</p>
+      <div class="seal-badges">
+        <span class="seal-badge safe">✦ 全程零剧透 · 玩家可放心自用</span>
+        <span class="seal-badge">手机 / 电脑浏览器直开</span>
+        <span class="seal-badge">纯单文件离线可用</span>
+      </div>
+    </section>
+
+    <nav class="filter-bar" aria-label="卷宗阶段筛选">
+      <button type="button" class="filter-tab active" data-filter="all">全部卷宗 (3)</button>
+      <button type="button" class="filter-tab" data-filter="pre">开本前 · 设定</button>
+      <button type="button" class="filter-tab" data-filter="case1">案件一 · 高塔</button>
+      <button type="button" class="filter-tab" data-filter="case3">案件三 · 研究所</button>
+    </nav>
+
+    <section class="dossier-grid" id="dossierGrid">
+      <!-- Card 1 -->
+      <article class="dossier-card" data-stage="pre">
+        <div class="card-meta">
+          <span class="vol-num">残卷 I · 设定</span>
+          <span class="stage-pill gold-pill">开本前 / 破冰</span>
+        </div>
+        <div class="sigil-plate" aria-hidden="true">
+          <svg viewBox="0 0 280 126" fill="none">
+            <circle cx="118" cy="63" r="42" stroke="#72a8cf" stroke-width="1.4" stroke-opacity="0.75" />
+            <circle cx="118" cy="63" r="18" stroke="#72a8cf" stroke-width="1.2" stroke-opacity="0.5" stroke-dasharray="3 3" />
+            <circle cx="162" cy="63" r="42" stroke="#d2ae6d" stroke-width="1.5" stroke-opacity="0.88" />
+            <circle cx="162" cy="63" r="18" stroke="#d2ae6d" stroke-width="1.2" stroke-opacity="0.55" />
+            <path d="M140 28 A36 36 0 0 1 174 52" stroke="#d2ae6d" stroke-width="1.4" stroke-dasharray="4 3" />
+            <circle cx="140" cy="63" r="4" fill="#d2ae6d" />
+            <text x="86" y="114" fill="#72a8cf" font-size="10" opacity="0.8">此侧</text>
+            <text x="172" y="114" fill="#d2ae6d" font-size="10" opacity="0.85">彼侧</text>
+          </svg>
+        </div>
+        <h2 class="card-title">阿方索印章 · 残卷</h2>
+        <p class="card-desc">暗黑克系设定卷宗，通过 6 篇可旋转缩放的 3D 交互演示，直观理解世界重合、锚定与门体移位规律。</p>
+        <div class="card-features">
+          <span class="feat-chip">6 篇 3D 交互</span>
+          <span class="feat-chip">门体动态移位</span>
+          <span class="feat-chip">零剧透</span>
+        </div>
+        <div class="card-actions">
+          <a class="enter-btn" href="https://zy199604.github.io/expedition-team/shedingjiangjie.html" target="_blank" rel="noopener noreferrer">启封卷宗 →</a>
+          <button type="button" class="copy-btn" data-url="https://zy199604.github.io/expedition-team/shedingjiangjie.html">复制链接</button>
+        </div>
+      </article>
+
+      <!-- Card 2 -->
+      <article class="dossier-card" data-stage="case1">
+        <div class="card-meta">
+          <span class="vol-num">残卷 II · 案一上</span>
+          <span class="stage-pill">案件一（上）盘本</span>
+        </div>
+        <div class="sigil-plate" aria-hidden="true">
+          <svg viewBox="0 0 280 126" fill="none">
+            <!-- Blue Reality Tower -->
+            <ellipse cx="118" cy="36" rx="44" ry="15" stroke="#72a8cf" stroke-width="1.3" stroke-opacity="0.8" />
+            <ellipse cx="118" cy="63" rx="44" ry="15" stroke="#72a8cf" stroke-width="1.1" stroke-opacity="0.45" />
+            <ellipse cx="118" cy="90" rx="44" ry="15" stroke="#72a8cf" stroke-width="1.3" stroke-opacity="0.7" />
+            <line x1="74" y1="36" x2="74" y2="90" stroke="#72a8cf" stroke-width="1.2" stroke-opacity="0.65" />
+            <line x1="162" y1="36" x2="162" y2="90" stroke="#72a8cf" stroke-width="1.2" stroke-opacity="0.65" />
+            <!-- Gold Anchored Tower offset -->
+            <ellipse cx="160" cy="28" rx="44" ry="15" stroke="#d2ae6d" stroke-width="1.4" stroke-opacity="0.9" />
+            <ellipse cx="160" cy="55" rx="44" ry="15" stroke="#d2ae6d" stroke-width="1.1" stroke-opacity="0.5" />
+            <ellipse cx="160" cy="82" rx="44" ry="15" stroke="#d2ae6d" stroke-width="1.3" stroke-opacity="0.75" />
+            <line x1="116" y1="28" x2="116" y2="82" stroke="#d2ae6d" stroke-width="1.2" stroke-opacity="0.7" />
+            <line x1="204" y1="28" x2="204" y2="82" stroke="#d2ae6d" stroke-width="1.2" stroke-opacity="0.7" />
+            <circle cx="139" cy="59" r="3.5" fill="#4ade80" />
+          </svg>
+        </div>
+        <h2 class="card-title">九层高塔 · 3D 重合</h2>
+        <p class="card-desc">自由拖动两枚印记位置与旋转角度，支持一键切换 3D 透视与重叠平面探针，点哪查哪秒看两界落点。</p>
+        <div class="card-features">
+          <span class="feat-chip">双印记自由调</span>
+          <span class="feat-chip">平面探针</span>
+          <span class="feat-chip">手机触控</span>
+        </div>
+        <div class="card-actions">
+          <a class="enter-btn" href="https://zy199604.github.io/expedition-team/shijie.html" target="_blank" rel="noopener noreferrer">启封卷宗 →</a>
+          <button type="button" class="copy-btn" data-url="https://zy199604.github.io/expedition-team/shijie.html">复制链接</button>
+        </div>
+      </article>
+
+      <!-- Card 3 -->
+      <article class="dossier-card" data-stage="case3">
+        <div class="card-meta">
+          <span class="vol-num">残卷 III · 案三</span>
+          <span class="stage-pill">案件三盘本</span>
+        </div>
+        <div class="sigil-plate" aria-hidden="true">
+          <svg viewBox="0 0 280 126" fill="none">
+            <!-- Reality 3F prism (Blue) -->
+            <polygon points="88,44 166,30 202,52 124,66" stroke="#72a8cf" stroke-width="1.2" stroke-opacity="0.75" fill="rgba(114,168,207,0.06)" />
+            <polygon points="88,68 166,54 202,76 124,90" stroke="#72a8cf" stroke-width="1.2" stroke-opacity="0.6" fill="rgba(114,168,207,0.04)" />
+            <line x1="88" y1="44" x2="88" y2="68" stroke="#72a8cf" stroke-opacity="0.6" />
+            <line x1="124" y1="66" x2="124" y2="90" stroke="#72a8cf" stroke-opacity="0.6" />
+            <line x1="202" y1="52" x2="202" y2="76" stroke="#72a8cf" stroke-opacity="0.6" />
+            <!-- Anchored rotated prism (Gold) -->
+            <polygon points="96,26 168,42 152,78 80,62" stroke="#d2ae6d" stroke-width="1.4" stroke-opacity="0.9" fill="rgba(210,174,109,0.08)" />
+            <polygon points="96,50 168,66 152,102 80,86" stroke="#d2ae6d" stroke-width="1.2" stroke-opacity="0.68" fill="rgba(210,174,109,0.04)" />
+            <line x1="80" y1="62" x2="80" y2="86" stroke="#d2ae6d" stroke-opacity="0.7" />
+            <line x1="152" y1="78" x2="152" y2="102" stroke="#d2ae6d" stroke-opacity="0.7" />
+            <circle cx="116" cy="54" r="4" fill="#d2ae6d" />
+          </svg>
+        </div>
+        <h2 class="card-title">研究所 · 16 种世界重合</h2>
+        <p class="card-desc">告别密密麻麻的平面对应表，3 层研究所 16 种门态平滑旋转对照，支持 1F–3F 独立筛选与房号双向高亮。</p>
+        <div class="card-features">
+          <span class="feat-chip">16 种状态切换</span>
+          <span class="feat-chip">1F–3F 筛选</span>
+          <span class="feat-chip">房号双向对应</span>
+        </div>
+        <div class="card-actions">
+          <a class="enter-btn" href="https://zy199604.github.io/expedition-team/chonghe.html" target="_blank" rel="noopener noreferrer">启封卷宗 →</a>
+          <button type="button" class="copy-btn" data-url="https://zy199604.github.io/expedition-team/chonghe.html">复制链接</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- Collapsible usage guide -->
+    <section class="guide-panel open" id="guidePanel">
+      <button type="button" class="guide-toggle" id="guideToggleBtn" aria-expanded="true" aria-controls="guideBody">
+        <span class="guide-toggle-left">
+          <span>◈</span>
+          <span>使用须知与手势说明</span>
+        </span>
+        <span class="chevron">▼</span>
+      </button>
+      <div class="guide-body" id="guideBody">
+        <div class="guide-grid">
+          <div class="guide-item">
+            <h3>手机端流畅打开</h3>
+            <p>直接点上方「启封卷宗」即可交互。若在微信内置浏览器中加载稍慢，点右上角「···」选择「在默认浏览器打开」即可秒开。</p>
+          </div>
+          <div class="guide-item">
+            <h3>3D 交互手势</h3>
+            <p>单指（或鼠标左键）拖动旋转 3D 视角，双指捏合（或滚轮）缩放；顶部预设按钮可一键切换门态、楼层或平面视图。</p>
+          </div>
+          <div class="guide-item">
+            <h3>DM 离线保存</h3>
+            <p>所有教具均为纯单文件 HTML，无任何外部插件依赖。需要断网带本的 DM 可前往 GitHub 仓库下载 ZIP，解压后双击即可运行。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>零剧透原则 · 案三终局复盘动线等含剧透内容未收录于此公开索引，保护每一位未打玩家的体验</div>
+      <div class="footer-links">
+        <a class="footer-link" href="https://github.com/zy199604/expedition-team" target="_blank" rel="noopener noreferrer">GitHub 源码仓库 / 下载离线 ZIP</a>
+      </div>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const PORTAL_URL = "https://zy199604.github.io/expedition-team/";
+
+      // 1. Toast helper
+      const toastEl = document.getElementById("toast");
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("show");
+        }, 2100);
+      }
+
+      // 2. Copy URL helper with execCommand fallback
+      function copyText(text, label) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast(label || "链接已复制到剪贴板"),
+            () => fallbackCopy(text, label)
+          );
+        } else {
+          fallbackCopy(text, label);
+        }
+      }
+
+      function fallbackCopy(text, label) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast(label || "链接已复制到剪贴板");
+        } catch (err) {
+          showToast("请长按链接手动复制");
+        }
+        document.body.removeChild(ta);
+      }
+
+      // Copy buttons
+      document.getElementById("copyPortalBtn").addEventListener("click", () => {
+        copyText(PORTAL_URL, "已复制总导航页链接");
       });
-    }
-  });
 
-  hitTargets=[];
-  ROOMS.forEach(function(id){
-    if(floorR && +id[0]!==floorR) return;
-    var bb=boxOf(id);
-    var v=projD([(bb.x0+bb.x1)/2,(bb.y0+bb.y1)/2,(bb.z0+bb.z1)/2]);
-    hitTargets.push({id:id, x:v.x, y:v.y, d:v.d});
-  });
-
-  ctx.textAlign="center"; ctx.textBaseline="middle";
-  var labelAlpha=dragging?0.45:1;
-  ctx.font="600 10px -apple-system,'PingFang SC',sans-serif";
-  function drawTag(id, M, color){
-    var fl=M?floorA:floorR;
-    if(fl && +id[0]!==fl) return;
-    var bb=boxOf(id);
-    var v=projD(xf(M,[(bb.x0+bb.x1)/2,(bb.y0+bb.y1)/2,bb.z0+0.12]));
-    ctx.globalAlpha=labelAlpha;
-    ctx.lineWidth=3; ctx.strokeStyle="rgba(8,11,16,0.9)";
-    ctx.strokeText(id,v.x,v.y);
-    ctx.fillStyle=color; ctx.fillText(id,v.x,v.y);
-    ctx.globalAlpha=1;
-  }
-  if(labMode===2 || labMode===3) ROOMS.forEach(function(id){ drawTag(id, T, "rgba(220,228,238,"+(0.82*ao).toFixed(2)+")"); });
-  if(labMode===1 || labMode===3) ROOMS.forEach(function(id){ drawTag(id, null, "rgba(170,224,255,0.95)"); });
-
-  var AXO=[0,D,0], AXD=[[[1,0,0],"X"],[[0,-1,0],"Y"],[[0,0,1],"Z"]], AXL=6.0;
-  function drawAxes(M,rgb,suffix,dash){
-    var o=M?addv(ap(M.R,AXO),M.t):AXO, o2=projD(o);
-    AXD.forEach(function(it){
-      var dv=M?ap(M.R,it[0]):it[0];
-      var p2=projD([o[0]+dv[0]*AXL,o[1]+dv[1]*AXL,o[2]+dv[2]*AXL]);
-      ctx.strokeStyle="rgba("+rgb+",0.82)"; ctx.lineWidth=1.4;
-      if(dash) ctx.setLineDash([5,3]);
-      ctx.beginPath(); ctx.moveTo(o2.x,o2.y); ctx.lineTo(p2.x,p2.y); ctx.stroke();
-      ctx.setLineDash([]);
-      var ang=Math.atan2(p2.y-o2.y,p2.x-o2.x), L=6;
-      ctx.beginPath();
-      ctx.moveTo(p2.x,p2.y);
-      ctx.lineTo(p2.x-L*Math.cos(ang-0.42), p2.y-L*Math.sin(ang-0.42));
-      ctx.lineTo(p2.x-L*Math.cos(ang+0.42), p2.y-L*Math.sin(ang+0.42));
-      ctx.closePath(); ctx.fillStyle="rgba("+rgb+",0.92)"; ctx.fill();
-      ctx.font="700 10px -apple-system,'PingFang SC',sans-serif";
-      ctx.textAlign="left"; ctx.textBaseline="alphabetic";
-      ctx.lineWidth=3; ctx.strokeStyle="rgba(8,11,16,0.95)";
-      ctx.strokeText(it[1]+suffix,p2.x+4,p2.y-4);
-      ctx.fillStyle="rgba("+rgb+",1)"; ctx.fillText(it[1]+suffix,p2.x+4,p2.y-4);
-    });
-    ctx.beginPath(); ctx.arc(o2.x,o2.y,2.8,0,Math.PI*2);
-    ctx.fillStyle="rgba("+rgb+",1)"; ctx.fill();
-  }
-  if(showAxA) drawAxes(T,"220,228,238","'",true);
-  if(showAxR) drawAxes(null,"245,194,91","",false);
-  ctx.textAlign="center"; ctx.textBaseline="middle";
-
-  if(showStamp && (!floorR || floorR===1)){
-    var sp=projD(T.pr||P_OUT);
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(sp.x,sp.y-7); ctx.lineTo(sp.x+6,sp.y); ctx.lineTo(sp.x,sp.y+7); ctx.lineTo(sp.x-6,sp.y);
-    ctx.closePath();
-    ctx.fillStyle="rgba(245,194,91,0.95)"; ctx.fill();
-    ctx.strokeStyle="#080b10"; ctx.lineWidth=1.5; ctx.stroke();
-    ctx.font="700 9.5px -apple-system,'PingFang SC',sans-serif";
-    ctx.lineWidth=3; ctx.strokeStyle="rgba(8,11,16,0.92)";
-    ctx.strokeText("1-2 印记",sp.x,sp.y-13);
-    ctx.fillStyle="#f5c25b"; ctx.fillText("1-2 印记",sp.x,sp.y-13);
-    ctx.restore();
-  }
-
-  function hlBox(id,M,fill,line,prefix){
-    if(!id||id==="外部") return;
-    var bb=boxOf(id); if(!bb) return;
-    var cs=[[bb.x0,bb.y0],[bb.x1,bb.y0],[bb.x1,bb.y1],[bb.x0,bb.y1]];
-    for(var i=0;i<4;i++){
-      var c0=cs[i], c1=cs[(i+1)%4];
-      var q=[projD(xf(M,[c0[0],c0[1],bb.z0])), projD(xf(M,[c1[0],c1[1],bb.z0])),
-             projD(xf(M,[c1[0],c1[1],bb.z1])), projD(xf(M,[c0[0],c0[1],bb.z1]))];
-      ctx.beginPath();
-      q.forEach(function(v,idx){ idx?ctx.lineTo(v.x,v.y):ctx.moveTo(v.x,v.y); });
-      ctx.closePath();
-      ctx.globalAlpha=0.16; ctx.fillStyle=fill; ctx.fill(); ctx.globalAlpha=1;
-    }
-    [[bb.z0,0.34],[bb.z1,0.18]].forEach(function(zz){
-      var q=cs.map(function(p){ return projD(xf(M,[p[0],p[1],zz[0]])); });
-      ctx.beginPath();
-      q.forEach(function(v,i){ i?ctx.lineTo(v.x,v.y):ctx.moveTo(v.x,v.y); });
-      ctx.closePath();
-      ctx.globalAlpha=zz[1]; ctx.fillStyle=fill; ctx.fill(); ctx.globalAlpha=1;
-      ctx.strokeStyle=line; ctx.lineWidth=2.4; ctx.stroke();
-    });
-    cs.forEach(function(p){
-      var p1=projD(xf(M,[p[0],p[1],bb.z0])), p2=projD(xf(M,[p[0],p[1],bb.z1]));
-      ctx.beginPath(); ctx.moveTo(p1.x,p1.y); ctx.lineTo(p2.x,p2.y);
-      ctx.strokeStyle=line; ctx.lineWidth=2.2; ctx.stroke();
-    });
-    var m=projD(xf(M,[(bb.x0+bb.x1)/2,(bb.y0+bb.y1)/2,bb.z1+0.9]));
-    ctx.font="700 11.5px -apple-system,'PingFang SC',sans-serif";
-    ctx.lineWidth=3.5; ctx.strokeStyle="rgba(8,11,16,0.95)";
-    ctx.strokeText((prefix||"")+id,m.x,m.y);
-    ctx.fillStyle=line; ctx.fillText((prefix||"")+id,m.x,m.y);
-  }
-  if(hlA) hlBox(hlA,T,"rgba(245,194,91,0.7)","rgba(255,220,130,1)","锚定 ");
-  if(hlR) hlBox(hlR,null,"rgba(94,200,255,0.7)","rgba(155,228,255,1)","现实 ");
-}
-
-/* ================= 尺寸自适应 ================= */
-function resize(){
-  var r=document.getElementById("stage").getBoundingClientRect();
-  dpr=Math.min(window.devicePixelRatio||1,2.5);
-  vw=Math.max(200,r.width); vh=Math.max(180,r.height);
-  cv.width=Math.round(vw*dpr); cv.height=Math.round(vh*dpr);
-  scheduleDraw();
-}
-window.addEventListener("resize",resize);
-window.addEventListener("orientationchange",function(){ setTimeout(resize,240); });
-window.addEventListener("pageshow",function(){ setTimeout(resize,120); });
-if(window.visualViewport) window.visualViewport.addEventListener("resize",function(){ setTimeout(resize,120); });
-if(window.ResizeObserver) new ResizeObserver(resize).observe(document.getElementById("stage"));
-
-/* ================= UI 同步 ================= */
-function updateInfo(){
-  var c=COMBO[combo], T=transformOf(combo), R=T.R;
-  var isId=Math.abs(R[0][0]-1)<1e-6&&Math.abs(R[1][1]-1)<1e-6&&Math.abs(R[2][2]-1)<1e-6;
-  var rot=isId?"不旋转":(Math.abs(R[2][2]-1)<1e-6?"绕竖直轴":"绕水平轴");
-  var fmt=function(v){ var n=Math.round(v/5); return (n>=0?"+":"")+n; };
-  document.getElementById("info").innerHTML=
-    "<span class='r'>现实 "+STN[c.r]+"</span> × <span class='a'>锚定 "+STN[c.a]+"</span>"+
-    "<span class='sep'>|</span>"+
-    "<span>偏移 <b>X"+fmt(T.t[0])+" Y"+fmt(T.t[1])+" Z"+fmt(T.t[2])+"</b></span>"+
-    "<span class='tag-rot'>"+rot+"</span>";
-  document.getElementById("chip").innerHTML=combo+" <small>切换</small>";
-  document.getElementById("curC").textContent=combo+" · "+STN[c.r]+" / "+STN[c.a]+" ▾";
-  Array.prototype.forEach.call(document.querySelectorAll(".cGrid .c"),function(x){
-    x.classList.toggle("on",x.dataset.no===combo);
-  });
-}
-
-function updateSelHud(){
-  var card=document.getElementById("selCard");
-  if(!pinned){ card.classList.remove("show"); return; }
-  var title="", descHtml="";
-  if(pinned.type==="quick"){
-    var covR=coverage(pinned.id,"r2a");
-    var covA=coverage(pinned.id,"a2r");
-    title="同房双向对照 · "+pinned.id;
-    descHtml="<div><span class='lr'>现实 "+pinned.id+"</span> → 锚定："+covText(covR)+"</div>"+
-             "<div><span class='la'>锚定 "+pinned.id+"</span> → 现实："+covText(covA)+"</div>";
-  } else {
-    var cov2=coverage(pinned.from, pinned.dir);
-    title=(pinned.dir==="r2a"?"现实 ":"锚定 ")+pinned.from+" → "+(pinned.dir==="r2a"?"锚定":"现实");
-    descHtml="<div>空间对应："+covText(cov2)+"</div>";
-  }
-  document.getElementById("selTitle").textContent=title;
-  document.getElementById("selDesc").innerHTML=descHtml;
-  card.classList.add("show");
-}
-
-function setCombo(no, instant){
-  if(no===combo && !instant) return;
-  var fromT=curT;
-  combo=no;
-  var toT=transformOf(no);
-  if(instant){ curT=toT; animT=null; }
-  else {
-    animT={
-      q0:matToQuat(fromT.R), t0:fromT.t.slice(),
-      q1:matToQuat(toT.R),   t1:toT.t.slice(),
-      pr:toT.pr, pa:toT.pa, start:performance.now(), dur:360
-    };
-  }
-  updateInfo(); renderTables(); applyPin(); scheduleDraw();
-}
-
-function applyPin(){
-  hlR=null; hlA=null; quick=null;
-  Array.prototype.forEach.call(document.querySelectorAll("button[data-q]"),function(x){ x.classList.remove("on"); });
-  Array.prototype.forEach.call(document.querySelectorAll(".tList .row"),function(x){ x.classList.remove("on"); });
-  if(!pinned){ updateSelHud(); return; }
-  if(pinned.type==="quick"){
-    quick=pinned.id; hlR=pinned.id; hlA=pinned.id;
-    Array.prototype.forEach.call(document.querySelectorAll("button[data-q]"),function(x){
-      x.classList.toggle("on",x.dataset.q===pinned.id);
-    });
-    updateSelHud(); return;
-  }
-  var matched=false;
-  Array.prototype.forEach.call(document.querySelectorAll(".tList .row"),function(x){
-    if(x.dataset.dir===pinned.dir && x.dataset.from===pinned.from){
-      x.classList.add("on");
-      hlR=(x.dataset.real==="null"||!x.dataset.real)?null:x.dataset.real;
-      hlA=(x.dataset.anch==="null"||!x.dataset.anch)?null:x.dataset.anch;
-      matched=true;
-    }
-  });
-  if(!matched){
-    var cov=coverage(pinned.from, pinned.dir);
-    var dom=cov.length?cov[0][0]:null;
-    if(pinned.dir==="r2a"){ hlR=pinned.from; hlA=(dom==="外部")?null:dom; }
-    else { hlA=pinned.from; hlR=(dom==="外部")?null:dom; }
-  }
-  updateSelHud();
-}
-
-function buildGrids(){
-  ["cGridMob","cGridDesk"].forEach(function(gid){
-    var g=document.getElementById(gid);
-    g.innerHTML="";
-    CODES.forEach(function(no){
-      var c=COMBO[no];
-      var b=document.createElement("div");
-      b.className="c"+(no===combo?" on":"");
-      b.dataset.no=no;
-      b.innerHTML=no+"<small>"+STN[c.r]+" / "+STN[c.a]+"</small>";
-      b.addEventListener("click",function(){ setCombo(no); closeSheets(); });
-      g.appendChild(b);
-    });
-  });
-}
-
-function renderTables(){
-  var q=searchQuery.trim().toLowerCase();
-  var ids=ROOMS.concat(["走廊"]);
-  ["tListMob","tListDesk"].forEach(function(lid){
-    var box=document.getElementById(lid);
-    box.innerHTML="";
-    ids.forEach(function(id){
-      var cov=coverage(id,dir);
-      var full=(cov.length===1 && cov[0][1]>0.98);
-      var v=full?cov[0][0]:covText(cov);
-      if(q && id.toLowerCase().indexOf(q)<0 && v.toLowerCase().indexOf(q)<0) return;
-      var dom=cov.length?cov[0][0]:null;
-      var real=(dir==="r2a")?id:((dom==="外部")?null:dom);
-      var anch=(dir==="r2a")?((dom==="外部")?null:dom):id;
-      var d=document.createElement("div");
-      var allOut=(cov.length===1 && cov[0][0]==="外部");
-      d.className="row"+(allOut?" out":"");
-      d.innerHTML="<span class='k'>"+(dir==="r2a"?"现实 ":"锚定 ")+id+"</span>"+
-                  "<span class='ar'>→</span><span class='v'>"+(v||"—")+"</span>";
-      d.dataset.dir=dir; d.dataset.from=id; d.dataset.real=real||""; d.dataset.anch=anch||"";
-      d.addEventListener("click",function(){
-        var same=(pinned && pinned.type==="row" && pinned.dir===dir && pinned.from===id);
-        pinned=same?null:{type:"row",dir:dir,from:id};
-        applyPin(); scheduleDraw();
-        // Auto-close sheet on mobile so user immediately sees highlighted 3D rooms
-        if(lid==="tListMob") closeSheets();
+      document.querySelectorAll(".copy-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const url = btn.getAttribute("data-url");
+          if (url) copyText(url, "已复制该教具直开链接");
+        });
       });
-      box.appendChild(d);
-    });
-  });
-}
 
-/* ================= 抽屉与按钮 ================= */
-var bd=document.getElementById("bd");
-function openSheet(id){ closeSheets(); document.getElementById(id).classList.add("show"); bd.classList.add("show"); }
-function closeSheets(){
-  Array.prototype.forEach.call(document.querySelectorAll(".sheet"),function(x){ x.classList.remove("show"); });
-  bd.classList.remove("show");
-}
-bd.addEventListener("click",closeSheets);
-Array.prototype.forEach.call(document.querySelectorAll("[data-close]"),function(b){ b.addEventListener("click",closeSheets); });
-document.getElementById("chip").addEventListener("click",function(){ openSheet("shCombo"); });
-document.getElementById("curC").addEventListener("click",function(){ openSheet("shCombo"); });
-document.getElementById("openTable").addEventListener("click",function(){ openSheet("shTable"); });
-document.getElementById("openDisplay").addEventListener("click",function(){ openSheet("shDisplay"); });
+      // 3. Stage filter tabs
+      const tabs = Array.from(document.querySelectorAll(".filter-tab"));
+      const cards = Array.from(document.querySelectorAll(".dossier-card"));
 
-function stepCombo(delta){
-  var i=CODES.indexOf(combo);
-  setCombo(CODES[(i+delta+CODES.length)%CODES.length]);
-}
-["prevC","prevC_d"].forEach(function(id){ document.getElementById(id).addEventListener("click",function(){ stepCombo(-1); }); });
-["nextC","nextC_d"].forEach(function(id){ document.getElementById(id).addEventListener("click",function(){ stepCombo(1); }); });
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const filter = tab.getAttribute("data-filter");
+          tabs.forEach((t) => t.classList.toggle("active", t === tab));
+          cards.forEach((card) => {
+            const match = filter === "all" || card.getAttribute("data-stage") === filter;
+            card.classList.toggle("hidden", !match);
+          });
+        });
+      });
 
-Array.prototype.forEach.call(document.querySelectorAll(".dirs button"),function(b){
-  b.addEventListener("click",function(){
-    dir=b.dataset.d;
-    Array.prototype.forEach.call(document.querySelectorAll(".dirs button"),function(x){ x.classList.toggle("on",x.dataset.d===dir); });
-    renderTables(); applyPin(); scheduleDraw();
-  });
-});
+      // 4. Collapsible guide panel
+      const guidePanel = document.getElementById("guidePanel");
+      const guideToggleBtn = document.getElementById("guideToggleBtn");
+      guideToggleBtn.addEventListener("click", () => {
+        const isOpen = guidePanel.classList.toggle("open");
+        guideToggleBtn.setAttribute("aria-expanded", String(isOpen));
+      });
 
-["tSearchMob","tSearchDesk"].forEach(function(id){
-  var el=document.getElementById(id);
-  el.addEventListener("input",function(){
-    searchQuery=this.value;
-    ["tSearchMob","tSearchDesk"].forEach(function(oid){
-      var oe=document.getElementById(oid); if(oe!==el) oe.value=searchQuery;
-    });
-    renderTables(); applyPin();
-  });
-});
+      // 5. Subtle rotating occult floor sigil background
+      const canvas = document.getElementById("sigilCanvas");
+      const ctx = canvas.getContext("2d");
+      const motionBtn = document.getElementById("motionToggleBtn");
+      const prefersReduced =
+        window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let running = !prefersReduced;
+      let angle = 0;
+      let rafId = null;
 
-Array.prototype.forEach.call(document.querySelectorAll("button[data-q]"),function(b){
-  b.addEventListener("click",function(){
-    var id=b.dataset.q;
-    pinned=(pinned && pinned.type==="quick" && pinned.id===id)?null:{type:"quick",id:id};
-    applyPin(); scheduleDraw();
-  });
-});
-document.getElementById("selClear").addEventListener("click",function(){ pinned=null; applyPin(); scheduleDraw(); });
+      function updateMotionLabel() {
+        motionBtn.textContent = running ? "星阵：运转中" : "星阵：已静止";
+        motionBtn.setAttribute("aria-pressed", String(!running));
+      }
+      updateMotionLabel();
 
-var LABNAME=["房号·关","房号·现实","房号·锚定","房号·两个"];
-function toggleLab(){
-  labMode=(labMode+1)%4;
-  ["labBtn","labBtn_d"].forEach(function(id){
-    var e=document.getElementById(id);
-    e.textContent=LABNAME[labMode];
-    e.classList.toggle("on",labMode!==0);
-  });
-  scheduleDraw();
-}
-["labBtn","labBtn_d"].forEach(function(id){ document.getElementById(id).addEventListener("click",toggleLab); });
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawSigil();
+      }
 
-function syncBoolBtns(ids, val, cls){
-  ids.forEach(function(id){ document.getElementById(id).classList.toggle(cls,val); });
-  scheduleDraw();
-}
-["axR","axR_d"].forEach(function(id){
-  document.getElementById(id).addEventListener("click",function(){ showAxR=!showAxR; syncBoolBtns(["axR","axR_d"],showAxR,"blue-on"); });
-});
-["axA","axA_d"].forEach(function(id){
-  document.getElementById(id).addEventListener("click",function(){ showAxA=!showAxA; syncBoolBtns(["axA","axA_d"],showAxA,"on"); });
-});
-["pinDoorBtn","pinDoorBtn_d"].forEach(function(id){
-  document.getElementById(id).addEventListener("click",function(){ showStamp=!showStamp; syncBoolBtns(["pinDoorBtn","pinDoorBtn_d"],showStamp,"on"); });
-});
+      function drawSigil() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        ctx.clearRect(0, 0, w, h);
 
-function setOpacity(val){
-  anchOpacity=Math.max(0.15,Math.min(1,val/100));
-  document.getElementById("opacSliderDesk").value=val;
-  document.getElementById("opacSliderMob").value=val;
-  document.getElementById("opacVal").textContent=Math.round(val)+"%";
-  scheduleDraw();
-}
-document.getElementById("opacSliderDesk").addEventListener("input",function(){ setOpacity(+this.value); });
-document.getElementById("opacSliderMob").addEventListener("input",function(){ setOpacity(+this.value); });
+        const cx = w * 0.5;
+        const cy = Math.min(h * 0.34, 300);
+        const baseR = Math.min(w, h) * 0.44;
 
-var PRESETS={
-  iso:   {yaw:0.96, pitch:0.46, zoom:0.94},
-  top:   {yaw:0.0,  pitch:1.48, zoom:1.05},
-  front: {yaw:0.0,  pitch:0.06, zoom:1.08},
-  side:  {yaw:1.57, pitch:0.08, zoom:1.08}
-};
-Array.prototype.forEach.call(document.querySelectorAll("#viewPills button[data-v]"),function(b){
-  b.addEventListener("click",function(){
-    var p=PRESETS[b.dataset.v];
-    if(p){ velYaw=0; velPitch=0; targetCam={yaw:p.yaw, pitch:p.pitch, zoom:p.zoom}; scheduleDraw(); }
-    Array.prototype.forEach.call(document.querySelectorAll("#viewPills button[data-v]"),function(x){ x.classList.toggle("on",x===b); });
-  });
-});
-function syncFloorPills(){
-  Array.prototype.forEach.call(document.querySelectorAll("#floorPillsR button"),function(x){ x.classList.toggle("on",+x.dataset.f===floorR); });
-  Array.prototype.forEach.call(document.querySelectorAll("#floorPillsA button"),function(x){ x.classList.toggle("on",+x.dataset.f===floorA); });
-}
-function resetView(){
-  velYaw=0; velPitch=0;
-  targetCam={yaw:0.96, pitch:0.46, zoom:0.94};
-  floorR=0; floorA=0; pinned=null;
-  syncFloorPills();
-  Array.prototype.forEach.call(document.querySelectorAll("#viewPills button[data-v]"),function(x){ x.classList.toggle("on",x.dataset.v==="iso"); });
-  applyPin(); scheduleDraw();
-}
-document.getElementById("reset").addEventListener("click",resetView);
-Array.prototype.forEach.call(document.querySelectorAll("#floorPillsR button"),function(b){
-  b.addEventListener("click",function(){
-    floorR=+b.dataset.f; syncFloorPills(); scheduleDraw();
-  });
-});
-Array.prototype.forEach.call(document.querySelectorAll("#floorPillsA button"),function(b){
-  b.addEventListener("click",function(){
-    floorA=+b.dataset.f; syncFloorPills(); scheduleDraw();
-  });
-});
+        ctx.save();
+        ctx.translate(cx, cy);
 
-window.addEventListener("keydown",function(e){
-  if(document.activeElement && (document.activeElement.tagName==="INPUT" || document.activeElement.tagName==="TEXTAREA")) return;
-  if(e.key==="ArrowLeft"){ stepCombo(-1); e.preventDefault(); }
-  else if(e.key==="ArrowRight"){ stepCombo(1); e.preventDefault(); }
-  else if(e.key==="r"||e.key==="R"){ resetView(); }
-  else if(e.key>="0" && e.key<="3"){
-    if(e.shiftKey) floorA=+e.key;
-    else floorR=+e.key;
-    syncFloorPills(); scheduleDraw();
-  }
-});
+        // Outer slow rotating dashed ring
+        ctx.save();
+        ctx.rotate(angle * 0.35);
+        ctx.strokeStyle = "rgba(210, 174, 109, 0.12)";
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 10]);
+        ctx.beginPath();
+        ctx.arc(0, 0, baseR, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
 
-/* ================= 移动端友好手势：惯性拖动 / 双指缩放 / 双击复位 / 点选房间 ================= */
-var drag=null, dragging=false, pts={}, pinch=null, lastTap=0;
-function ptCount(){ var n=0; for(var k in pts) if(pts.hasOwnProperty(k)) n++; return n; }
-function ptDist(){
-  var keys=[]; for(var k in pts) if(pts.hasOwnProperty(k)) keys.push(pts[k]);
-  if(keys.length<2) return 0;
-  return Math.hypot(keys[0].x-keys[1].x, keys[0].y-keys[1].y);
-}
-function pickRoom(cx,cy){
-  var r=cv.getBoundingClientRect(), mx=cx-r.left, my=cy-r.top;
-  var best=null, bestScore=1e9;
-  hitTargets.forEach(function(h){
-    var dist=Math.hypot(mx-h.x, my-h.y);
-    if(dist<30){
-      var score=dist+h.d*0.18;
-      if(score<bestScore){ bestScore=score; best=h.id; }
-    }
-  });
-  if(best){
-    var same=(pinned && pinned.type==="row" && pinned.dir==="r2a" && pinned.from===best);
-    if(!same){
-      dir="r2a";
-      Array.prototype.forEach.call(document.querySelectorAll(".dirs button"),function(x){ x.classList.toggle("on",x.dataset.d==="r2a"); });
-      renderTables();
-    }
-    pinned=same?null:{type:"row",dir:"r2a",from:best};
-    applyPin(); scheduleDraw();
-  }
-}
-function onDown(x,y,id){
-  targetCam=null; velYaw=0; velPitch=0;
-  if(id!==undefined) pts[id]={x:x,y:y};
-  if(ptCount()>=2){ pinch={d:ptDist(),z:zoom}; drag=null; return; }
-  drag={x:x,y:y,lx:x,ly:y,yaw:yaw,pitch:pitch,moved:false}; dragging=true;
-}
-function onMove(x,y,id){
-  if(id!==undefined && pts[id]){ pts[id].x=x; pts[id].y=y; }
-  if(pinch){
-    var d=ptDist();
-    if(d>8 && pinch.d>8){ zoom=Math.max(0.55,Math.min(3.5,pinch.z*d/pinch.d)); scheduleDraw(); }
-    return;
-  }
-  if(!drag) return;
-  var dx=x-drag.x, dy=y-drag.y;
-  if(!drag.moved && Math.hypot(dx,dy)>5) drag.moved=true;
-  if(!drag.moved) return;
-  var sx=(x-drag.lx)*0.012, sy=(y-drag.ly)*0.009;
-  velYaw=sx; velPitch=sy;
-  drag.lx=x; drag.ly=y;
-  yaw+=sx;
-  pitch=Math.max(0.03,Math.min(1.50,pitch+sy));
-  Array.prototype.forEach.call(document.querySelectorAll("#viewPills button[data-v]"),function(x2){ x2.classList.remove("on"); });
-  scheduleDraw();
-}
-function onUp(x,y,id){
-  var wasClick=(drag && !drag.moved && !pinch && ptCount()<=1);
-  if(id!==undefined) delete pts[id];
-  if(ptCount()<2) pinch=null;
-  var remain=null;
-  for(var k in pts) if(pts.hasOwnProperty(k)) remain=pts[k];
-  drag=(remain && !pinch)?{x:remain.x,y:remain.y,lx:remain.x,ly:remain.y,yaw:yaw,pitch:pitch,moved:true}:null;
-  if(dragging){ dragging=false; scheduleDraw(); }
-  if(wasClick && x!==undefined){
-    var now=Date.now();
-    if(now-lastTap<300){ lastTap=0; resetView(); }
-    else { lastTap=now; pickRoom(x,y); }
-  }
-}
-if(window.PointerEvent){
-  cv.addEventListener("pointerdown",function(e){
-    onDown(e.clientX,e.clientY,e.pointerId);
-    try{ if(cv.setPointerCapture) cv.setPointerCapture(e.pointerId); }catch(err){}
-    e.preventDefault();
-  },{passive:false});
-  cv.addEventListener("pointermove",function(e){
-    if(!drag && !pinch) return;
-    onMove(e.clientX,e.clientY,e.pointerId);
-    if(e.cancelable) e.preventDefault();
-  },{passive:false});
-  cv.addEventListener("pointerup",function(e){ onUp(e.clientX,e.clientY,e.pointerId); });
-  cv.addEventListener("pointercancel",function(e){ onUp(undefined,undefined,e.pointerId); });
-} else {
-  cv.addEventListener("touchstart",function(e){
-    pts={};
-    for(var i=0;i<e.touches.length;i++){ var t=e.touches[i]; pts["t"+t.identifier]={x:t.clientX,y:t.clientY}; }
-    if(e.touches.length>=2){ pinch={d:ptDist(),z:zoom}; drag=null; }
-    else if(e.touches.length){ onDown(e.touches[0].clientX,e.touches[0].clientY,"t"+e.touches[0].identifier); }
-    e.preventDefault();
-  },{passive:false});
-  cv.addEventListener("touchmove",function(e){
-    for(var i=0;i<e.touches.length;i++){ var t=e.touches[i]; if(pts["t"+t.identifier]){ pts["t"+t.identifier]={x:t.clientX,y:t.clientY}; } }
-    if(pinch){
-      var d=ptDist();
-      if(d>8 && pinch.d>8){ zoom=Math.max(0.55,Math.min(3.5,pinch.z*d/pinch.d)); scheduleDraw(); }
-    } else if(e.touches.length){ onMove(e.touches[0].clientX,e.touches[0].clientY); }
-    e.preventDefault();
-  },{passive:false});
-  cv.addEventListener("touchend",function(e){
-    if(e.touches.length===0){
-      var t=e.changedTouches && e.changedTouches[0];
-      pts={}; pinch=null; onUp(t?t.clientX:undefined, t?t.clientY:undefined);
-    }
-  });
-  cv.addEventListener("touchcancel",function(){ pts={}; pinch=null; onUp(); });
-  cv.addEventListener("mousedown",function(e){ onDown(e.clientX,e.clientY); });
-  cv.addEventListener("mousemove",function(e){ onMove(e.clientX,e.clientY); });
-  cv.addEventListener("mouseup",function(e){ onUp(e.clientX,e.clientY); });
-}
-cv.addEventListener("wheel",function(e){
-  targetCam=null; velYaw=0; velPitch=0;
-  zoom=Math.max(0.55,Math.min(3.5,zoom*Math.exp(-e.deltaY*0.0014)));
-  scheduleDraw();
-  if(e.cancelable) e.preventDefault();
-},{passive:false});
+        // 12 radial ticks
+        for (let i = 0; i < 12; i++) {
+          const a = (i * Math.PI) / 6;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * (baseR - 10), Math.sin(a) * (baseR - 10));
+          ctx.lineTo(Math.cos(a) * (baseR + 6), Math.sin(a) * (baseR + 6));
+          ctx.stroke();
+        }
+        ctx.restore();
 
-/* ================= 帮助弹窗 ================= */
-var help=document.getElementById("help");
-document.getElementById("helpBtn").addEventListener("click",function(){ help.classList.add("show"); });
-document.getElementById("helpClose").addEventListener("click",function(){ help.classList.remove("show"); });
-help.addEventListener("click",function(e){ if(e.target===help) help.classList.remove("show"); });
+        // Counter-rotating inner offset ring (cyan echo)
+        ctx.save();
+        ctx.translate(22, 10);
+        ctx.rotate(-angle * 0.5);
+        ctx.strokeStyle = "rgba(114, 168, 207, 0.11)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(0, 0, baseR * 0.68, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3;
+          const x = Math.cos(a) * baseR * 0.68;
+          const y = Math.sin(a) * baseR * 0.68;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
 
-/* ================= 启动 ================= */
-buildGrids(); updateInfo(); renderTables();
-resize(); setTimeout(resize,240);
-window.addEventListener("load",resize);
-})();
-</script>
+        ctx.restore();
+      }
+
+      function tick() {
+        if (!running) return;
+        angle += 0.0022;
+        drawSigil();
+        rafId = requestAnimationFrame(tick);
+      }
+
+      motionBtn.addEventListener("click", () => {
+        running = !running;
+        updateMotionLabel();
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        if (running) {
+          rafId = requestAnimationFrame(tick);
+        } else {
+          drawSigil();
+        }
+      });
+
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+      if (running) {
+        rafId = requestAnimationFrame(tick);
+      }
+    })();
+  </script>
 </body>
 </html>

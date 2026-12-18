@@ -3,28 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#080b10">
+<meta name="theme-color" content="#06080c">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>案件一上 · 两个世界的拼接（3D 空间工具）</title>
 <style>
   :root{
-    --bg:#080b10;
-    --bg2:#0d121a;
-    --panel:#121822;
-    --panel2:#18202d;
-    --line:#253042;
-    --line2:#334259;
-    --tx:#edf2f8;
-    --dim:#8a99ad;
-    --muted:#5f6e82;
-    --blue:#5ec8ff;
-    --blue-bg:rgba(94,200,255,0.14);
-    --gold:#e8b95b;
-    --gold-bg:rgba(232,185,91,0.15);
-    --green:#4ade80;
-    --red:#f87171;
-    --accent:#ffd76a;
+    --bg:#06080c;
+    --bg2:#0a0e16;
+    --panel:#101520;
+    --panel2:#161d2b;
+    --line:rgba(198,165,102,0.18);
+    --line2:rgba(210,174,109,0.38);
+    --tx:#e8dfd0;
+    --dim:#94a0b2;
+    --muted:#606d80;
+    --blue:#72b8e0;
+    --blue-bg:rgba(114,184,224,0.14);
+    --gold:#d2ae6d;
+    --gold-bg:rgba(210,174,109,0.16);
+    --green:#52d18c;
+    --red:#c9615d;
+    --accent:#dfc084;
+    --serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",Georgia,serif;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;background:var(--bg);color:var(--tx)}
@@ -50,28 +51,42 @@
   }
   .brand{display:flex;align-items:center;gap:8px;min-width:0}
   .brand-dot{
-    width:9px;height:9px;border-radius:50%;
-    background:linear-gradient(135deg,var(--blue),var(--gold));
-    box-shadow:0 0 8px rgba(94,200,255,0.45);flex:none;
+    width:12px;height:12px;border-radius:50%;
+    border:1px solid #8c6a38;
+    background:radial-gradient(circle,#9e2d2b 0%,#3a1012 68%,#090b10 100%);
+    box-shadow:0 0 9px rgba(184,86,82,0.55);flex:none;
   }
-  header h1{margin:0;font-size:14.5px;font-weight:700;white-space:nowrap}
+  .vol-tag{
+    font-family:var(--serif);font-size:10.5px;letter-spacing:.12em;
+    color:var(--gold);border:1px solid rgba(210,174,109,0.34);
+    background:rgba(210,174,109,0.10);padding:2px 7px;border-radius:999px;
+    white-space:nowrap;flex:none;display:none;
+  }
+  header h1{margin:0;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:.08em;color:var(--tx);white-space:nowrap}
   header .sub{font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:none}
-  .hdr-right{margin-left:auto;display:flex;align-items:center;gap:6px}
+  .hdr-right{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none}
   .hdr-btn{
-    height:32px;padding:0 10px;border-radius:9px;border:1px solid var(--line);
+    height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--line);
     background:var(--panel);color:var(--dim);font-size:12px;font-weight:600;
-    display:inline-flex;align-items:center;justify-content:center;
+    display:inline-flex;align-items:center;justify-content:center;text-decoration:none;
   }
-  .icon-btn{width:32px;padding:0;font-size:14px}
+  .hdr-btn:hover{border-color:var(--line2);color:var(--gold)}
+  .icon-btn{width:30px;padding:0;font-size:14px}
 
   /* Main Container */
   #main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
   #stageWrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:6px 8px 4px;gap:5px}
   #stage{
     position:relative;flex:1 1 auto;min-height:220px;
-    border-radius:14px;background:radial-gradient(circle at 50% 45%,#111826 0%,#080b10 82%);
-    border:1px solid var(--line);overflow:hidden;
+    border-radius:10px;background:radial-gradient(circle at 50% 44%,#101724 0%,#070a10 58%,#040609 100%);
+    border:1px solid rgba(198,165,102,0.22);box-shadow:inset 0 0 64px rgba(0,0,0,0.8);overflow:hidden;
   }
+  #stage::before,#stage::after{
+    content:"";position:absolute;pointer-events:none;z-index:2;
+    width:14px;height:14px;border-color:rgba(210,174,109,0.36);border-style:solid;
+  }
+  #stage::before{left:7px;bottom:7px;border-width:0 0 1.5px 1.5px}
+  #stage::after{right:7px;bottom:7px;border-width:0 1.5px 1.5px 0}
   canvas{
     display:block;width:100%;height:100%;touch-action:none;
     -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
@@ -288,6 +303,7 @@
     .opac-box{display:flex}
     #main{flex-direction:row}
     #stageWrap{padding:12px 12px 12px 16px}
+    .vol-tag{display:inline-flex}
     #mobileDock{display:none}
     #sideWrap{
       width:370px;flex:none;display:flex;flex-direction:column;
@@ -308,10 +324,12 @@
   <header>
     <div class="brand">
       <span class="brand-dot"></span>
-      <h1>案件一上 · 两个世界的拼接</h1>
+      <span class="vol-tag">残卷 II</span>
+      <h1>第一案上 · 九层高塔 3D</h1>
       <span class="sub">九层圆塔 3D 空间构造与印记变换工具 · 仅演示几何，不含答案</span>
     </div>
     <div class="hdr-right">
+      <a class="hdr-btn" href="./index.html" title="返回残卷总索引">索引</a>
       <button class="hdr-btn" id="resetStamps" title="恢复两个印记完全重合">复位重合</button>
       <button class="hdr-btn icon-btn" id="helpBtn" title="使用说明">?</button>
     </div>
@@ -338,6 +356,11 @@
               <button data-v="side">侧</button>
               <button data-v="top">俯</button>
               <button id="resetCam" title="复位视角">↺</button>
+            </div>
+          </div>
+          <div class="hud-tr" id="mergedHudTr" style="display:none">
+            <div class="pill-group">
+              <button id="resetMerged" title="复位平移与缩放">↺ 居中</button>
             </div>
           </div>
         </div>
@@ -497,7 +520,7 @@
   <div class="help-box">
     <h2>使用说明</h2>
     <p><span class="k">整塔 3D：</span>单指拖动旋转（带惯性），双指捏合缩放，<b>双击画面</b>复位视角。绿色高亮层为 6F 地面层。</p>
-    <p><span class="k">重叠平面：</span>单层俯视对比两世界圆环与门位。<b>点击或滑动任意一点</b>，实时查看该点在现实与锚定世界各自所处区域及半径。</p>
+    <p><span class="k">重叠平面：</span>单层俯视对比两世界圆环与门位。<b>单指拖动平移视野</b>，双指捏合缩放，<b>轻点任意一点</b>实时查看该点在现实与锚定世界各自所处区域及半径，双击或点「↺ 居中」复位。</p>
     <p><span class="k">编辑印记：</span>手机端提供大图单世界模式（底部按钮一键切现实/锚定），大拇指拖动圆环改位置、拖动 <b>↻</b> 改朝向，松手自动重新拼接。</p>
     <p><span class="k">参数微调：</span>点底部「参数微调」可精确选楼层与坐标，<b>长按 − / ＋ 按钮</b>可连续快速增减。</p>
     <div class="note">坐标系原点在塔心（x 向右、y 向下，单位米）。本工具仅演示几何拼接，不含剧情与答案。</div>
@@ -521,6 +544,7 @@ var S={
   A:{x:-1.5, y:0.0, dir:0.0},
   B:{x:-1.5, y:0.0, dir:0.0},
   yaw:0.62, pitch:0.38, zoom:1.0,
+  panX:0, panY:0,
   velYaw:0, velPitch:0,
   targetCam:null,
   frozen:null,
@@ -815,12 +839,16 @@ function drawStamp(which){
 
 /* ================= 重叠平面 ================= */
 function drawMerged(TF){
-  var c=L.m, pr=(L.m.r/R_OUT)*S.zoom, cx=c.x, cy=c.y;
+  var c=L.m, pr=(L.m.r/R_OUT)*S.zoom, cx=c.x+S.panX, cy=c.y+S.panY;
   ctx.save();
   ctx.strokeStyle="rgba(255,255,255,0.045)"; ctx.lineWidth=1;
-  for(var g=-10;g<=10;g++){
-    ctx.beginPath(); ctx.moveTo(cx+g*pr,0); ctx.lineTo(cx+g*pr,vh); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(0,cy+g*pr); ctx.lineTo(vw,cy+g*pr); ctx.stroke();
+  var gx0=Math.floor(-cx/pr)-1, gx1=Math.ceil((vw-cx)/pr)+1;
+  var gy0=Math.floor(-cy/pr)-1, gy1=Math.ceil((vh-cy)/pr)+1;
+  for(var gx=gx0;gx<=gx1;gx++){
+    ctx.beginPath(); ctx.moveTo(cx+gx*pr,0); ctx.lineTo(cx+gx*pr,vh); ctx.stroke();
+  }
+  for(var gy=gy0;gy<=gy1;gy++){
+    ctx.beginPath(); ctx.moveTo(0,cy+gy*pr); ctx.lineTo(vw,cy+gy*pr); ctx.stroke();
   }
   ctx.strokeStyle="rgba(255,255,255,0.10)";
   ctx.beginPath(); ctx.moveTo(cx,0); ctx.lineTo(cx,vh); ctx.moveTo(0,cy); ctx.lineTo(vw,cy); ctx.stroke();
@@ -1025,6 +1053,11 @@ function ptDist(){
   if(ks.length<2) return 0;
   return Math.hypot(ks[0].x-ks[1].x, ks[0].y-ks[1].y);
 }
+function ptMid(){
+  var ks=[]; for(var k in pts) if(pts.hasOwnProperty(k)) ks.push(pts[k]);
+  if(ks.length<2) return null;
+  return {x:(ks[0].x+ks[1].x)*0.5, y:(ks[0].y+ks[1].y)*0.5};
+}
 function nearStamp(which,mx,my){
   var st=stampAt(which), p=planPt(which,st.x,st.y);
   var arm=L.singleEdit?38:30;
@@ -1043,13 +1076,12 @@ cv.addEventListener("pointerdown",function(e){
   try{ if(cv.setPointerCapture) cv.setPointerCapture(e.pointerId); }catch(err){}
 
   if(ptCount()>=2 && S.tab!=="edit"){
-    pinch={d:ptDist(), z:S.zoom}; DRAG=null; e.preventDefault(); return;
+    var mid=ptMid();
+    pinch={d:ptDist(), z:S.zoom, mx:mid?mid.x:0, my:mid?mid.y:0, panX:S.panX, panY:S.panY};
+    DRAG=null; e.preventDefault(); return;
   }
   if(S.tab==="merged"){
-    var pr=(L.m.r/R_OUT)*S.zoom;
-    S.probe={wx:(mx-L.m.x)/pr, wy:(my-L.m.y)/pr};
-    DRAG={probe:true};
-    scheduleDraw(true);
+    DRAG={pan:true, mx0:mx, my0:my, lx:mx, ly:my, panX0:S.panX, panY0:S.panY, moved:false};
     e.preventDefault(); return;
   }
   if(S.tab==="edit"){
@@ -1077,20 +1109,29 @@ cv.addEventListener("pointermove",function(e){
   var r=cv.getBoundingClientRect(), mx=e.clientX-r.left, my=e.clientY-r.top;
   if(pts[e.pointerId]){ pts[e.pointerId].x=mx; pts[e.pointerId].y=my; }
   if(pinch){
-    var d=ptDist();
-    if(d>8 && pinch.d>8){ S.zoom=Math.max(0.55,Math.min(3.0,pinch.z*d/pinch.d)); scheduleDraw(true); }
+    var d=ptDist(), mid=ptMid();
+    if(d>8 && pinch.d>8){
+      var nz=Math.max(0.55,Math.min(3.0,pinch.z*d/pinch.d));
+      if(S.tab==="merged" && mid){
+        var ratio=nz/pinch.z;
+        S.panX=mid.x-L.m.x-(pinch.mx-L.m.x-pinch.panX)*ratio;
+        S.panY=mid.y-L.m.y-(pinch.my-L.m.y-pinch.panY)*ratio;
+      }
+      S.zoom=nz;
+      scheduleDraw(true);
+    }
     e.preventDefault(); return;
   }
   if(!DRAG) return;
-  if(DRAG.probe){
-    var pr=(L.m.r/R_OUT)*S.zoom;
-    S.probe={wx:(mx-L.m.x)/pr, wy:(my-L.m.y)/pr};
+  if(!DRAG.moved){
+    if(Math.hypot(mx-DRAG.mx0,my-DRAG.my0)<5){ e.preventDefault(); return; }
+    DRAG.moved=true;
+  }
+  if(DRAG.pan){
+    S.panX=DRAG.panX0+(mx-DRAG.mx0);
+    S.panY=DRAG.panY0+(my-DRAG.my0);
     scheduleDraw(true);
     e.preventDefault(); return;
-  }
-  if(!DRAG.moved){
-    if(Math.hypot(mx-DRAG.mx0,my-DRAG.my0)<3){ e.preventDefault(); return; }
-    DRAG.moved=true;
   }
   if(DRAG.world){
     var sx=(mx-DRAG.lx)*0.009, sy=(my-DRAG.ly)*0.006;
@@ -1122,15 +1163,27 @@ cv.addEventListener("pointermove",function(e){
 
 function release(e){
   var wasIsoTap=(DRAG && DRAG.world && !DRAG.moved && !pinch && S.tab==="iso");
+  var wasMergedTap=(DRAG && DRAG.pan && !DRAG.moved && !pinch && S.tab==="merged");
+  var tapX=DRAG?DRAG.mx0:0, tapY=DRAG?DRAG.my0:0;
   if(e && e.pointerId!==undefined) delete pts[e.pointerId];
   if(ptCount()<2) pinch=null;
   if(DRAG && DRAG.mode && DRAG.moved){ scheduleDraw(false); }
-  else if(DRAG && DRAG.world){ scheduleDraw(true); }
+  else if(DRAG && (DRAG.world || DRAG.pan)){ scheduleDraw(true); }
   DRAG=null; syncInputs();
   if(wasIsoTap){
     var now=Date.now();
     if(now-lastTap<300){ lastTap=0; resetIsoCam(); }
     else lastTap=now;
+  } else if(wasMergedTap){
+    var now2=Date.now();
+    if(now2-lastTap<300){
+      lastTap=0; resetMergedView();
+    } else {
+      lastTap=now2;
+      var pr=(L.m.r/R_OUT)*S.zoom;
+      S.probe={wx:(tapX-(L.m.x+S.panX))/pr, wy:(tapY-(L.m.y+S.panY))/pr};
+      scheduleDraw(true);
+    }
   }
 }
 cv.addEventListener("pointerup",release);
@@ -1158,14 +1211,19 @@ document.getElementById("openDisplay").addEventListener("click",function(){ open
 
 var TAB_HINTS={
   iso:"拖动旋转 · 双指/滚轮缩放 · 双击复位 · 6F 地面层",
-  merged:"点击或滑动画面探测两世界对应区域 · 双指/滚轮缩放",
+  merged:"单指拖动平移 · 轻点探测两世界对应区域 · 双指缩放 · 双击居中",
   edit:"拖动圆环改位置 · 拖动 ↻ 改朝向 · 松手后自动拼接"
 };
+function resetMergedView(){
+  S.panX=0; S.panY=0; S.zoom=1.0; S.probe=null;
+  scheduleDraw(true);
+}
 function setTab(t){
   S.tab=t;
   Array.prototype.forEach.call(document.querySelectorAll(".tab-row button"),function(x){ x.classList.toggle("on",x.dataset.tab===t); });
   document.getElementById("stageHint").textContent=TAB_HINTS[t]||"";
   document.getElementById("isoHudTr").style.display=(t==="iso")?"flex":"none";
+  document.getElementById("mergedHudTr").style.display=(t==="merged")?"flex":"none";
   document.getElementById("opacWrap").style.display=(t==="edit")?"none":"flex";
   if(t!=="merged") document.getElementById("probeCard").classList.remove("show");
   layout(); scheduleDraw(false);
@@ -1204,6 +1262,7 @@ Array.prototype.forEach.call(document.querySelectorAll("#viewPills button[data-v
   });
 });
 document.getElementById("resetCam").addEventListener("click",resetIsoCam);
+document.getElementById("resetMerged").addEventListener("click",resetMergedView);
 
 /* Opacity Sync */
 function setOpacity(val){
@@ -1225,7 +1284,7 @@ document.getElementById("togSnap").addEventListener("click",function(){ S.snapDe
 
 /* Reset Stamps */
 document.getElementById("resetStamps").addEventListener("click",function(){
-  S.fa=1; S.fr=1; S.A={x:-1.5,y:0.0,dir:0.0}; S.B={x:-1.5,y:0.0,dir:0.0}; S.probe=null;
+  S.fa=1; S.fr=1; S.A={x:-1.5,y:0.0,dir:0.0}; S.B={x:-1.5,y:0.0,dir:0.0}; S.probe=null; S.panX=0; S.panY=0;
   document.getElementById("fa").value="1"; document.getElementById("fr").value="1";
   syncInputs(); scheduleDraw(false);
 });

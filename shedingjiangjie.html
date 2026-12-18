@@ -3,29 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#050607">
+<meta name="theme-color" content="#06080c">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>阿方索印章 · 残卷</title>
 <style>
   :root{
-    --bg:#050607;
-    --bg2:#0a0c0e;
-    --panel:#101315;
-    --panel2:#161a1d;
-    --line:#22282b;
-    --line2:#333c40;
-    --ink:#d9d4c8;
-    --dim:#878c8a;
-    --muted:#585e5c;
-    --real:#5a9d92;
-    --real-bg:rgba(90,157,146,0.14);
-    --anch:#c29c54;
-    --anch-bg:rgba(194,156,84,0.14);
+    --bg:#06080c;
+    --bg2:#0a0e16;
+    --panel:#101520;
+    --panel2:#161d2b;
+    --line:rgba(198,165,102,0.18);
+    --line2:rgba(210,174,109,0.36);
+    --ink:#e8dfd0;
+    --dim:#94a0b2;
+    --muted:#606d80;
+    --real:#68b0bf;
+    --real-bg:rgba(104,176,191,0.14);
+    --anch:#d2ae6d;
+    --anch-bg:rgba(210,174,109,0.15);
     --ok:#6da37d;
     --ok-bg:rgba(109,163,125,0.13);
-    --danger:#b54444;
-    --danger-bg:rgba(181,68,68,0.16);
+    --danger:#b85652;
+    --danger-bg:rgba(184,86,82,0.16);
     --serif:"Songti SC","Noto Serif SC","STSong","SimSun",Georgia,serif;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -51,19 +51,26 @@
   }
   .brand{display:flex;align-items:center;gap:8px;min-width:0}
   .brand-dot{
-    width:13px;height:13px;border-radius:50%;
-    border:1px solid #6e4f28;
-    background:radial-gradient(circle,#7a1c1c 0%,#260b0b 68%,#070809 100%);
-    box-shadow:0 0 8px rgba(138,34,34,0.55);flex:none;
+    width:12px;height:12px;border-radius:50%;
+    border:1px solid #8c6a38;
+    background:radial-gradient(circle,#9e2d2b 0%,#3a1012 68%,#090b10 100%);
+    box-shadow:0 0 9px rgba(184,86,82,0.55);flex:none;
   }
-  header h1{margin:0;font-family:var(--serif);font-size:15.5px;font-weight:700;letter-spacing:0.12em;color:#dfd8c8;white-space:nowrap}
+  .vol-tag{
+    font-family:var(--serif);font-size:10.5px;letter-spacing:.12em;
+    color:var(--anch);border:1px solid rgba(210,174,109,0.34);
+    background:rgba(210,174,109,0.10);padding:2px 7px;border-radius:999px;
+    white-space:nowrap;flex:none;display:none;
+  }
+  header h1{margin:0;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:0.08em;color:var(--ink);white-space:nowrap}
   header .sub{font-size:11px;color:var(--dim);display:none;white-space:nowrap}
-  .hdr-right{margin-left:auto;display:flex;align-items:center;gap:6px}
+  .hdr-right{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none}
   .pill-btn{
-    height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--line2);
-    background:var(--panel2);color:var(--ink);font-size:11.5px;font-weight:600;
-    display:inline-flex;align-items:center;gap:4px;
+    height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--line);
+    background:var(--panel);color:var(--ink);font-size:11.5px;font-weight:600;
+    display:inline-flex;align-items:center;gap:4px;text-decoration:none;
   }
+  .pill-btn:hover{border-color:var(--line2);color:var(--anch)}
   .pill-btn.playing{border-color:var(--anch);background:var(--anch-bg);color:var(--anch)}
 
   /* Progress Segments (6 lessons) */
@@ -84,15 +91,15 @@
   #stageWrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:4px 8px}
   #stage{
     position:relative;flex:1 1 auto;min-height:190px;
-    border-radius:6px;
-    background:radial-gradient(circle at 50% 46%,#111717 0%,#07090a 56%,#030405 100%);
-    border:1px solid var(--line);
-    box-shadow:inset 0 0 70px rgba(0,0,0,0.88);
+    border-radius:10px;
+    background:radial-gradient(circle at 50% 44%,#101724 0%,#070a10 58%,#040609 100%);
+    border:1px solid rgba(198,165,102,0.22);
+    box-shadow:inset 0 0 64px rgba(0,0,0,0.82);
     overflow:hidden;
   }
   #stage::before,#stage::after{
     content:"";position:absolute;pointer-events:none;z-index:2;
-    width:14px;height:14px;border-color:rgba(194,156,84,0.32);border-style:solid;
+    width:14px;height:14px;border-color:rgba(210,174,109,0.36);border-style:solid;
   }
   #stage::before{left:7px;bottom:7px;border-width:0 0 1.5px 1.5px}
   #stage::after{right:7px;bottom:7px;border-width:0 1.5px 1.5px 0}
@@ -310,6 +317,7 @@
   /* Desktop Two-Column Layout (>= 900px) */
   @media (min-width:900px){
     header{padding:10px 18px}
+    .vol-tag{display:inline-flex}
     header .sub{display:inline}
     #main{flex-direction:row}
     #stageWrap{padding:12px 12px 12px 16px}
@@ -329,10 +337,12 @@
   <header>
     <div class="brand">
       <span class="brand-dot"></span>
+      <span class="vol-tag">残卷 I</span>
       <h1>阿方索印章 · 残卷</h1>
       <span class="sub">遗物观测录 · 触碰前须知</span>
     </div>
     <div class="hdr-right">
+      <a class="pill-btn" href="./index.html" title="返回残卷总索引">索引</a>
       <button class="pill-btn" id="autoPlayBtn">▶ 静默翻阅</button>
     </div>
   </header>

@@ -10,20 +10,20 @@
 <style>
   :root{
     --bg:#06080c;
-    --bg2:#0b0f17;
-    --panel:#111722;
-    --panel2:#17202e;
-    --line:#243044;
-    --line2:#33445e;
-    --ink:#ebe3d5;
-    --dim:#91a0b5;
-    --muted:#5f6f85;
-    --real:#68c4f8;
-    --real-bg:rgba(104,196,248,0.14);
-    --anch:#e0b66c;
-    --anch-bg:rgba(224,182,108,0.16);
-    --crimson:#d96b66;
-    --crimson-bg:rgba(217,107,102,0.15);
+    --bg2:#0a0e16;
+    --panel:#101520;
+    --panel2:#161d2b;
+    --line:rgba(198,165,102,0.18);
+    --line2:rgba(210,174,109,0.38);
+    --ink:#e8dfd0;
+    --dim:#94a0b2;
+    --muted:#606d80;
+    --real:#72b8e0;
+    --real-bg:rgba(114,184,224,0.14);
+    --anch:#d2ae6d;
+    --anch-bg:rgba(210,174,109,0.16);
+    --crimson:#b85652;
+    --crimson-bg:rgba(184,86,82,0.16);
     --green:#52d18c;
     --green-bg:rgba(82,209,140,0.14);
     --serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",Georgia,serif;
@@ -53,11 +53,18 @@
   }
   .brand{display:flex;align-items:center;gap:8px;min-width:0}
   .brand-dot{
-    width:9px;height:9px;border-radius:50%;
-    background:linear-gradient(135deg,var(--real),var(--anch));
-    box-shadow:0 0 9px rgba(224,182,108,0.45);flex:none;
+    width:12px;height:12px;border-radius:50%;
+    border:1px solid #8c6a38;
+    background:radial-gradient(circle,#9e2d2b 0%,#3a1012 68%,#090b10 100%);
+    box-shadow:0 0 9px rgba(184,86,82,0.55);flex:none;
   }
-  header h1{margin:0;font-family:var(--serif);font-size:14.5px;font-weight:700;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vol-tag{
+    font-family:var(--serif);font-size:10.5px;letter-spacing:.12em;
+    color:var(--anch);border:1px solid rgba(210,174,109,0.34);
+    background:rgba(210,174,109,0.10);padding:2px 7px;border-radius:999px;
+    white-space:nowrap;flex:none;display:none;
+  }
+  header h1{margin:0;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   header .sub{font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:none}
   .hdr-right{margin-left:auto;display:flex;align-items:center;gap:5px;flex:none}
   .hdr-btn{
@@ -73,10 +80,16 @@
   #stageWrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:6px 8px 4px;gap:5px}
   #stage{
     position:relative;flex:1 1 auto;min-height:220px;
-    border-radius:14px;
-    background:radial-gradient(circle at 50% 44%,#101725 0%,#06080c 82%);
-    border:1px solid var(--line);overflow:hidden;
+    border-radius:10px;
+    background:radial-gradient(circle at 50% 44%,#101724 0%,#070a10 58%,#040609 100%);
+    border:1px solid rgba(198,165,102,0.22);box-shadow:inset 0 0 64px rgba(0,0,0,0.8);overflow:hidden;
   }
+  #stage::before,#stage::after{
+    content:"";position:absolute;pointer-events:none;z-index:2;
+    width:14px;height:14px;border-color:rgba(210,174,109,0.36);border-style:solid;
+  }
+  #stage::before{left:7px;bottom:7px;border-width:0 0 1.5px 1.5px}
+  #stage::after{right:7px;bottom:7px;border-width:0 1.5px 1.5px 0}
   canvas{
     display:block;width:100%;height:100%;touch-action:none;
     -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
@@ -285,6 +298,7 @@
   /* Desktop layout */
   @media (min-width:960px){
     header{padding:10px 18px}
+    .vol-tag{display:inline-flex}
     header .sub{display:inline}
     .hud-pill{max-width:none;font-size:10.5px;padding:5px 8px}
     .hud-pill .hint{display:block}
@@ -310,6 +324,7 @@
   <header>
     <div class="brand">
       <span class="brand-dot"></span>
+      <span class="vol-tag">残卷 III</span>
       <h1>第一案下 · 深井与牢房 3D</h1>
       <span class="sub">密封窗立体重合演示 · 1-1 / 2-5 双窗朝向自由组合（零剧透）</span>
     </div>

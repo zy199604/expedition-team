@@ -338,12 +338,12 @@
     <div class="brand">
       <span class="brand-dot"></span>
       <span class="vol-tag">残卷 I</span>
-      <h1>阿方索印章 · 残卷</h1>
-      <span class="sub">遗物观测录 · 触碰前须知</span>
+      <h1>阿方索印章 · 设定讲解</h1>
+      <span class="sub">核心规则 3D 演示 · 开本前 3 分钟看懂</span>
     </div>
     <div class="hdr-right">
       <a class="pill-btn" href="./index.html" title="返回残卷总索引">索引</a>
-      <button class="pill-btn" id="autoPlayBtn">▶ 静默翻阅</button>
+      <button class="pill-btn" id="autoPlayBtn">▶ 自动演示</button>
     </div>
   </header>
 
@@ -362,13 +362,13 @@
         <canvas id="cv"></canvas>
         <div class="hud-top">
           <div class="legend">
-            <span><i style="background:#5a9d92"></i>此侧（现实）</span>
-            <span><i style="background:#c29c54"></i>彼侧（锚定）</span>
+            <span><i style="background:#5a9d92"></i>现实世界</span>
+            <span><i style="background:#c29c54"></i>锚定世界（过去）</span>
           </div>
           <div class="hud-tr">
             <div class="mode-switch" id="mergeSwitch" title="切换查看重合前的原始印记位置或重合后的叠合效果">
-              <button id="btnSep">拆解印记</button>
-              <button id="btnMrg" class="on-mrg">令其重合</button>
+              <button id="btnSep">分开对比</button>
+              <button id="btnMrg" class="on-mrg">叠合重合</button>
             </div>
             <button class="cam-btn" id="resetCam" title="复位视角">↺</button>
           </div>
@@ -576,9 +576,9 @@ function setBanner(text, mode){
 var LESSONS=[
   /* ---------- 第 1 课：印章是什么 ---------- */
   {
-    badge:"残卷 I / VI",
-    title:"阿方索印章：离手即沉寂",
-    text:"一枚<b>拳头大小的冰冷金属造物</b>，唯有<b>握于掌中</b>方才苏醒，离手即刻沉寂失效。它既是<b>烙下印记的图章</b>，亦是<b>切换阶段的遥控</b>；握持之时，你能感知<b>上一个「锚定印记」落下的时刻</b>（仅此而已，不知回归印记）。它从不移动你的双足——<b>位移只源于两界的重合</b>。",
+    badge:"第 1 / 6 课",
+    title:"阿方索印章：拿在手里才有用",
+    text:"一个<b>拳头大小的金属工具</b>，<b>必须握在手里才能生效，一松手就立刻失效</b>。它有两个作用：<b>盖章</b>（打下印记）和<b>遥控</b>（控制进出锚定世界）；拿在手里时，还能直接知道<b>上一个「锚定印记」是什么时候打下的</b>（但不知道回归印记的时间）。记住：印章不会把人瞬移——<b>人之所以换了位置，是因为两个世界叠在了一起</b>。",
     setup:function(){
       clearTimeout(seqTimer);
       realAlpha=1.0; anchAlpha=0.0; showGravity=false; showBindRing=false; personWarn=false;
@@ -616,9 +616,9 @@ var LESSONS=[
 
   /* ---------- 第 2 课：锚定世界概念 ---------- */
   {
-    badge:"残卷 II / VI",
-    title:"彼侧的回声：不可触碰的过去",
-    text:"锚定世界是<b>过去某一瞬的凝固重映</b>。唯有触发回归，彼侧停滞的时间才会自烙印那一刻起<b>重新流动</b>——你甚至<b>可能撞见过去的自己</b>，而彼侧之人对你视而不见。过去的一切皆如<b>不可撼动的巨石</b>：你无法改写它分毫，它却能轻而易举地将你带走或贯穿。",
+    badge:"第 2 / 6 课",
+    title:"锚定世界：重放的「过去录像」",
+    text:"锚定世界就是<b>从打下锚定印记那一刻开始回放的「过去录像」</b>。只有当你触发回归印记后，过去的时间才会跟着现实 1:1 往后走——你甚至<b>可能看到过去的自己</b>，但过去的人完全看不见、也听不见你。过去的一切都是<b>固定不可改的</b>：你推不动任何东西，但过去的物体能稳稳托住你（牵引），飞来的物体也会直接穿透你（穿透）。",
     setup:function(){
       clearTimeout(seqTimer);
       realAlpha=0.14; anchAlpha=1.0; showGravity=false; showBindRing=false; personWarn=false;
@@ -670,9 +670,9 @@ var LESSONS=[
 
   /* ---------- 第 3 课：如何重合（平面：平移与旋转） ---------- */
   {
-    badge:"残卷 III / VI",
-    title:"两印相叠：空间随之错位",
-    text:"当<b>锚定印记（金）</b>与<b>回归印记（青）</b>在位置与朝向上严丝合缝，<b>整个锚定世界便会随之刚性平移或旋转</b>，强行与现实叠合。人未迈出半步，身处之地却已天差地别。",
+    badge:"第 3 / 6 课",
+    title:"怎么重合：两枚印记完全对齐",
+    text:"触发后，系统会把<b>锚定印记（金）</b>和<b>回归印记（青）</b>的<b>位置和朝向完全叠在一起</b>——为了把两枚印记对齐，<b>整个锚定世界会跟着一起平移或旋转</b>。所以人一步没走，切进去就可能出现在另一个地方。",
     setup:function(){
       realAlpha=1.0; anchAlpha=0.85; showGravity=false; showBindRing=false; personWarn=false;
       showStamps=true; stampHoldMode="none"; physicsDemo="none"; boundItem=null;
@@ -782,9 +782,9 @@ var LESSONS=[
 
   /* ---------- 第 4 课：如何重合（三维：墙面与重力反向） ---------- */
   {
-    badge:"残卷 IV / VI",
-    title:"壁面与穹顶：重力亦会倒悬",
-    text:"若印记落在墙面或天花板，两枚印记连同<b>法线朝向</b>一同强制叠合——<b>整个锚定世界将携着它的重力一同侧翻或倒扣</b>。墙壁化为地面，头顶即是深渊。",
+    badge:"第 4 / 6 课",
+    title:"墙面与天花板：立体翻转和重力反向",
+    text:"如果印记打在<b>墙面或天花板</b>上，两枚印记不仅要对齐位置，<b>贴着表面的正反朝向也必须对齐</b>——这会让整个锚定世界跟着<b>侧翻 90° 甚至上下倒扣 180°</b>，锚定世界里的重力方向也会跟着一起翻转。",
     setup:function(){
       realAlpha=1.0; anchAlpha=0.85; showGravity=true; showBindRing=false; personWarn=false;
       showStamps=true; stampHoldMode="none"; physicsDemo="none"; boundItem=null; dynamicDoorMode=false; doorAngleDeg=0;
@@ -820,9 +820,9 @@ var LESSONS=[
 
   /* ---------- 第 5 课：五步流程（一步一步推，不能跳） ---------- */
   {
-    badge:"残卷 V / VI",
-    title:"五重阶段：不可逾越的次序",
-    text:"往返彼侧必须循序踏过<b>五道关隘</b>，不可跳步。每一重关隘都规定了你的肉身所在、所见之影，以及稍有不慎便会吞噬血肉的穿模深渊。",
+    badge:"第 5 / 6 课",
+    title:"完整五步流程（按顺序走，不能跳）",
+    text:"进出一次锚定世界，必须严格按下面<b>五个步骤</b>依次推进，不能跳步。每一步里<b>人在哪个世界、能看到什么、什么时候能绑定物品</b>以及<b>如何走位防穿模</b>都很关键，点下方按钮一步步对照最清楚。",
     setup:function(){
       clearTimeout(seqTimer);
       showGravity=false; showStamps=true; stampHoldMode="none"; physicsDemo="none"; dynamicDoorMode=false; doorAngleDeg=0;
@@ -932,9 +932,9 @@ var LESSONS=[
 
   /* ---------- 第 6 课：三个冷却数字与总纲速查 ---------- */
   {
-    badge:"残卷 VI / VI",
-    title:"时限、代价与三条铁律",
-    text:"印章受制于<b>三道冰冷的时限</b>，唯有一条例外——<b>唯有亲手触发者承受冷却，被携入彼侧之人不计入次数</b>（谁按的，算谁的）。",
+    badge:"第 6 / 6 课",
+    title:"三个冷却数字与核心口诀",
+    text:"印章有<b>三个必须记住的时间限制</b>，还有一条特别容易忘的例外：<b>谁亲手触发，就扣谁的冷却次数；被别人带进去的人，不扣自己的次数</b>（谁按的，算谁的）。",
     setup:function(){
       realAlpha=1.0; anchAlpha=0.82; showGravity=true; showBindRing=false; personWarn=false;
       showStamps=true; stampHoldMode="none"; physicsDemo="none"; boundItem=null; dynamicDoorMode=false; doorAngleDeg=0;
@@ -986,7 +986,7 @@ function goStep(idx){
   document.getElementById("lessonScroll").scrollTop=0;
   document.getElementById("btnPrev").disabled=(stepIdx===0);
   document.getElementById("btnPrev").style.opacity=(stepIdx===0)?0.4:1;
-  document.getElementById("btnNext").textContent=(stepIdx===LESSONS.length-1)?"重头翻阅 ↻":"下一页 ›";
+  document.getElementById("btnNext").textContent=(stepIdx===LESSONS.length-1)?"从头再看 ↻":"下一页 ›";
   Array.prototype.forEach.call(document.querySelectorAll(".p-seg"),function(seg,i){
     seg.classList.toggle("done", i<stepIdx);
     seg.classList.toggle("active", i===stepIdx);
@@ -1460,12 +1460,12 @@ cv.addEventListener("wheel",function(e){
 function stopAuto(){
   autoPlaying=false; clearInterval(autoTimer);
   var b=document.getElementById("autoPlayBtn");
-  b.textContent="▶ 静默翻阅"; b.classList.remove("playing");
+  b.textContent="▶ 自动演示"; b.classList.remove("playing");
 }
 document.getElementById("autoPlayBtn").addEventListener("click",function(){
   if(autoPlaying){ stopAuto(); return; }
   autoPlaying=true;
-  this.textContent="⏸ 暂停翻阅"; this.classList.add("playing");
+  this.textContent="⏸ 暂停演示"; this.classList.add("playing");
   autoTimer=setInterval(function(){
     if(stepIdx<LESSONS.length-1) goStep(stepIdx+1);
     else stopAuto();
